@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFF8EF" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Lịch Quang Thủy</title>
+  <script>
+    // Chưa mở khoá trên máy này thì quay về trang chủ để nhập mật khẩu.
+    try { if (localStorage.getItem('lpn:unlock') !== 'a9ed65df' || (localStorage.getItem('lpn:preview') !== '1' && (!localStorage.getItem('lpn:relock2') || !localStorage.getItem('lpn:relock3') || (localStorage.getItem('lpn:who') === 'quang' && !localStorage.getItem('lpn:relock1'))))) location.replace('../home/'); }
+    catch (e) { location.replace('../home/'); }
+  </script>
+  <script>
+    // Ngày / đêm đoán ngay từ đầu, trước khi tải CSS, và mọi trang đoán cùng một cách (giờ mặt trời mọc / lặn
+    // trang chủ lưu lại, không có thì theo đồng hồ) để chuyển trang không bao giờ trang này tối trang kia sáng.
+    (() => {
+      const d = new Date(), h = d.getHours() + d.getMinutes() / 60, n = d.getHours() * 60 + d.getMinutes();
+      let night = h >= 18.5 || h < 5.5, s = null;
+      try { s = JSON.parse(localStorage.getItem('lpn:sky')); } catch (e) { /* bỏ qua */ }
+      if (s && s.rise && s.set) {
+        const m = (t) => { const x = new Date(t); return x.getHours() * 60 + x.getMinutes(); };
+        night = n < m(s.rise) - 30 || n > m(s.set) + 30;
+      }
+      let sky = night ? 'dem' : h < 6.5 ? 'binhminh' : h >= 17 ? 'hoanghon' : 'nang';
+      const wasNight = s && (s.night !== undefined ? !!s.night : s.sky === 'dem');
+      if (s && s.sky && Date.now() - s.at < 3600e3 && wasNight === night && (s.sky !== 'dem' || night)) sky = s.sky;
+      window.LPN_SKY = sky;
+      window.LPN_NIGHT = night;
+    })();
+    document.documentElement.style.background = LPN_NIGHT ? '#1D1832' : '#FFF8EF';
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', LPN_NIGHT ? '#1D1832' : '#FFF8EF');
+    (() => { const st = document.createElement('style'); st.id = 'lpn-early'; st.textContent = 'body{background:' + (LPN_NIGHT ? '#1D1832' : '#FFF8EF') + ' !important}'; document.head.appendChild(st); })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Dancing+Script:wght@600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" />
+  <link rel="stylesheet" href="lich.css?v=1" />
+</head>
+<body>
+  <script>document.body.classList.toggle('night', LPN_NIGHT); const lpnEarly = document.getElementById('lpn-early'); if (lpnEarly) lpnEarly.remove();</script>
+  <main class="lq">
+    <header class="top">
+      <a class="nut-tron" id="ve" href="../home/" aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg></a>
+      <span class="top-ten" id="top-ten"></span>
+      <span class="nut-tron an" aria-hidden="true"></span>
+    </header>
+
+    <!-- Màn đầu: logo + hai con sâu + nút so sánh -->
+    <section class="cua" id="cua">
+      <div class="logo" id="logo" aria-hidden="true"></div>
+      <h1 class="chu-logo">Lịch Quang Thủy</h1>
+      <p class="phu">Hai con sâu, một tuần, và những lúc cùng rảnh</p>
+      <div class="hai-sau">
+        <button class="the-sau hong" type="button" data-mo="thuy">
+          <span class="sau-ve" data-sau="thuy"></span>
+          <b>Lịch của Thủy</b>
+          <small id="tom-thuy">em tự điền</small>
+        </button>
+        <button class="the-sau xanh" type="button" data-mo="quang">
+          <span class="sau-ve" data-sau="quang"></span>
+          <b>Lịch của anh Quang</b>
+          <small id="tom-quang">tự cập nhật</small>
+        </button>
+      </div>
+      <button class="the-chung" type="button" data-mo="chung">
+        <span class="chung-ic" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="19" cy="24" r="12" class="c-x" /><circle cx="29" cy="24" r="12" class="c-h" /><path d="M24 15.5a12 12 0 0 1 0 17a12 12 0 0 1 0-17z" class="c-g" /></svg></span>
+        <span class="chung-chu">
+          <b>Khi nào cả hai cùng rảnh?</b>
+          <small id="ganh-nhat">Đang xem lịch…</small>
+        </span>
+        <span class="mui" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+      </button>
+    </section>
+
+    <!-- Xem lịch: của Thủy, của anh, hoặc so sánh -->
+    <section class="xem" id="xem" hidden>
+      <div class="dinh" id="dinh">
+        <div class="tuan">
+          <button class="nut-nho" id="tuan-truoc" type="button" aria-label="Tuần trước"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg></button>
+          <span id="tuan-ten"></span>
+          <button class="nut-nho" id="tuan-sau" type="button" aria-label="Tuần sau"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg></button>
+        </div>
+        <div class="ngay-hang" id="ngay-hang" role="tablist"></div>
+      </div>
+      <p class="ghi" id="ghi"></p>
+      <button class="chep" id="chep" type="button" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10v11H9zM5 15V4h10" /></svg>
+        <span id="chep-chu">Chép lịch tuần trước sang tuần này</span>
+      </button>
+      <div class="ranh-list" id="ranh-list" hidden></div>
+      <div class="truc-wrap" id="truc-wrap">
+        <div class="truc" id="truc"></div>
+      </div>
+      <button class="them" id="them" type="button" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        <span>Thêm giờ bận</span>
+      </button>
+    </section>
+  </main>
+
+  <!-- Bảng thêm / sửa giờ bận của Thủy -->
+  <div class="man" id="man" hidden></div>
+  <form class="bang" id="bang" hidden>
+    <div class="bang-dau">
+      <b id="bang-ten">Thêm giờ bận</b>
+      <span id="bang-ngay"></span>
+    </div>
+    <div class="hai-o">
+      <label>Từ<input type="time" id="o-tu" step="900" required /></label>
+      <label>Đến<input type="time" id="o-den" step="900" required /></label>
+    </div>
+    <label class="o-viec">Việc gì <i>(không ghi cũng được)</i><input type="text" id="o-viec" maxlength="40" placeholder="Đi học, đi làm, ngủ trưa…" /></label>
+    <div class="nhanh" aria-label="Điền nhanh">
+      <button type="button" class="nhanh-nut" data-tu="07:00" data-den="11:30">Sáng</button>
+      <button type="button" class="nhanh-nut" data-tu="13:30" data-den="17:00">Chiều</button>
+      <button type="button" class="nhanh-nut" data-tu="18:00" data-den="22:00">Tối</button>
+      <button type="button" class="nhanh-nut" data-tu="07:00" data-den="23:00">Cả ngày</button>
+    </div>
+    <p class="loi" id="loi" hidden></p>
+    <div class="bang-nut">
+      <button type="button" class="nut xoa" id="xoa" hidden>Xoá</button>
+      <button type="button" class="nut phu-nut" id="huy">Thôi</button>
+      <button type="submit" class="nut chinh">Lưu</button>
+    </div>
+  </form>
+
+  <script src="lich.js?v=1"></script>
+  <script src="offline.js?v=1"></script>
+</body>
+</html>
