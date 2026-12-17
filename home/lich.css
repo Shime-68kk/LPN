@@ -178,8 +178,14 @@ body.night .them { color: #2B1530; }
   border: 1px solid var(--line); background: var(--bg); border-radius: 14px; padding: 11px 12px; font-size: 17px; color: var(--ink);
   width: 100%; min-width: 0; -webkit-appearance: none; appearance: none;
 }
+.hai-o input[type=time] {
+  font-size: 22px; font-weight: 600; padding: 12px 6px; min-height: 60px; text-align: center;
+  font-variant-numeric: tabular-nums; letter-spacing: .02em;
+}
+.hai-o input[type=time]::-webkit-date-and-time-value { text-align: center; }
 .bang input:focus { outline: 2px solid var(--h); outline-offset: 0; }
-.hai-o { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hai-o { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.hai-o label { min-width: 0; }
 .nhanh { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .nhanh-nut { border: 1px solid var(--line); background: var(--bg); border-radius: 12px; padding: 9px 4px; font-size: 14px; font-weight: 500; color: var(--h-dam); }
 .nhanh-nut:active { background: var(--h-khoi); }

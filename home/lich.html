@@ -37,7 +37,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Dancing+Script:wght@600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" />
-  <link rel="stylesheet" href="lich.css?v=1" />
+  <link rel="stylesheet" href="lich.css?v=2" />
 </head>
 <body>
   <script>document.body.classList.toggle('night', LPN_NIGHT); const lpnEarly = document.getElementById('lpn-early'); if (lpnEarly) lpnEarly.remove();</script>
@@ -103,14 +103,14 @@
 
   <!-- Bảng thêm / sửa giờ bận của Thủy -->
   <div class="man" id="man" hidden></div>
-  <form class="bang" id="bang" hidden>
+  <form class="bang" id="bang" novalidate hidden>
     <div class="bang-dau">
       <b id="bang-ten">Thêm giờ bận</b>
       <span id="bang-ngay"></span>
     </div>
     <div class="hai-o">
-      <label>Từ<input type="time" id="o-tu" step="900" required /></label>
-      <label>Đến<input type="time" id="o-den" step="900" required /></label>
+      <label>Từ<input type="time" id="o-tu" step="60" required /></label>
+      <label>Đến<input type="time" id="o-den" step="60" required /></label>
     </div>
     <label class="o-viec">Việc gì <i>(không ghi cũng được)</i><input type="text" id="o-viec" maxlength="40" placeholder="Đi học, đi làm, ngủ trưa…" /></label>
     <div class="nhanh" aria-label="Điền nhanh">
@@ -127,7 +127,7 @@
     </div>
   </form>
 
-  <script src="lich.js?v=1"></script>
+  <script src="lich.js?v=2"></script>
   <script src="offline.js?v=1"></script>
 </body>
 </html>

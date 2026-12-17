@@ -286,7 +286,7 @@
     if (st.che === 'thuy') {
       $('cham-trong').onclick = (e) => {
         const r = truc.getBoundingClientRect(), m = TRUC_DAU + Math.floor((e.clientY - r.top) / G) * 60;
-        moBang(null, Math.min(m, 22 * 60), Math.min(m + 120, 24 * 60));
+        moBang(null, Math.min(m, 22 * 60), Math.min(m, 22 * 60) + 60);
       };
       truc.querySelectorAll('[data-id]').forEach((b) => { b.onclick = () => moBang(b.dataset.id); });
     }
@@ -305,18 +305,28 @@
     $('bang-ten').textContent = id ? 'Sửa giờ bận' : 'Thêm giờ bận';
     $('bang-ngay').textContent = tenNgay(st.ngay);
     $('o-tu').value = hhmm(v ? v.s : s ?? 8 * 60);
-    $('o-den').value = hhmm(Math.min(v ? v.e : e ?? 10 * 60, 1439)).replace('24:00', '23:59');
+    $('o-den').value = hhmm(Math.min(v ? v.e : e ?? 9 * 60, 1439)).replace('24:00', '23:59');
     $('o-viec').value = v ? v.t || '' : '';
-    $('xoa').hidden = !id; $('loi').hidden = true;
+    $('xoa').hidden = !id; $('loi').hidden = true; denTuChinh = !!id;
     $('man').hidden = false; $('bang').hidden = false;
   }
+  // Giờ kết thúc tự đi theo giờ bắt đầu (+1 tiếng) cho tới khi em tự chỉnh ô "Đến".
+  let denTuChinh = false;
+  ['input', 'change'].forEach((ev) => {
+    $('o-den').addEventListener(ev, () => { denTuChinh = true; });
+    $('o-tu').addEventListener(ev, () => {
+      if (denTuChinh || !$('o-tu').value) return;
+      $('o-den').value = hhmm(Math.min(phut($('o-tu').value) + 60, 23 * 60 + 59));
+    });
+  });
   function dongBang() { $('man').hidden = true; $('bang').hidden = true; dangSua = null; }
   $('man').onclick = dongBang; $('huy').onclick = dongBang;
-  document.querySelectorAll('.nhanh-nut').forEach((b) => { b.onclick = () => { $('o-tu').value = b.dataset.tu; $('o-den').value = b.dataset.den; }; });
-  $('them').onclick = () => { const m = st.ngay === homNay() ? Math.min(22 * 60, Math.ceil(bayGio() / 60) * 60) : 8 * 60; moBang(null, m, Math.min(m + 120, 23 * 60 + 59)); };
+  document.querySelectorAll('.nhanh-nut').forEach((b) => { b.onclick = () => { $('o-tu').value = b.dataset.tu; $('o-den').value = b.dataset.den; denTuChinh = true; }; });
+  $('them').onclick = () => { const m = st.ngay === homNay() ? Math.min(22 * 60, Math.ceil(bayGio() / 60) * 60) : 8 * 60; moBang(null, m, Math.min(m + 60, 23 * 60 + 59)); };
   $('bang').onsubmit = async (ev) => {
     ev.preventDefault();
     const s = phut($('o-tu').value), e0 = phut($('o-den').value), e = e0 === 23 * 60 + 59 ? 1440 : e0;
+    if (!$('o-tu').value || !$('o-den').value) { $('loi').textContent = 'Em chọn đủ giờ bắt đầu và kết thúc nhé.'; $('loi').hidden = false; return; }
     if (!(e > s)) { $('loi').textContent = 'Giờ kết thúc phải sau giờ bắt đầu.'; $('loi').hidden = false; return; }
     const id = dangSua || maMoi();
     const ok = await ghi({ [id]: { d: khoa(st.ngay), s, e, t: $('o-viec').value.trim().slice(0, 40), at: Date.now() } });
