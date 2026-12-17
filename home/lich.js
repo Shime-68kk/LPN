@@ -34,6 +34,8 @@
   const tenNgay = (dn) => dn === homNay() ? 'Hôm nay' : dn === homNay() + 1 ? 'Ngày mai' : TEN_THU_DAI[thu(dn)] + ' ' + ngThg(dn);
   const hhmm = (m) => String(Math.floor(m / 60) % 24 === 0 && m >= 1440 ? 24 : Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
   const phut = (s) => { const [h, m] = String(s).split(':').map(Number); return h * 60 + (m || 0); };
+  // Lúc cùng rảnh: ai đang xem thì người đó gọi (anh Quang xem: "Anh sẽ gọi em", Thủy xem: "Em sẽ gọi anh").
+  const loiGoi = () => { let w = null; try { w = localStorage.getItem('lpn:who'); } catch (e) { /* bỏ qua */ } return w === 'quang' ? 'Anh sẽ gọi em' : 'Em sẽ gọi anh'; };
   const doDai = (m) => { const h = Math.floor(m / 60), p = m % 60; return (h ? h + ' tiếng' : '') + (h && p ? ' ' : '') + (p ? p + ' phút' : ''); };
 
   // ---------- hình hai con sâu ----------
@@ -252,7 +254,7 @@
     if (st.che === 'chung') {
       const r = ranhChung(st.ngay);
       list.innerHTML = r.length
-        ? r.map(([a, b]) => `<div class="ranh"><span><span class="gio-ranh">${hhmm(a)} – ${hhmm(b)}</span><br><span class="dai">${doDai(b - a)}</span></span><span class="goi">Em sẽ gọi anh</span></div>`).join('')
+        ? r.map(([a, b]) => `<div class="ranh"><span><span class="gio-ranh">${hhmm(a)} – ${hhmm(b)}</span><br><span class="dai">${doDai(b - a)}</span></span><span class="goi">${loiGoi()}</span></div>`).join('')
         : `<div class="ranh-trong">${st.ngay < homNay() ? 'Ngày này qua rồi.' : tenNgay(st.ngay) + ' chưa có lúc nào cùng rảnh.'}</div>`;
     }
     veTruc();

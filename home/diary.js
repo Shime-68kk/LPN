@@ -6,6 +6,8 @@
 // Bài mới, bình luận mới: báo lên điện thoại người kia qua worker lpn-push (tools/push-worker/).
 // Ảnh nằm riêng ở diary/_img/{mã bài} (bài chỉ ghi img = số phiên bản, imgW/imgH): danh sách bài tải rất nhẹ,
 // ảnh chỉ tải khi sắp cuộn tới rồi giữ trên máy (IndexedDB). Bài cũ còn ảnh trong bài (image) vẫn hiện như thường.
+// Bài nhiều ảnh: ảnh đầu vẫn ở chỗ cũ (img/imgW/imgH), các ảnh sau ghi trong more = [{k, w, h}],
+// mỗi ảnh nằm ở diary/_img/{k} (k là mã mới, cùng kiểu mã bài). Khung ảnh xếp như Facebook, chạm để xem và vuốt qua lại.
 'use strict';
 (() => {
   const FIREBASE_DB_URL = 'https://yeult-diary-default-rtdb.asia-southeast1.firebasedatabase.app/';
@@ -19,6 +21,7 @@
   };
   const SEEN_KEY = 'lpn:seen:diary'; // lần cuối mở nhật ký trên máy này (trang chủ dùng để rung ô Nhật ký)
   const PAGE = 10;
+  const MAX_PICS = 6;
   const LONG = 260; // dài hơn thì thu gọn, có nút "Xem thêm"
 
   const $ = (id) => document.getElementById(id);
@@ -128,7 +131,15 @@
   }
 
   // ===== Ảnh =====
-  // Tải theo mã bài + phiên bản: có trên máy (IndexedDB) thì lấy ngay, chưa có thì tải một lần rồi cất.
+  // Mỗi ảnh của bài là một mô tả { k: khoá trên máy, path: chỗ trên máy chủ, w, h } (ảnh cũ nằm trong bài thì có data).
+  function photosOf(entry) {
+    const out = [];
+    if (safeImage(entry.image)) out.push({ data: entry.image, w: entry.imgW, h: entry.imgH });
+    else if (entry.img && entry.id) out.push({ k: entry.id + ':' + entry.img, path: 'diary/_img/' + entry.id, w: entry.imgW, h: entry.imgH });
+    for (const m of asList(entry.more)) if (m && m.k) out.push({ k: m.k + ':1', path: 'diary/_img/' + m.k, w: m.w, h: m.h });
+    return out;
+  }
+  // Tải theo khoá: có trên máy (IndexedDB) thì lấy ngay, chưa có thì tải một lần rồi cất.
   const Images = {
     memo: new Map(),
     ready: new Map(), // ảnh đã có trong bộ nhớ: vẽ lại bài thì hiện ngay, không nhấp nháy
@@ -157,32 +168,26 @@
     async keep(k, data) {
       try { (await this.open()).transaction('img', 'readwrite').objectStore('img').put(data, k); } catch (e) { /* hết chỗ: lần sau tải lại */ }
     },
-    put(entry, data) {
-      const k = entry.id + ':' + entry.img;
-      this.memo.set(k, Promise.resolve(data));
-      this.ready.set(k, data);
-      this.keep(k, data);
+    put(p, data) {
+      this.memo.set(p.k, Promise.resolve(data));
+      this.ready.set(p.k, data);
+      this.keep(p.k, data);
     },
-    now(entry) {
-      if (safeImage(entry.image)) return entry.image;
-      return entry.img && entry.id ? this.ready.get(entry.id + ':' + entry.img) || null : null;
-    },
-    get(entry) {
-      if (safeImage(entry.image)) return Promise.resolve(entry.image);
-      if (!entry.img || !entry.id) return Promise.resolve(null);
-      const k = entry.id + ':' + entry.img;
-      if (!this.memo.has(k)) {
-        const p = this.local(k)
-          .then((d) => d || api('diary/_img/' + entry.id).then((x) => { if (!safeImage(x)) return null; this.keep(k, x); return x; }))
+    now(p) { return p.data || this.ready.get(p.k) || null; },
+    get(p) {
+      if (p.data) return Promise.resolve(p.data);
+      if (!this.memo.has(p.k)) {
+        const q = this.local(p.k)
+          .then((d) => d || api(p.path).then((x) => { if (!safeImage(x)) return null; this.keep(p.k, x); return x; }))
           .catch(() => null);
-        p.then((d) => { if (d) this.ready.set(k, d); else this.memo.delete(k); });
-        this.memo.set(k, p);
+        q.then((d) => { if (d) this.ready.set(p.k, d); else this.memo.delete(p.k); });
+        this.memo.set(p.k, q);
       }
-      return this.memo.get(k);
+      return this.memo.get(p.k);
     },
   };
   // Bài có ảnh không (ảnh riêng hay ảnh cũ nằm trong bài).
-  const hasImage = (e) => !!e.img || safeImage(e.image);
+  const hasImage = (e) => photosOf(e).length > 0;
 
   // ===== Thông báo =====
   // Chỉ báo khi có điều muốn người kia đọc: bài mới và bình luận. Sửa, xoá, thả cảm xúc thì thôi.
@@ -213,7 +218,7 @@
     entries: [],
     visible: PAGE,
     editing: null,
-    image: null,
+    images: [], // ảnh đang chọn ở ô viết bài: [{ data, w, h }]
     threads: new Set(), // bài đang mở hết bình luận
     expanded: new Set(), // bài dài đang mở hết chữ
     pickerFor: null,
@@ -266,8 +271,7 @@
       this.bound = true;
       const text = $('diary-text');
       text.addEventListener('input', () => this.grow());
-      $('diary-photo').addEventListener('change', (e) => this.pickPhoto(e.target.files[0]));
-      $('diary-photo-remove').addEventListener('click', () => this.setImage(null));
+      $('diary-photo').addEventListener('change', (e) => this.pickPhotos(Array.from(e.target.files || [])));
       $('diary-save').addEventListener('click', () => this.save());
       $('diary-cancel').addEventListener('click', () => this.resetForm());
       document.addEventListener('click', (e) => {
@@ -289,84 +293,139 @@
       const t = $('diary-text');
       t.style.height = 'auto';
       t.style.height = Math.min(t.scrollHeight, 260) + 'px';
-      $('diary-save').disabled = !t.value.trim() && !this.image;
+      $('diary-save').disabled = !t.value.trim() && !this.images.length;
     },
 
-    pickPhoto(file) {
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const max = 900;
-          let w = img.width, h = img.height;
-          if (w > max || h > max) {
-            if (w > h) { h = Math.round((h * max) / w); w = max; } else { w = Math.round((w * max) / h); h = max; }
-          }
-          const c = document.createElement('canvas');
-          c.width = w;
-          c.height = h;
-          c.getContext('2d').drawImage(img, 0, 0, w, h);
-          this.setImage(c.toDataURL('image/jpeg', 0.72), { w, h });
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-    },
-
-    setImage(data, dims) {
-      this.image = data;
-      this.imageDims = data ? dims || null : null;
+    // Chọn được nhiều ảnh một lúc (tối đa MAX_PICS), mỗi ảnh thu nhỏ còn cạnh dài 900 px.
+    async pickPhotos(files) {
       $('diary-photo').value = '';
-      $('diary-preview').hidden = !data;
-      $('diary-preview-img').src = data || '';
+      const room = MAX_PICS - this.images.length;
+      if (room <= 0) { this.status('Mỗi bài đăng tối đa ' + MAX_PICS + ' ảnh thôi nha.', true); return; }
+      if (files.length > room) this.status('Mỗi bài đăng tối đa ' + MAX_PICS + ' ảnh, nên chỉ lấy ' + room + ' ảnh đầu nha.', true);
+      for (const f of files.slice(0, room)) {
+        const pic = await this.shrink(f).catch(() => null);
+        if (pic) this.images.push(pic);
+      }
+      this.drawPreview();
+    },
+
+    shrink(file) {
+      return new Promise((ok, fail) => {
+        const reader = new FileReader();
+        reader.onerror = fail;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = fail;
+          img.onload = () => {
+            const max = 900;
+            let w = img.width, h = img.height;
+            if (w > max || h > max) {
+              if (w > h) { h = Math.round((h * max) / w); w = max; } else { w = Math.round((w * max) / h); h = max; }
+            }
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            ok({ data: c.toDataURL('image/jpeg', 0.72), w, h });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    },
+
+    setImages(list) {
+      this.images = list.slice(0, MAX_PICS);
+      $('diary-photo').value = '';
+      this.drawPreview();
+    },
+
+    // Ảnh sắp đăng: một ảnh thì to, nhiều ảnh thì xếp hàng ô vuông; mỗi ảnh có nút bỏ riêng.
+    drawPreview() {
+      const box = $('diary-preview');
+      box.replaceChildren();
+      box.hidden = !this.images.length;
+      box.classList.toggle('many', this.images.length > 1);
+      this.images.forEach((pic, i) => {
+        const cell = el('div', 'd-pv');
+        const img = el('img');
+        img.src = pic.data;
+        img.alt = 'Ảnh sắp đăng ' + (i + 1);
+        const x = el('button');
+        x.type = 'button';
+        x.setAttribute('aria-label', 'Bỏ ảnh ' + (i + 1));
+        x.appendChild(svg('M6 6l12 12M18 6L6 18'));
+        x.addEventListener('click', () => { this.images.splice(i, 1); this.drawPreview(); });
+        cell.append(img, x);
+        box.appendChild(cell);
+      });
+      $('diary-photo').closest('.d-photo').classList.toggle('full', this.images.length >= MAX_PICS);
       this.grow();
     },
 
     resetForm() {
       $('diary-text').value = '';
-      this.setImage(null);
+      this.setImages([]);
       this.editing = null;
+      this.editingImages = null;
       $('diary-save').textContent = 'Đăng';
       $('diary-cancel').hidden = true;
       $('diary-compose').classList.remove('editing');
     },
 
+    // Gắn ảnh vào bài: ảnh đầu ở chỗ cũ (img), các ảnh sau mỗi ảnh một mã riêng trong more.
+    // Trả về danh sách [đường dẫn, dữ liệu] cần gửi lên máy chủ.
+    attach(entry, pics, version) {
+      const uploads = [];
+      entry.image = null;
+      entry.img = pics.length ? version : null;
+      entry.imgW = pics[0] ? pics[0].w : null;
+      entry.imgH = pics[0] ? pics[0].h : null;
+      entry.more = pics.length > 1 ? pics.slice(1).map((p) => ({ k: newId(), w: p.w, h: p.h })) : null;
+      if (pics[0]) uploads.push(['diary/_img/' + entry.id, pics[0].data]);
+      asList(entry.more).forEach((m, i) => uploads.push(['diary/_img/' + m.k, pics[i + 1].data]));
+      const ps = photosOf(entry);
+      pics.forEach((p, i) => Images.put(ps[i], p.data));
+      return uploads;
+    },
+
     async save() {
       const who = me();
       const text = $('diary-text').value.trim();
-      if (!who || (!text && !this.image)) return;
+      const pics = this.images.slice();
+      if (!who || (!text && !pics.length)) return;
       this.status('');
       if (this.editing) {
         const entry = this.editing;
+        const before = this.editingImages || [];
+        const imagesChanged = before.length !== pics.length || before.some((d, i) => d !== pics[i].data);
+        const oldMore = asList(entry.more).map((m) => m.k);
         const change = { text, isEdited: true };
-        const image = this.image, dims = this.imageDims;
-        const imageChanged = image !== this.editingImage;
-        if (imageChanged) {
-          // Ảnh mới thì lên phiên bản mới (máy kia biết mà tải lại); bỏ ảnh thì xoá hẳn. Ảnh cũ trong bài cũng dọn đi.
-          change.image = null;
-          change.img = image ? Date.now() : null;
-          change.imgW = image && dims ? dims.w : null;
-          change.imgH = image && dims ? dims.h : null;
+        let uploads = [];
+        if (imagesChanged) {
+          // Ảnh đổi thì ghi lại cả bộ với phiên bản mới (máy kia biết mà tải lại); ảnh cũ trên máy chủ dọn đi.
+          uploads = this.attach(entry, pics, Date.now());
+          Object.assign(change, { image: null, img: entry.img, imgW: entry.imgW, imgH: entry.imgH, more: entry.more });
         }
-        for (const [k, v] of Object.entries(change)) { if (v === null) delete entry[k]; else entry[k] = v; }
-        if (imageChanged && image) Images.put(entry, image);
+        entry.text = text;
+        entry.isEdited = true;
+        for (const k of Object.keys(entry)) if (entry[k] === null) delete entry[k];
         cache.write(this.entries);
         this.resetForm();
         this.redraw(entry);
         try {
-          if (imageChanged) await (image ? api('diary/_img/' + entry.id, 'PUT', image) : api('diary/_img/' + entry.id, 'DELETE'));
+          if (imagesChanged) {
+            if (!pics.length) await api('diary/_img/' + entry.id, 'DELETE');
+            for (const [path, data] of uploads) await api(path, 'PUT', data);
+            for (const k of oldMore) await api('diary/_img/' + k, 'DELETE');
+          }
           await api('diary/' + entry.id, 'PATCH', change);
         } catch (err) { this.saveError(err); }
         return;
       }
       const entry = { id: newId(), author: who, text, timestamp: Date.now() };
-      const image = this.image, dims = this.imageDims;
-      if (image) {
-        entry.img = entry.timestamp;
-        if (dims) { entry.imgW = dims.w; entry.imgH = dims.h; }
-        Images.put(entry, image);
-      }
+      const uploads = pics.length ? this.attach(entry, pics, entry.timestamp) : [];
+      for (const k of Object.keys(entry)) if (entry[k] === null) delete entry[k];
       this.entries.unshift(entry);
       cache.write(this.entries);
       this.visible = PAGE;
@@ -375,7 +434,7 @@
       $('diary-list').firstElementChild.classList.add('fresh');
       try {
         // Ảnh lên trước, bài lên sau: máy kia thấy bài là đã có ảnh để tải.
-        if (image) await api('diary/_img/' + entry.id, 'PUT', image);
+        for (const [path, data] of uploads) await api(path, 'PUT', data);
         const body = Object.assign({}, entry);
         delete body.id;
         await api('diary/' + entry.id, 'PUT', body);
@@ -393,14 +452,16 @@
     edit(entry) {
       this.closePops();
       this.editing = entry;
-      this.editingImage = null;
+      this.editingImages = null;
       $('diary-text').value = entry.text || '';
-      this.setImage(null);
-      if (hasImage(entry)) {
-        Images.get(entry).then((d) => {
-          if (this.editing !== entry || !d) return;
-          this.editingImage = d;
-          this.setImage(d, entry.imgW ? { w: entry.imgW, h: entry.imgH } : null);
+      this.setImages([]);
+      const ps = photosOf(entry);
+      if (ps.length) {
+        Promise.all(ps.map((p) => Images.get(p))).then((ds) => {
+          if (this.editing !== entry) return;
+          const pics = ps.map((p, i) => ({ data: ds[i], w: p.w, h: p.h })).filter((p) => p.data);
+          this.editingImages = pics.map((p) => p.data);
+          this.setImages(pics);
         });
       }
       $('diary-save').textContent = 'Lưu';
@@ -420,6 +481,7 @@
       try {
         await api('diary/' + entry.id, 'DELETE');
         if (entry.img) await api('diary/_img/' + entry.id, 'DELETE');
+        for (const m of asList(entry.more)) if (m && m.k) await api('diary/_img/' + m.k, 'DELETE');
       } catch (err) { this.saveError(err); }
     },
 
@@ -624,33 +686,41 @@
         }
       }
 
-      // Ảnh: khung giữ sẵn đúng tỉ lệ, sắp cuộn tới mới tải. Chạm để xem lớn, chạm đúp để thả tim.
-      if (hasImage(entry)) {
-        const fig = el('figure', 'd-media');
-        if (entry.imgW && entry.imgH) fig.style.aspectRatio = entry.imgW + ' / ' + entry.imgH;
-        const img = el('img');
-        img.alt = 'Ảnh trong nhật ký';
-        img.decoding = 'async';
-        this.lazy(img, entry);
+      // Ảnh: một ảnh thì giữ đúng tỉ lệ; nhiều ảnh thì xếp khung như Facebook (2 ảnh cạnh nhau, 3 ảnh một to hai nhỏ,
+      // 4 ảnh trở lên lưới 2×2, ô cuối ghi +N). Sắp cuộn tới mới tải. Chạm để xem lớn và vuốt qua lại, chạm đúp để thả tim.
+      const ps = photosOf(entry);
+      if (ps.length) {
+        const n = ps.length;
+        const fig = el('figure', 'd-media' + (n > 1 ? ' grid g' + Math.min(n, 4) : ''));
+        if (n === 1 && ps[0].w && ps[0].h) fig.style.aspectRatio = ps[0].w + ' / ' + ps[0].h;
+        // Hai ảnh đều nằm ngang thì xếp trên dưới, còn lại xếp cạnh nhau.
+        if (n === 2 && ps.every((p) => p.w && p.h && p.w > p.h * 1.15)) fig.classList.add('stack');
         const burst = el('span', 'd-burst');
         burst.appendChild(svg(ICON.heart));
-        fig.append(img, burst);
-        let timer = null;
-        fig.addEventListener('click', () => {
-          if (timer) {
-            clearTimeout(timer);
-            timer = null;
-            if (!who) return;
-            this.react(entry, '❤️', true);
-            const b = $('diary-list').querySelector('[data-key="' + key + '"] .d-burst');
-            if (b) { b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); }
-            return;
-          }
-          timer = setTimeout(() => {
-            timer = null;
-            if (window.Viewer && img.src) window.Viewer.show(0, [{ thumb: img.src, full: img.src }]);
-          }, 260);
+        ps.slice(0, 4).forEach((p, i) => {
+          const cell = el('div', 'd-cell');
+          const img = el('img');
+          img.alt = n > 1 ? 'Ảnh ' + (i + 1) + ' trong ' + n + ' ảnh' : 'Ảnh trong nhật ký';
+          img.decoding = 'async';
+          this.lazy(img, p);
+          cell.appendChild(img);
+          if (i === 3 && n > 4) cell.appendChild(el('span', 'd-plus', '+' + (n - 4)));
+          let timer = null;
+          cell.addEventListener('click', () => {
+            if (timer) {
+              clearTimeout(timer);
+              timer = null;
+              if (!who) return;
+              this.react(entry, '❤️', true);
+              const b = $('diary-list').querySelector('[data-key="' + key + '"] .d-burst');
+              if (b) { b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); }
+              return;
+            }
+            timer = setTimeout(() => { timer = null; this.view(ps, i); }, 260);
+          });
+          fig.appendChild(cell);
         });
+        fig.appendChild(burst);
         card.appendChild(fig);
       }
 
@@ -726,12 +796,22 @@
       return card;
     },
 
+    // Xem lớn cả bộ ảnh của bài, mở đúng ảnh vừa chạm; vuốt ngang để sang ảnh khác.
+    async view(ps, i) {
+      if (!window.Viewer) return;
+      const ds = await Promise.all(ps.map((p) => Images.get(p)));
+      const list = ds.map((d) => (d ? { thumb: d, full: d } : null)).filter(Boolean);
+      if (!list.length) return;
+      const at = ds.slice(0, i).filter(Boolean).length;
+      window.Viewer.show(Math.min(at, list.length - 1), list);
+    },
+
     // Tải ảnh khi khung ảnh còn cách màn hình chừng một màn (cuộn tới là đã có), hiện dần lên.
-    lazy(img, entry) {
-      const now = Images.now(entry);
+    lazy(img, p) {
+      const now = Images.now(p);
       if (now) { img.src = now; img.classList.add('ready'); return; }
-      const load = () => Images.get(entry).then((d) => {
-        if (!d) { img.closest('.d-media')?.classList.add('missing'); return; }
+      const load = () => Images.get(p).then((d) => {
+        if (!d) { (img.closest('.d-cell') || img.closest('.d-media'))?.classList.add('missing'); return; }
         img.onload = () => img.classList.add('ready');
         img.src = d;
       });
