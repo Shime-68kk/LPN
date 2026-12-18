@@ -223,3 +223,4 @@ body.night .khoi.x.hoc { background: #1F3A2C; color: #BDEBCF; }
 .chi-tiet p { margin: 0; color: var(--ink); font-size: 16px; font-variant-numeric: tabular-nums; }
 .chi-tiet .ct-trung { font-size: 14px; color: var(--muted); }
 .chi-tiet .nut.chinh { background: var(--x-dam); }
+.chi-tiet .ct-gc { font-size: 15px; color: var(--ink); opacity: .85; }

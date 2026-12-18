@@ -146,7 +146,7 @@
       if (b <= a) b += 1440; // qua nửa đêm
       for (let k = 0; a + 0 < b && k < 2; k++) { // cắt phần sau 24:00 sang ngày hôm sau
         const s = Math.max(a, k * 1440) - k * 1440, e = Math.min(b, (k + 1) * 1440) - k * 1440;
-        if (e > s) kq.push({ d: d0 + k, s, e, t: String(v.tieu_de || v.nhan || 'Bận').slice(0, 80), nhan: String(v.nhan || ''), o: String(v.dia_diem || ''), loai: v.loai || '' });
+        if (e > s) kq.push({ d: d0 + k, s, e, t: String(v.tieu_de || v.nhan || 'Bận').slice(0, 80), nhan: String(v.nhan || ''), o: String(v.dia_diem || ''), gc: String(v.ghi_chu || ''), loai: v.loai || '' });
       }
     }
     return kq;
@@ -156,7 +156,7 @@
       const r = await fetch(JSON_Q + '?t=' + Date.now(), { cache: 'no-store' });
       if (!r.ok) throw new Error(r.status);
       quang = docJson(await r.json()); quangLuc = Date.now();
-      save(K_QUANG, { ev: quang, at: quangLuc, v: 3 });
+      save(K_QUANG, { ev: quang, at: quangLuc, v: 4 });
       return;
     } catch (e) { /* thử lich.ics */ }
     try {
@@ -359,11 +359,12 @@
     let c = $('chi-tiet');
     if (!c) { c = document.createElement('div'); c.id = 'chi-tiet'; c.className = 'bang chi-tiet'; c.hidden = true; document.body.appendChild(c); }
     const trung = cuaQuang(v.d).filter((u) => u.id !== v.id && u.s < v.e && u.e > v.s);
-    c.innerHTML = `<div class="bang-dau"><b></b><span></span></div><p class="ct-gio"></p>${v.o ? '<p class="ct-o"></p>' : ''}${v.nhan && v.nhan !== v.t ? '<p class="ct-loai"></p>' : ''}${trung.length ? '<p class="ct-trung"></p>' : ''}<div class="bang-nut"><button type="button" class="nut chinh">Đóng</button></div>`;
+    c.innerHTML = `<div class="bang-dau"><b></b><span></span></div><p class="ct-gio"></p>${v.o ? '<p class="ct-o"></p>' : ''}${v.gc ? '<p class="ct-gc"></p>' : ''}${v.nhan && v.nhan !== v.t ? '<p class="ct-loai"></p>' : ''}${trung.length ? '<p class="ct-trung"></p>' : ''}<div class="bang-nut"><button type="button" class="nut chinh">Đóng</button></div>`;
     c.querySelector('b').textContent = v.t; c.querySelector('.bang-dau span').textContent = tenNgay(v.d);
     c.querySelector('.ct-gio').textContent = hhmm(v.s) + ' – ' + hhmm(v.e) + ' · ' + doDai(v.e - v.s);
     c.className = 'bang chi-tiet ' + (v.loai || '');
     if (v.o) c.querySelector('.ct-o').textContent = v.o;
+    if (v.gc) c.querySelector('.ct-gc').textContent = v.gc;
     if (v.nhan && v.nhan !== v.t) c.querySelector('.ct-loai').textContent = v.nhan;
     if (trung.length) c.querySelector('.ct-trung').textContent = 'Cùng lúc: ' + trung.map((u) => u.t + ' (' + hhmm(u.s) + ' – ' + hhmm(u.e) + ')').join(', ');
     c.querySelector('button').onclick = dongBang;
