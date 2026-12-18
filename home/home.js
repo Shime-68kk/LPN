@@ -1041,4 +1041,17 @@
     history.replaceState(null, '', location.pathname);
     Panels.show('diary');
   }
+
+  // Thẻ Noel "Đêm dài nhất năm": chữ trên thẻ đổi theo đêm đã mở (đêm 2–4 tự mở 18:00 ngày 22, 23, 24/12, như story/dem-dai/sach.js).
+  (() => {
+    const the = document.querySelector('.noel-card'); if (!the) return;
+    const t = Date.now(), luc = (s) => Date.parse(s + '+07:00');
+    const [mat, phu] = t >= luc('2026-12-25T06:00:00') ? ['Noel · Cả bốn đêm đã mở', 'Cuốn sách đã viết xong.<br />Đọc lại bất cứ lúc nào nhé.']
+      : t >= luc('2026-12-24T18:00:00') ? ['Noel · Đêm thứ tư đã mở', 'Đêm cuối cùng của cuốn sách.<br />Hẹn em lúc 23:38.']
+        : t >= luc('2026-12-23T18:00:00') ? ['Noel · Đêm thứ ba đã mở', 'Một cuốn sách cũ, bốn đêm đông.<br />Đêm thứ ba chờ em rồi.']
+          : t >= luc('2026-12-22T18:00:00') ? ['Noel · Đêm thứ hai đã mở', 'Một cuốn sách cũ, bốn đêm đông.<br />Đêm thứ hai chờ em rồi.'] : [];
+    if (!mat) return;
+    const e = the.querySelector('.eyebrow'), p = the.querySelector('.nc-sub');
+    if (e) e.textContent = mat; if (p) p.innerHTML = phu;
+  })();
 })();

@@ -296,7 +296,8 @@ SC.gac = {
 const DEM_MO = 1; // số đêm đã mở
 const DEM_NGAY = { 2: '22/12', 3: '23/12', 4: '24/12' };
 const thuNoi = /^(localhost|127\.0\.0\.1|192\.168\.)/.test(location.hostname) || Q.get('thu') === '1';
-const demMo = (n) => n <= DEM_MO || thuNoi;
+const DEM_GIO = { 2: '2026-12-22T18:00:00+07:00', 3: '2026-12-23T18:00:00+07:00', 4: '2026-12-24T18:00:00+07:00' }; // tới giờ thì đêm tự mở, không cần đẩy code
+const demMo = (n) => n <= DEM_MO || thuNoi || (DEM_GIO[n] && Date.now() >= Date.parse(DEM_GIO[n]));
 const CANH_DEM = { sach2: 2, bl: 2, chuong: 2, het3: 2, trang4: 2, myra: 2, het4: 2, trang5: 3, rung: 3, nha: 3, het5: 3, trang6: 3, lang: 3, nhatho: 3, gruber: 3, hat: 3, het6: 3, trang7: 4, london: 4, bay: 4, ny: 4, het7: 4, trang8: 4, hao: 4, het8: 4, cho2338: 4, ket: 4 };
 SC.sapmo = { // trang sách còn dán kín: hé một bức phác đêm sau
   enter() { this.t0 = performance.now(); this.r = []; paperFlip(0); },
