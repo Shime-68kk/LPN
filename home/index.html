@@ -63,7 +63,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://api.open-meteo.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Dancing+Script:wght@500;700&family=Patrick+Hand&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" />
-  <link rel="stylesheet" href="home.css?v=48" />
+  <link rel="stylesheet" href="home.css?v=50" />
 </head>
 <body data-weather="nang">
   <script>document.body.dataset.weather = LPN_SKY; document.body.classList.toggle('night', LPN_NIGHT); const lpnEarly = document.getElementById('lpn-early'); if (lpnEarly) lpnEarly.remove();</script>
@@ -165,17 +165,59 @@
       <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
     </a>
 
-    <!-- Thẻ "Băng số 2" (thay thẻ trailer Băng số 1): xem trailer của chương 22 · Không tua nhanh được -->
-    <a class="trailer-card b2" href="../story/bang2/?trailer=1">
-      <span class="tr-thumb" aria-hidden="true">
-        <svg viewBox="0 0 40 24"><rect x="1" y="1" width="38" height="22" rx="3" fill="#1D1A1A" /><rect x="5" y="4" width="30" height="6" rx="1" fill="#F3E3C3" /><text x="16.6" y="9.1" font-size="4.2" font-weight="700" fill="#8C3B3B" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif">BĂNG SỐ</text><text x="30.4" y="9.3" font-size="4.8" font-weight="700" fill="#8C3B3B" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif">2</text><ellipse cx="30.4" cy="7.6" rx="2.6" ry="2.9" fill="none" stroke="#C8302A" stroke-width=".7" transform="rotate(-12 30.4 7.6)" /><circle cx="13" cy="16" r="3.5" fill="#4A4440" stroke="#E9DCC4" stroke-width="1.2" /><circle cx="27" cy="16" r="3.5" fill="#4A4440" stroke="#E9DCC4" stroke-width="1.2" /></svg>
+    <!-- Thẻ sự kiện Noel "Đêm dài nhất năm" (thay thẻ trailer Băng số 2; trailer Noel gắn sau khi có) -->
+    <a class="noel-card" href="../story/dem-dai/">
+      <svg class="nc-art" viewBox="0 0 360 132" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="nc-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1230" /><stop offset="1" stop-color="#1D1840" /></linearGradient>
+          <radialGradient id="nc-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFB8D2" stop-opacity=".75" /><stop offset=".45" stop-color="#E98AAE" stop-opacity=".22" /><stop offset="1" stop-color="#E98AAE" stop-opacity="0" /></radialGradient>
+          <radialGradient id="nc-page" cx="0.5" cy="0.2" r="0.9"><stop offset="0" stop-color="#F3E6C8" /><stop offset="1" stop-color="#CDB78F" /></radialGradient>
+        </defs>
+        <rect width="360" height="132" fill="url(#nc-sky)" />
+        <g fill="#D8D2F6"><circle cx="22" cy="18" r=".9" /><circle cx="64" cy="40" r="1.1" /><circle cx="118" cy="14" r=".8" /><circle cx="160" cy="34" r="1" /><circle cx="198" cy="12" r="1.2" /><circle cx="236" cy="28" r=".8" /><circle cx="300" cy="16" r="1" /><circle cx="340" cy="38" r=".9" /><circle cx="94" cy="62" r=".7" /><circle cx="178" cy="58" r=".8" /></g>
+        <path d="M228 18 l2.2 7 7 2.2 -7 2.2 -2.2 7 -2.2 -7 -7 -2.2 7 -2.2z" fill="#FFF3DA" opacity=".9" />
+        <!-- đồi tuyết xa -->
+        <path d="M0 112 C60 96 120 104 180 98 C240 92 300 100 360 94 V132 H0z" fill="#2A2A55" />
+        <path d="M0 122 C70 112 150 118 220 112 C280 107 320 112 360 108 V132 H0z" fill="#3A3A6A" />
+        <g transform="translate(-40 -16)">
+        <!-- cuốn sách cổ mở: bìa da, gáy trang dày, giấy ngả vàng có đốm, dải lụa đánh dấu; đèn hồng bay lên từ trang giấy -->
+        <circle cx="296" cy="60" r="48" fill="url(#nc-glow)" />
+        <path d="M234 104 C258 94 280 94 296 100 C312 94 334 94 358 104 L358 129 C334 121 312 121 296 127 C280 121 258 121 234 129z" fill="#5A2B28" stroke="#24120E" stroke-width="1.3" stroke-linejoin="round" />
+        <path d="M236 127.5 C258 120 280 120 296 125.5 C312 120 334 120 356 127.5" fill="none" stroke="#C9A062" stroke-width=".8" opacity=".85" />
+        <path d="M237 106 l5 -1.6 M355 106 l-5 -1.6 M237 126.4 l5 -1.8 M355 126.4 l-5 -1.8" stroke="#C9A062" stroke-width="1.6" stroke-linecap="round" />
+        <path d="M241 104 C262 96 281 96 296 102 L296 124 C281 118 262 118 241 125z" fill="#C9B184" stroke="#6E5638" stroke-width=".6" />
+        <path d="M242.5 102.5 C262 94.5 281 94.5 296 100.5 L296 122.5 C281 116.5 262 116.5 242.5 123.5z" fill="#D8C49C" stroke="#6E5638" stroke-width=".6" />
+        <path d="M351 104 C330 96 311 96 296 102 L296 124 C311 118 330 118 351 125z" fill="#C9B184" stroke="#6E5638" stroke-width=".6" />
+        <path d="M349.5 102.5 C330 94.5 311 94.5 296 100.5 L296 122.5 C311 116.5 330 116.5 349.5 123.5z" fill="#D8C49C" stroke="#6E5638" stroke-width=".6" />
+        <path d="M244 100 C262 92 281 92 296 98.5 L296 120.5 C281 114.5 262 114.5 244 121.5z" fill="url(#nc-page)" stroke="#3A2A22" stroke-width="1.2" stroke-linejoin="round" />
+        <path d="M348 100 C335 95 322 93.5 311 94 L304 93 C301 95 298.5 96.6 296 98.5 L296 120.5 C311 114.5 330 114.5 348 121.5z" fill="url(#nc-page)" stroke="#3A2A22" stroke-width="1.2" stroke-linejoin="round" />
+        <path d="M311 94 C306 96 303.5 95 304 93 C307 92.6 309.5 93 311 94z" fill="#BFA67C" stroke="#3A2A22" stroke-width=".7" />
+        <path d="M296 98.5 V120.5" stroke="#6E5638" stroke-width="1" opacity=".7" />
+        <g fill="none" stroke="#4A3A2C" stroke-width=".6" stroke-linecap="round" opacity=".55">
+          <path d="M251 103 c4 -1 8 -1.4 12 -1.6 c3 .3 5 -.4 8 -.6 c4 .2 9 .6 14 2" />
+          <path d="M251 107.5 c5 -1.2 10 -1.4 14 -1.4 c4 .2 8 -.2 12 .3 c3 .3 5 .8 8 1.4" />
+          <path d="M251 112 c4 -1.2 9 -1.4 13 -1.3 c5 .2 9 .2 13 1" />
+          <path d="M251 116 c5 -1 10 -1.2 15 -1" />
+        </g>
+        <path d="M322 101.5 l1.6 4.4 4.6 .4 -3.6 3 1.2 4.6 -3.8 -2.6 -3.8 2.6 1.2 -4.6 -3.6 -3 4.6 -.4z" fill="none" stroke="#4A3A2C" stroke-width=".8" stroke-linejoin="round" opacity=".7" />
+        <g fill="#A88456" opacity=".35"><circle cx="258" cy="117" r="1.6" /><circle cx="285" cy="113" r="1" /><circle cx="338" cy="115" r="1.8" /><circle cx="306" cy="110" r=".9" /></g>
+        <path d="M297 120 C298.5 124 298 128 299.5 133 L297.8 131.4 L296.6 133.6 C296.4 128.4 296.2 124 296.4 120z" fill="#D9607F" stroke="#7A2A40" stroke-width=".6" />
+        <g class="nc-lantern">
+          <path d="M296 40 v6" stroke="#E9C77B" stroke-width="1.2" />
+          <path d="M290 47 h12 l-1.5 3 h-9z" fill="#3A2A22" />
+          <rect x="290.5" y="50" width="11" height="15" rx="2.5" fill="#FFD3E2" stroke="#3A2A22" stroke-width="1.3" />
+          <path d="M296 54 c2 2.4 2 5 0 7 c-2 -2 -2 -4.6 0 -7z" fill="#E86A94" />
+          <path d="M290 65 h12 l-1.5 3 h-9z" fill="#3A2A22" />
+        </g>
+        </g>
+        <g class="nc-snow" fill="#F4F1FF"><circle cx="40" cy="-6" r="1.4" /><circle cx="110" cy="-30" r="1.1" /><circle cx="170" cy="-14" r="1.6" /><circle cx="250" cy="-40" r="1.2" /><circle cx="320" cy="-20" r="1.4" /><circle cx="76" cy="-58" r="1" /><circle cx="214" cy="-70" r="1.3" /></g>
+      </svg>
+      <span class="nc-text">
+        <span class="eyebrow">Noel · Đêm thứ nhất đã mở</span>
+        <span class="nc-title">Đêm dài nhất năm</span>
+        <span class="nc-sub">Một cuốn sách cũ, bốn đêm đông.<br />Đêm đầu tiên chờ em rồi.</span>
+        <span class="nc-btn">Mở sách<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
       </span>
-      <span class="game-meta">
-        <span class="eyebrow">Băng số 2 · Trailer</span>
-        <span class="game-title">Không tua nhanh được</span>
-        <span class="tr-sub">Cuộn băng thứ hai có trailer rồi, xem không?</span>
-      </span>
-      <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg></span>
     </a>
 
     <a class="game-card" href="../game/">

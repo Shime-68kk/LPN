@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#000000" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>Đêm dài nhất năm</title>
+<!-- Trang luôn tối: tô nền ngay từ đầu để chuyển trang không chớp sáng. Chưa mở khoá web thì về trang nhà (máy trong nhà thì cho thử). -->
+<script>
+  document.documentElement.style.background = '#000';
+  try { if ((localStorage.getItem('lpn:unlock') !== 'a9ed65df') && !/^(localhost|127\.0\.0\.1|192\.168\.)/.test(location.hostname)) location.replace('../../home/'); } catch (e) { /* bỏ qua */ }
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Be+Vietnam+Pro:wght@300;400&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" />
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; }
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Đêm dài nhất năm"></canvas>
+<script src="lib/perfect-freehand.js?v=1"></script>
+<script src="loi.js?v=2"></script>
+<script src="net.js?v=2"></script>
+<script src="ke.js?v=15"></script>
+<script src="man1.js?v=10"></script>
+<script src="canh-sa.js?v=3"></script>
+<script src="sach.js?v=5"></script>
+<script src="man2.js?v=9"></script>
+<script src="man3.js?v=10"></script>
+  <script src="man4.js?v=13"></script>
+</body>
+</html>
