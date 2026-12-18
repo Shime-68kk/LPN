@@ -207,7 +207,7 @@ SC.sach = {
 };
 
 // ---------- CẢNH: người gác đèn kéo khúc gỗ lên gò ----------
-const GA = { x: 1520, tx: 1520, sled: 1640, step: 0, lastStep: 0, phase: 'keo', t0: 0, stone: [556, 714], stoneK: 0, back: 0, outK: 0, scrape: null };
+const GA = { x: 1520, tx: 1520, sled: 1640, step: 0, lastStep: 0, phase: 'keo', t0: 0, stone: [560, 700], stoneK: 0, back: 0, outK: 0, scrape: null };
 const gY = (x) => 694 - lerp(0, 40, smooth(560, 380, x)); // mặt tuyết chỗ đi
 const sledY = (x) => lerp(622, 676, smooth(430, 900, x));
 SC.gac = {
@@ -226,9 +226,9 @@ SC.gac = {
       const lim = GA.phase === 'keo' ? LOG0[0] - 104 : GA.sled - 104;
       GA.tx = Math.max(GA.tx, lim);
       const dx = GA.tx - GA.x;
-      if (Math.abs(dx) > 4) { walking = true; const pull = dx < 0 && GA.sled - GA.x > 100; pulling = pull; GA.x += Math.sign(dx) * Math.min(Math.abs(dx), (pull ? 118 : 200) * dt); }
+      if (Math.abs(dx) > 4) { walking = true; const pull = dx < 0 && GA.sled - GA.x > 100; pulling = pull; GA.x += Math.sign(dx) * Math.min(Math.abs(dx), (pull ? 190 : 240) * dt); }
       if (GA.sled - GA.x > 104) GA.sled = GA.x + 104; // dây kéo căng
-      if (GA.phase === 'keo' && GA.sled <= LOG0[0] + 1) { GA.sled = LOG0[0]; GA.phase = 'chen'; GA.chenAt = now; hints(['xe trượt đang tuột lại', 'có hòn đá dưới chân, chạm vào nó để chèn bánh'], 3); }
+      if (GA.phase === 'keo' && GA.sled <= LOG0[0] + 36) { GA.sled = LOG0[0]; GA.phase = 'chen'; GA.chenAt = now; hints(['xe trượt đang tuột lại', 'có hòn đá dưới chân, chạm vào nó để chèn bánh'], 3); } // gần tới gò là khớp luôn (trước đây phải khít từng điểm ảnh nên hay kẹt)
     }
     if (GA.phase === 'chen' && GA.stoneK === 0) { GA.back = Math.min(16, GA.back + dt * 5); } // xe tuột dần
     if (GA.phase === 'di') {
@@ -280,11 +280,12 @@ SC.gac = {
     drawSnow(c, flakes, dt, now, wind, 0, 0.9);
     vignette(c, 0.65); grain(c, 0.5);
   },
-  down(p) { if (GA.phase === 'keo' || GA.phase === 'chen') GA.tx = clamp(p[0], 300, 1520); },
+  down(p) { if (GA.phase === 'chen' && GA.stoneK === 0 && (dist(p, GA.stone) < 140 || dist(p, [GA.sled + GA.back, sledY(GA.sled)]) < 120)) { this.chen(); return; } if (GA.phase === 'keo' || GA.phase === 'chen') GA.tx = clamp(p[0], 300, 1520); },
   move(p, b) { if (b && (GA.phase === 'keo' || GA.phase === 'chen')) GA.tx = clamp(p[0], 300, 1520); },
-  tap(p) {
-    if (GA.phase === 'chen' && GA.stoneK === 0 && dist(p, GA.stone) < 90) {
-      hintsOff(); knock();
+  tap(p) { if (GA.phase === 'chen' && GA.stoneK === 0 && dist(p, GA.stone) < 140) this.chen(); },
+  chen() { // chạm hòn đá (hay chạm vào xe đang tuột) là chèn bánh, chạm lúc nào cũng ăn
+    {
+      if (GA.chenGo) return; GA.chenGo = 1; hintsOff(); knock();
       const t0 = performance.now(); const tk = () => { GA.stoneK = Math.min(1, (performance.now() - t0) / 650); GA.back = Math.max(0, GA.back - 1.5); if (GA.stoneK < 1) requestAnimationFrame(tk); else { knock(); GA.back = 0; GA.phase = 'di'; GA.diAt = performance.now(); if (GA.scrape) { const s = GA.scrape; ramp(s.g.gain, 0, 0.3); setTimeout(() => s.src.stop(), 500); GA.scrape = null; } } }; tk();
     }
   },
@@ -296,7 +297,7 @@ const DEM_MO = 1; // số đêm đã mở
 const DEM_NGAY = { 2: '22/12', 3: '23/12', 4: '24/12' };
 const thuNoi = /^(localhost|127\.0\.0\.1|192\.168\.)/.test(location.hostname) || Q.get('thu') === '1';
 const demMo = (n) => n <= DEM_MO || thuNoi;
-const CANH_DEM = { sach2: 2, bl: 2, chuong: 2, het3: 2, trang4: 2, myra: 2, het4: 2 };
+const CANH_DEM = { sach2: 2, bl: 2, chuong: 2, het3: 2, trang4: 2, myra: 2, het4: 2, trang5: 3, rung: 3, nha: 3, het5: 3, trang6: 3, lang: 3, nhatho: 3, gruber: 3, hat: 3, het6: 3, trang7: 4, london: 4, bay: 4, ny: 4, het7: 4, trang8: 4, hao: 4, het8: 4, cho2338: 4, ket: 4 };
 SC.sapmo = { // trang sách còn dán kín: hé một bức phác đêm sau
   enter() { this.t0 = performance.now(); this.r = []; paperFlip(0); },
   draw(c, now) {
@@ -306,7 +307,8 @@ SC.sapmo = { // trang sách còn dán kín: hé một bức phác đêm sau
     drawPage(c, -1); drawPage(c, 1);
     const ln = (s, at, y, size, a = 0.85, font = HAND, col = '58,40,34') => text(c, s, SX - PW / 2, y, size, a * smooth(at, at + 1.2, t), 'center', col, font);
     ln('Những đêm sau', 0.3, PY0 + 110, 44, 0.9, SERIF);
-    ln('Cuốn sách còn ba đêm nữa.', 1.0, PY0 + 180, 26);
+    const n0 = [2, 3, 4].find((n) => !demMo(n)) || 4, conLai = ['', '', 'ba', 'hai', 'một'][n0];
+    ln('Cuốn sách còn ' + conLai + ' đêm nữa.', 1.0, PY0 + 180, 26);
     ln('Mỗi đêm, một trang mới tự mở ra.', 1.3, PY0 + 216, 26);
     [[2, 'Đêm thứ hai'], [3, 'Đêm thứ ba'], [4, 'Đêm thứ tư']].forEach(([n, ten], k) => {
       const y = PY0 + 300 + k * 64, a = smooth(2 + k * 0.5, 3.2 + k * 0.5, t);
@@ -321,7 +323,7 @@ SC.sapmo = { // trang sách còn dán kín: hé một bức phác đêm sau
     d([[SX + 120, 556], [SX + 180, 556], [SX + 180, 604], [SX + 120, 604], [SX + 120, 556]], 0.45, 0.7, 1.8);
     if (k > 0.6) { c.globalAlpha = smooth(0.6, 1, k); drawGac(c, SX + 360, 460, 0.3, { litSide: 1 }); halo(c, SX + 376, 438, 46, '255,170,205', 0.4 + 0.15 * Math.sin(now * 0.003)); c.globalAlpha = 1; }
     const sa = smooth(3.2, 4.2, t); // băng giấy dán chéo
-    if (sa > 0) { c.save(); c.globalAlpha = sa; c.translate(SX + PW / 2, 560); c.rotate(-0.12); paint(c, [[-300, -34], [300, -34], [300, 34], [-300, 34]], '#e6d6b4'); inkLine(c, [[-300, -34], [300, -34]], 1.4, PAPER_INK); inkLine(c, [[-300, 34], [300, 34]], 1.4, PAPER_INK); text(c, 'còn dán kín · mở đêm ' + DEM_NGAY[2], 0, 10, 28, 0.85, 'center', '200,90,130'); c.restore(); }
+    if (sa > 0) { c.save(); c.globalAlpha = sa; c.translate(SX + PW / 2, 560); c.rotate(-0.12); paint(c, [[-300, -34], [300, -34], [300, 34], [-300, 34]], '#e6d6b4'); inkLine(c, [[-300, -34], [300, -34]], 1.4, PAPER_INK); inkLine(c, [[-300, 34], [300, 34]], 1.4, PAPER_INK); text(c, 'còn dán kín · mở đêm ' + DEM_NGAY[[2, 3, 4].find((n) => !demMo(n)) || 4], 0, 10, 28, 0.85, 'center', '200,90,130'); c.restore(); }
     darkness(c, 0.45, [{ x: 160, y: 520, r: 620, a: 0.85 }, { x: SX, y: 430, r: 820, a: 0.9 }], '6,4,12');
     if (t > 5) {
       const a = smooth(5, 6.2, t), yb = Math.min(H, keView().bot) - 30;
@@ -333,12 +335,14 @@ SC.sapmo = { // trang sách còn dán kín: hé một bức phác đêm sau
   },
   tap(p) { const r = (this.r || []).find((x) => inR(p, x)); if (r) r.f(); },
 };
-const demSau = () => (demMo(2) ? go('sach2', 1800) : go('sapmo', 1600));
+const demSau = (n = 2, canh = 'sach2') => (demMo(n) ? go(canh, 1800) : go('sapmo', 1600));
 
 START = () => {
   MO.started = true; MO.t0 = performance.now(); soundStart();
   keLoad(['M2-01', 'M2-02', 'M3-01', 'M0-01', 'M0-02', 'M0-03', 'M0-04', 'M1-01', 'M1-02', 'M1-03', 'M1-04', 'M1-05', 'M1-06', 'M1-07', 'M1-08', 'M1-09', 'M1-10', 'M1-11', 'M1-12']);
   const vao = Q.get('vao');
   const dem = Q.get('dem');
-  if (vao && SC[vao]) go(CANH_DEM[vao] && !demMo(CANH_DEM[vao]) ? 'sapmo' : vao, 300); else if (dem === '2') go(demMo(2) ? 'sach2' : 'sapmo', 2200); else go('sach', 2200);
+  // không ghi đêm: mở tiếp đêm chưa đọc (đã đọc hết tám trang thì về hai ô cửa lúc 23:38)
+  const L = LUU.get(), tiep = L.m8 || L.ket ? 'cho2338' : L.m6 && demMo(4) ? 'trang7' : L.m4 && demMo(3) ? 'trang5' : L.m2 && demMo(2) ? 'sach2' : 'sach';
+  if (vao && SC[vao]) go(CANH_DEM[vao] && !demMo(CANH_DEM[vao]) ? 'sapmo' : vao, 300); else if (dem === '1') go('sach', 2200); else if (dem === '2') go(demMo(2) ? 'sach2' : 'sapmo', 2200); else if (dem === '3') go(demMo(3) ? 'trang5' : 'sapmo', 2200); else if (dem === '4') go(demMo(4) ? 'trang7' : 'sapmo', 2200); else go(tiep, 2200);
 };
