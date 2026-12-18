@@ -10,6 +10,8 @@
   const MAU_V = 7; // trùng số phiên bản giọng mẫu trong ke.js
   const PREVIEW = (() => { try { return localStorage.getItem('lpn:preview') === '1'; } catch (e) { return false; } })();
   const AI = (() => { try { return localStorage.getItem('lpn:who') || ''; } catch (e) { return ''; } })();
+  const CHI_XEM = AI === 'quang' && !PREVIEW; // máy anh Quang: xem và nghe giọng Thủy đã thu, thu thử chỉ nằm trên máy anh, không gửi, không xoá của Thủy
+  const KHONG_GUI = PREVIEW || CHI_XEM;
   const $ = (s) => document.querySelector(s);
   const bao = (s, ms = 2600) => { const b = $('#bao'); b.textContent = s; b.classList.add('hien'); clearTimeout(bao.t); bao.t = setTimeout(() => b.classList.remove('hien'), ms); };
 
@@ -33,7 +35,7 @@
   };
   const thanhChu = (blob) => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = () => no(f.error); f.readAsDataURL(blob); });
   async function guiLen(id, v) {
-    if (PREVIEW) return true;
+    if (KHONG_GUI) return true;
     try { await mang(id, 'PUT', { d: await thanhChu(v.blob), len: v.len, at: v.at, ai: AI || 'thuy' }); v.len_up = v.at; return true; } catch (e) { return false; }
   }
 
@@ -100,15 +102,16 @@
     const the = document.getElementById('c-' + id); if (!the) return;
     const co = daThu(id), v = MAY[id], thu = dangThu && dangThu.id === id;
     the.classList.toggle('xong', co);
-    the.querySelector('.trang').textContent = thu ? 'đang thu…' : !co ? 'chưa thu' : v && !v.up && !PREVIEW ? 'đã lưu · chờ gửi' : v ? 'đã thu' + (v.len ? ' · ' + v.len + 's' : '') : 'đã thu (trên máy khác)';
+    the.querySelector('.trang').textContent = thu ? 'đang thu…' : !co ? 'chưa thu' : v && !v.up && !KHONG_GUI ? 'đã lưu · chờ gửi' : v ? (CHI_XEM ? (XA[id] ? 'Thủy đã thu · có bản thử của anh' : 'bản thử của anh') : 'đã thu' + (v.len ? ' · ' + v.len + 's' : '')) : (CHI_XEM ? 'Thủy đã thu' : 'đã thu (trên máy khác)');
     const nut = the.querySelector('.nut'); nut.innerHTML = '';
     const mk = (chu, cls, f, tat) => { const b = document.createElement('button'); b.textContent = chu; if (cls) b.className = cls; b.disabled = !!tat; b.onclick = f; nut.appendChild(b); return b; };
     mk('Nghe mẫu', '', (e) => phat(id, 'am/ke/' + id + '.mp3?v=' + MAU_V, e.currentTarget), thu);
     if (thu) mk('Dừng', 'thu dung', dung);
     else mk(co ? 'Thu lại' : 'Thu', 'thu', () => batDau(id, the), !!dangThu);
     if (co && !thu) {
-      mk('Nghe lại', '', async (e) => { const b = e.currentTarget; if (MAY[id]) return phat(id, MAY[id].blob, b); try { const x = await mang(id); if (x && x.d) phat(id, x.d, b); } catch (er) { bao('Chưa tải được, em thử lại nhé'); } }, !!dangThu);
-      mk('Xoá', '', async () => { if (!confirm('Xoá bản thu câu ' + id + '?')) return; delete MAY[id]; delete XA[id]; await khoXoa(id).catch(() => {}); if (!PREVIEW) mang(id, 'DELETE').catch(() => {}); veThe(id); veTienDo(); bao('Đã xoá'); }, !!dangThu);
+      if (CHI_XEM && XA[id]) mk('Nghe giọng Thủy', '', async (e) => { const b = e.currentTarget; try { const x = await mang(id); if (x && x.d) phat(id, x.d, b); } catch (er) { bao('Chưa tải được, anh thử lại nhé'); } }, !!dangThu);
+      if (!CHI_XEM || MAY[id]) mk(CHI_XEM ? 'Nghe bản thử' : 'Nghe lại', '', async (e) => { const b = e.currentTarget; if (MAY[id]) return phat(id, MAY[id].blob, b); try { const x = await mang(id); if (x && x.d) phat(id, x.d, b); } catch (er) { bao('Chưa tải được, em thử lại nhé'); } }, !!dangThu);
+      if (!CHI_XEM || MAY[id]) mk('Xoá', '', async () => { if (!confirm('Xoá bản thu câu ' + id + '?')) return; delete MAY[id]; if (!CHI_XEM) delete XA[id]; await khoXoa(id).catch(() => {}); if (!KHONG_GUI) mang(id, 'DELETE').catch(() => {}); veThe(id); veTienDo(); bao('Đã xoá'); }, !!dangThu);
     }
   }
   function veTienDo() {
@@ -129,7 +132,7 @@
   }
 
   // gửi lại những bản đã lưu trên máy mà chưa gửi được (mất mạng lúc thu)
-  async function guiBu() { if (PREVIEW) return; for (const [id, v] of Object.entries(MAY)) if (!v.up && (await guiLen(id, v))) { v.up = 1; XA[id] = 1; await khoDat(id, v).catch(() => {}); veThe(id); } veTienDo(); }
+  async function guiBu() { if (KHONG_GUI) return; for (const [id, v] of Object.entries(MAY)) if (!v.up && (await guiLen(id, v))) { v.up = 1; XA[id] = 1; await khoDat(id, v).catch(() => {}); veThe(id); } veTienDo(); }
   addEventListener('online', guiBu);
 
   $('#toi-cau').onclick = () => { const c = CAU.find((x) => !daThu(x.id)); if (c) document.getElementById('c-' + c.id).scrollIntoView({ behavior: 'smooth', block: 'center' }); };
@@ -146,6 +149,7 @@
   let cuonT = 0; addEventListener('scroll', () => { clearTimeout(cuonT); cuonT = setTimeout(() => { try { localStorage.setItem('lpn:giong:cuon', String(scrollY)); } catch (e) { /* bỏ qua */ } }, 300); });
 
   (async () => {
+    if (CHI_XEM) { const h = $('#huong-dan'); h.insertAdjacentHTML('afterbegin', '<p class="anh-xem"><b>Anh đang xem trang của Thủy.</b> Câu nào Thủy thu rồi sẽ có nút “Nghe giọng Thủy”. Anh bấm Thu thử cũng được: bản đó chỉ nằm trên máy anh, không gửi lên, không đè giọng Thủy.</p>'); document.querySelector('.cuoi').style.display = 'none'; }
     try { CAU = await (await fetch('am/ke/kich-ban.json?v=1')).json(); } catch (e) { $('#ds').textContent = 'Chưa tải được kịch bản, em tải lại trang nhé.'; return; }
     try { MAY = await khoHet(); } catch (e) { MAY = {}; }
     veHet();

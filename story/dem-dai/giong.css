@@ -51,3 +51,4 @@ h1 { font: 600 30px/1.1 'Fraunces', Georgia, serif; margin: 8px 0 2px; color: #f
 .nut-gui { font: 600 18px 'Be Vietnam Pro', system-ui, sans-serif; background: #b8405f; color: #fff4f6; border: 0; border-radius: 24px; padding: 12px 28px; }
 .bao { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px); opacity: 0; transition: .3s; background: #2a2030; color: #f2e4d8; padding: 10px 18px; border-radius: 18px; font: 17px 'Patrick Hand', sans-serif; box-shadow: 0 6px 20px rgba(0, 0, 0, .5); pointer-events: none; max-width: 90vw; text-align: center; z-index: 9; }
 .bao.hien { opacity: 1; transform: translateX(-50%); }
+.anh-xem { background: rgba(217, 96, 127, .14); border-radius: 8px; padding: 8px 10px; margin: 0 0 10px !important; color: #5a3040 !important; }
