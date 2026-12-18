@@ -54,16 +54,66 @@ const KE_CHU = {
  "M4-10": "Quả cam cuối cùng lăn nhẹ qua bậu cửa… rơi đúng vào chiếc tất đang hong khô bên bếp lửa.",
  "M4-11": "Sáng hôm sau, ba đứa trẻ tìm thấy những quả cam chín mọng trong tất… Ngoài tường nắng sớm, bóng chiếc mũ và túi quà thoáng hiện rồi tan vào mây.",
  "M4-12": "Người ta kể, tục treo tất đêm Giáng sinh bắt đầu từ những đêm lặng lẽ như thế… Và vị khách không để lại tên ấy, về sau được gọi là Ông Già Noel.",
+ "M5-01": "Thế kỷ mười sáu, giữa một khu rừng mùa đông nước Đức… Tuyết phủ trắng xóa, hàng trăm tán cây đều đã trơ cành.",
+ "M5-02": "Tương truyền, có một đêm, một thầy tu người Đức tên Martin Luther đi bộ qua khu rừng lạnh như thế… Ông chợt dừng lại khi nhìn thấy một điều kỳ lạ trên mặt tuyết.",
+ "M5-03": "Cả khu rừng đều ngủ đông… Nhưng trên mặt tuyết trắng, những đốm sao nhỏ đang phản chiếu dẫn về một hướng.",
+ "M5-04": "Giữa những thân cây xám khô, có một cây thông vẫn giữ nguyên màu xanh… Ngước lên, sao trời lấp lánh như đậu ngay trên từng nhánh lá.",
+ "M5-05": "Bé ôm trọn cả tán thông lớn hơn cả người mình… đi lảo đảo vài bước, thế là cả mảng tuyết trên cành đổ ụp xuống đầu.",
+ "M5-06": "Tương truyền ông Luther muốn vợ con ở nhà cũng thấy được bầu trời đêm ấy… nên đã mang một cây thông nhỏ về đặt trong phòng.",
+ "M5-07": "Trên cành cao nhất, đã có sẵn một ngọn nến nhỏ cháy âm ỉ… Ngọn lửa mang màu hồng rất lạ, chạm gần vẫn thấy còn hơi ấm.",
+ "M5-08": "Giờ chỉ cần gắn thêm những ngọn nến còn lại cho đúng dáng chòm sao ngoài rừng… Nếu quên, cứ giữ tay lau lớp sương trên ô cửa kính kia để nhìn lại bầu trời.",
+ "M5-09": "Mỗi ngọn nến đặt đúng chỗ lại sáng trong hơn… như một ngôi sao vừa tìm thấy vị trí của mình.",
+ "M5-10": "Cả chòm sao đã hiện đủ trên những tán lá xanh… Bầu trời đêm tuyết giờ đang tỏa sáng ngay giữa căn phòng gỗ.",
+ "M5-11": "Từ câu chuyện ấy… cây thông thắp đèn bước vào hàng triệu ngôi nhà mỗi dịp cuối năm. Để giữa mùa đông trụi lá, vẫn còn một tán cây không bao giờ quên màu xanh.",
+ "M6-01": "Đêm hai mươi tư tháng mười hai, năm một nghìn tám trăm mười tám… Tuyết rơi dày kín những mái nhà ở ngôi làng nhỏ Oberndorf, nước Áo.",
+ "M6-02": "Giờ lễ đêm Giáng sinh đã cận kề… nhưng cây đàn ống, loại đàn rất lớn trong nhà thờ, thổi hơi qua hàng trăm ống… bỗng câm bặt. Tương truyền nước lũ hay lũ chuột mùa đông đã làm hỏng ống hơi của nó.",
+ "M6-03": "Không có tiếng đàn, cả làng biết hát bằng gì… Cha Joseph Mohr, người lo việc nhà thờ của làng, cầm bài thơ mình viết sẵn, nhờ mang vội qua nhà thầy giáo Franz Gruber.",
+ "M6-04": "Trước bậc cửa nhà thầy giáo, một cây đàn ghi-ta nhỏ đã được ai đó đặt dựa sẵn… phủ lên một lớp tuyết rất mỏng.",
+ "M6-05": "Trong ánh đèn dầu, thầy giáo Gruber cầm lấy cây đàn… Từng dòng thơ cần tìm ra giai điệu vừa vặn với sáu sợi dây mộc mạc.",
+ "M6-06": "Nét nhạc trên giấy nối dần thành một vòng cung êm ái… chậm rãi, nhẹ nhàng như tiếng ru đêm tuyết.",
+ "M6-07": "Khoan đã… giai điệu này nghe quen lắm. Tiếng gió qua khe đá, tiếng hộp nhạc, tiếng chuông gió suốt mấy đêm qua… hóa ra đều là những mảnh của bài hát này.",
+ "M6-08": "Tối hôm ấy, trong nhà thờ nhỏ không có đàn ống… tiếng ghi-ta mộc mạc vang lên, cả ngôi làng lần đầu tiên cùng hát bài Đêm thánh vô cùng.",
+ "M6-09": "Từ góc cây đàn ống bị hỏng, chú chuột nhắt thủ phạm cũng thò đầu ra… ngồi yên lắc lư cái đầu nhỏ theo từng nhịp đàn.",
+ "M6-10": "Từ ngôi làng tuyết trắng năm một nghìn tám trăm mười tám ấy… bài hát đi khắp thế giới, được dịch ra hàng trăm thứ tiếng.",
+ "M6-11": "Không ai ngờ, khúc ca quen thuộc nhất của mọi mùa Giáng sinh… lại sinh ra vào một đêm cây đàn lớn chẳng chịu kêu.",
+ "M7-01": "London, mùa đông năm một nghìn tám trăm bốn mươi ba… Phố xá chìm trong sương lạnh, còn những chiếc túi đưa thư thì nặng trĩu.",
+ "M7-02": "Năm ấy, có một ông người Anh tên Henry Cole bận tới mức không kịp viết thư chúc mừng cho từng người quen… Ông liền nhờ họa sĩ vẽ một bức tranh nhỏ rồi in thành nhiều bản.",
+ "M7-03": "Đó là những tấm thiệp Giáng sinh đầu tiên… Mỗi tấm thiệp lọt qua khe cửa, bên trong lại có một ô kính sáng đèn.",
+ "M7-04": "Vội quá, người đưa thư nhét nhầm luôn cả bé vào chiếc túi da… Chỉ còn chiếc nơ hồng thò ra khỏi miệng túi, ngọ nguậy mãi mới trèo lên được.",
+ "M7-05": "Một cơn gió tuyết nhấc bổng chiếc phong bì nhỏ… mang nó bay qua đại dương, tới phố New York mùa đông năm một nghìn tám trăm chín mươi bảy.",
+ "M7-06": "Năm ấy, một cô bé tám tuổi tên Virginia viết một lá thư gửi tòa soạn báo… Cô bé chỉ hỏi đúng một câu: Ông Già Noel có thật không?",
+ "M7-07": "Người viết báo không cười câu hỏi của cô bé… Ông trả lời bằng một bài báo ngắn, mời người đọc nhìn qua những khung cửa mùa đông.",
+ "M7-08": "Ông viết rằng, có những thứ mắt thường chẳng bao giờ chạm thấy… như sự tử tế lặng lẽ, hay một bàn tay sẵn sàng che gió cho người khác.",
+ "M7-09": "Nếu không có những điều vô hình ấy… thế giới mùa đông sẽ tối đi biết chừng nào.",
+ "M7-10": "Trên bậu cửa sổ phủ tuyết, có một tấm thiệp nhỏ đã đặt sẵn từ lúc nào… Bên ngoài không ghi tên người gửi.",
+ "M7-11": "Từ những tấm thiệp đầu tiên ở London tới câu trả lời ở New York… người ta gửi đi những tờ giấy nhỏ mỗi mùa đông, để nhắc nhau rằng những điều thật nhất vẫn luôn ở đó.",
+ "M8-01": "Mùa đông năm một nghìn chín trăm mười bốn, giữa cuộc chiến tranh lớn đầu tiên của thế giới… trên một cánh đồng phủ sương giá ở nước Bỉ, Giữa hai bên chiến hào là một khoảng đất trống im phăng phắc.",
+ "M8-02": "Đêm hai mươi tư tháng mười hai năm ấy… lạnh tới mức tưởng như cả không khí cũng đóng băng. Dọc mép hào có mấy nhánh thông nhỏ và vài mẩu nến.",
+ "M8-03": "Không ai ra lệnh… chỉ có vài bàn tay đặt những cây thông nhỏ lên bờ đất, rồi châm một ngọn nến đầu tiên.",
+ "M8-04": "Bên kia bãi sương mù, bóng tối khẽ động đậy… Một đốm sáng màu hồng vừa bật lên, đúng hướng đối diện.",
+ "M8-05": "Rồi thêm ba ngọn nến chớp sáng chậm rãi, theo nhịp mở đầu của một giai điệu quen… Bên này thắp một ngọn, bên kia liền trả lời một ngọn.",
+ "M8-06": "Từ bên kia khoảng tối, một giọng hát rất khẽ cất lên… Bài Đêm thánh vô cùng của ngôi làng nhỏ nước Áo năm xưa.",
+ "M8-07": "Bên này lặng đi một nhịp… rồi hát nối theo. Từng ngọn nến sáng dọc cả hai bờ, xóa mờ vạch ranh giới giữa bãi tuyết.",
+ "M8-08": "Một người lính đặt lên đầu bé chiếc mũ len quá khổ, tụt che kín cả mắt… Rồi người lính ấy khẽ cúi xuống, xắn gọn vành mũ lên cho bé thấy đường.",
+ "M8-09": "Đêm Giáng sinh năm một nghìn chín trăm mười bốn, câu chuyện có thật ấy đã xảy ra… Lính hai bên bước ra khoảng đất trống ở giữa, bắt tay nhau giữa màn tuyết.",
+ "M8-10": "Giữa bãi đất từng im phăng phắc ấy… chiếc đèn lồng hồng vẫn đứng yên chờ từ lúc nào.",
+ "M8-11": "Suốt đêm hôm ấy, không có tiếng động nào phá vỡ bài hát… Khi người ta chịu thắp một đốm sáng lên trước, bóng tối tự khắc dừng lại.",
+ "MC-01": "Cả tám mảnh của mùa Giáng sinh đã nằm đủ trên hai bậu cửa sổ… Lửa, ngôi sao, hang đá, chiếc tất, cây thông, bài hát, tấm thiệp, và sự bình yên.",
+ "MC-02": "Một ô cửa đã sáng quầng ấm rồi… Chỉ còn chờ một bàn tay nữa ở đầu bên kia.",
+ "MC-03": "Cứ để ngọn đèn thở nhẹ ở đây… Đêm Giáng sinh này, ánh sáng sẽ không bao giờ tắt trước.",
+ "MK-01": "Khoảnh khắc hai bàn tay cùng chạm… vạch tối giữa hai thành phố liền tan biến.",
+ "MK-02": "Hóa ra, người gác đèn của cuốn sách chẳng ở đâu xa… Suốt bốn đêm dài, mỗi đoạn đường đều đã có một bàn tay đi trước một nhịp.",
+ "MK-03": "Và không chỉ đi trước… hai bước chân ấy, từ đầu đến cuối, vẫn luôn đi cùng nhau.",
 };
 const KE = { buf: {}, on: 0, bus: null, line: null, nhip: {} };
-fetch('am/ke/nhip.json?v=7').then((r) => r.json()).then((j) => { KE.nhip = j; }).catch(() => {});
+fetch('am/ke/nhip.json?v=9').then((r) => r.json()).then((j) => { KE.nhip = j; }).catch(() => {});
 // mọi nhạc nền đi qua một nút chung để hạ nhỏ khi có giọng kể
 function musBus() { if (!KE.bus) { KE.bus = ac.createGain(); KE.bus.connect(master); } return KE.bus; }
 function keLoad(ids) {
   if (!ac) return;
   ids.forEach((id) => {
     if (KE.buf[id] !== undefined) return; KE.buf[id] = 'dang';
-    fetch('am/ke/' + id + '.mp3?v=6').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((b) => ac.decodeAudioData(b)).then((x) => { KE.buf[id] = x; }).catch(() => { KE.buf[id] = null; });
+    fetch('am/ke/' + id + '.mp3?v=7').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((b) => ac.decodeAudioData(b)).then((x) => { KE.buf[id] = x; }).catch(() => { KE.buf[id] = null; });
   });
 }
 // chia câu kể thành từng cụm theo chỗ ngắt hơi; có nhịp đo sẵn thì dùng, không thì chia theo độ dài chữ

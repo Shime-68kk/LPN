@@ -153,8 +153,13 @@ function drawHouse4(c, i, hx, now) {
   boxInk(c, ww.x, ww.y, ww.w, ww.h, 'rgba(0,0,0,0)', 3);
   boxInk(c, ww.x - 14, ww.y + 14, ww.w + 28, 14, '#6a6484', 2.2); // bậu đá
   boxInk(c, ww.x - 10, ww.y - ww.h, ww.w + 20, 14, P4.woodSh, 2.2); // lanh tô gỗ
+  halo(c, ww.x + ww.w / 2, ww.y + 70, 190, '232,160,96', 0.16 * (i === 2 ? M4.shut : 1), 0.7); // ánh cửa loang xuống tường ướt
   const op = i === 2 ? M4.shut : 1;
   drawShutter(c, ww.x, ww.y, ww.w / 2, ww.h, op, -1); drawShutter(c, ww.x + ww.w / 2, ww.y, ww.w / 2, ww.h, op, 1);
+  (i === 2 ? [ww.x + ww.w - 20] : [ww.x + 22, ww.x + ww.w - 22]).forEach((px, k) => { // chậu đất nung trồng rau thơm
+    const py = ww.y + 2; blob(c, [[px - 14, py], [px + 14, py], [px + 11, py - 26], [px - 11, py - 26]], '#9a5a3a', 2, INK, k + i, 1); inkLine(c, [[px - 15, py - 26], [px + 15, py - 26]], 3.4, '#7a4028');
+    for (let q = 0; q < 6; q++) { const a = -Math.PI / 2 + (q - 2.5) * 0.32 + Math.sin(now * 0.002 + q + k) * 0.05; inkLine(c, curve([[px, py - 26], [px + Math.cos(a) * 12, py - 26 + Math.sin(a) * 14], [px + Math.cos(a) * 18, py - 26 + Math.sin(a) * 24]], false, 4), 3, q % 2 ? '#4a6a4a' : '#5a7a52', q); }
+  });
   if (i === 2 && M4.shut < 0.5) { // then cài ngang
     const ly = ww.y - ww.h / 2, lift = M4.latch;
     c.save(); c.translate(ww.x + ww.w / 2, ly); c.rotate(-lift * 1.1); boxInk(c, -50, 5, 70, 10, '#3a3448', 2); c.restore();
@@ -162,6 +167,8 @@ function drawHouse4(c, i, hx, now) {
   }
   // cửa ra vào dưới phố
   boxInk(c, hx + 150, 1000, 80, 130, P4.wood, 2.6); boxInk(c, hx + 140, 870, 100, 12, '#6a6484', 2);
+  blob(c, curve([[hx + 108, 1000], [hx + 100, 980], [hx + 104, 950], [hx + 114, 936], [hx + 112, 926], [hx + 128, 926], [hx + 126, 936], [hx + 136, 950], [hx + 140, 980], [hx + 132, 1000]], true, 5), '#8a5236', 2.2, INK, i, 5); // vò gốm bên cửa
+  inkLine(c, curve([[hx + 104, 960], [hx + 120, 964], [hx + 138, 958]], false, 4), 1.4, '#5a3020');
   // mái ngói: ngói phẳng xen ngói ống, đầu ngói tròn dọc mép
   const rp = [[x0 - 22, e], [x0 + 30, e - 74], [x1 - 30, e - 74], [x1 + 22, e]];
   paint(c, rp, P4.tile);
@@ -242,6 +249,7 @@ function bakeM4() {
     boxInk(f, x - w / 2, y, w, w * 0.8, '#302c48', 1.4); paint(f, [[x - w / 2 - 6, y - w * 0.8], [x, y - w * 1.15], [x + w / 2 + 6, y - w * 0.8]], '#302c48'); inkLine(f, [[x - w / 2 - 6, y - w * 0.8], [x, y - w * 1.15], [x + w / 2 + 6, y - w * 0.8]], 1.6, INK, j);
     boxInk(f, x - w / 6, y, w / 3, w * 0.5, '#100c1a', 1.2); inkLine(f, [[x - w / 2 + 6, y - w * 0.4], [x + w / 2 - 6, y - w * 0.4]], 1, '#24203a');
   });
+  [[2380, 1], [2470, 0.8], [2760, 0.9], [3050, 0.7]].forEach(([x, k], j) => { const y = 312; paint(f, curve([[x - 34 * k, y - 4], [x + 34 * k, y - 4], [x + 26 * k, y + 6], [x - 26 * k, y + 6]], true, 3), '#141a30'); inkLine(f, [[x, y - 4], [x, y - 64 * k]], 1.6, '#141a30'); inkLine(f, [[x - 18 * k, y - 50 * k], [x + 18 * k, y - 50 * k]], 1.2, '#141a30'); if (j % 2 === 0) halo(f, x + 10, y - 10, 12, '255,190,120', 0.6); }); // thuyền neo ở cảng
   // ngọn hải đăng nhỏ ở cảng xa
   boxInk(f, 2600, 300, 16, 50, '#3a3654', 1.4); halo(f, 2608, 246, 40, '255,200,140', 0.5);
   const [mid, m] = layer(3400, H); BG4.mid = mid; // dãy mái bên kia phố (người gác đèn lướt trên đây)
@@ -298,6 +306,11 @@ SC.myra = {
     // nhà hàng xóm hai đầu (mái thấp hơn)
     [[150, 300, 470], [2550, 320, 450]].forEach(([x, w, e]) => { const hx = x - M4.cam; boxInk(c, hx, 1000, w, 1000 - e, P4.wallSh, 3); const rp = [[hx - 16, e], [hx + 24, e - 56], [hx + w - 24, e - 56], [hx + w + 16, e]]; paint(c, rp, P4.tileSh); for (let k = 0; k < 4; k++) inkLine(c, [rp[k], rp[(k + 1) % 4]], 3, INK, k, false); });
     H4.forEach((h, i) => { const hx = h.x - M4.cam; if (hx > -500 && hx < W + 500) drawHouse4(c, i, hx, now); });
+    { const x0 = H4[1].x + 200 - M4.cam, x1 = H4[2].x - 200 - M4.cam, y0 = H4[1].eave + 40; if (x1 > -100 && x0 < W + 100) { // dây phơi vải vắt giữa hai nhà
+      const sag = (u) => y0 + Math.sin(u * Math.PI) * 26; inkLine(c, Array.from({ length: 12 }, (_, q) => [lerp(x0, x1, q / 11), sag(q / 11)]), 1.4, '#2a2238');
+      [[0.3, '#7a5a8a', 46], [0.58, '#8a6a4a', 38], [0.8, '#5a6a8a', 30]].forEach(([u, col, hh], q) => { const cx = lerp(x0, x1, u), cy = sag(u), sw = Math.sin(now * 0.002 + q) * 4 + gk * 10; blob(c, [[cx - 16, cy], [cx + 16, cy], [cx + 16 + sw, cy + hh], [cx - 16 + sw, cy + hh]], col, 1.8, INK, q, 1); }); } }
+    if (!M4.drip) M4.drip = []; if (Math.random() < dt * 5) { const h = H4[Math.floor(Math.random() * 3)]; M4.drip.push({ x: h.x - h.w / 2 - 20 + Math.floor(Math.random() * 30) * 24 + 12, y: h.eave + 6, v: 0 }); }
+    c.fillStyle = 'rgba(200,210,245,.55)'; M4.drip = M4.drip.filter((d) => { d.v += 1400 * dt; d.y += d.v * dt; const sx = d.x - M4.cam; c.beginPath(); c.ellipse(sx, d.y, 1.6, 3.6, 0, 0, 6.283); c.fill(); return d.y < 1000; }); // giọt mưa rơi từ đầu ngói
     // bé tím trên mái (cúi xuống mép mái khi thả quà)
     const ex = M4.wx - M4.cam, ey = roofY(M4.wx), duck = M4.duck;
     M4.duckS = lerp(M4.duckS || 0, M4.duck, Math.min(1, dt * 7)); const dk = M4.duckS;
@@ -445,8 +458,8 @@ SC.het4 = {
     if (t > 21) {
       const a = smooth(21, 22.2, t), yb = Math.min(H, keView().bot) - 30;
       c.fillStyle = `rgba(6,4,12,${0.6 * a})`; c.fillRect(-400, yb - 60, W + 800, 400);
-      c.save(); c.globalAlpha = a; text(c, 'về nhà', 800, yb - 6, 28, 0.85, 'center', '255,214,170'); c.restore();
-      this.r = [{ x: 700, y: yb - 50, w: 200, h: 80, f: () => location.assign('../../home/') }];
+      c.save(); c.globalAlpha = a; text(c, 'đêm sau', 690, yb - 6, 28, 0.85, 'center', '255,214,170'); text(c, 'về nhà', 910, yb - 6, 26, 0.6); c.restore();
+      this.r = [{ x: 600, y: yb - 50, w: 180, h: 80, f: () => demSau(3, 'trang5') }, { x: 830, y: yb - 50, w: 160, h: 80, f: () => location.assign('../../home/') }];
     }
     vignette(c, 0.6); grain(c, 0.4);
   },
