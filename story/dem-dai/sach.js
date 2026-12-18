@@ -293,7 +293,7 @@ SC.gac = {
 
 // ---------- vào đêm: chạm để bắt đầu → cuốn sách ----------
 // ---------- khoá đêm: cho Thủy chơi trước đêm thứ nhất; các đêm sau mở dần (máy trong nhà / ?thu=1 thì mở hết để thử) ----------
-const DEM_MO = 1; // số đêm đã mở
+const DEM_MO = 4; // số đêm đã mở (18/12 anh Quang cho mở cả bốn đêm luôn; màn 23:38 vẫn chờ đúng giờ)
 const DEM_NGAY = { 2: '22/12', 3: '23/12', 4: '24/12' };
 const thuNoi = /^(localhost|127\.0\.0\.1|192\.168\.)/.test(location.hostname) || Q.get('thu') === '1';
 const DEM_GIO = { 2: '2026-12-22T18:00:00+07:00', 3: '2026-12-23T18:00:00+07:00', 4: '2026-12-24T18:00:00+07:00' }; // tới giờ thì đêm tự mở, không cần đẩy code
