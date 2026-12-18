@@ -1047,8 +1047,7 @@
     const the = document.querySelector('.noel-card'); if (!the) return;
     const t = Date.now(), luc = (s) => Date.parse(s + '+07:00');
     const [mat, phu] = t >= luc('2026-12-25T06:00:00') ? ['Noel · Cả bốn đêm đã mở', 'Cuốn sách đã viết xong.<br />Đọc lại bất cứ lúc nào nhé.']
-      : t >= luc('2026-12-24T18:00:00') ? ['Noel · Đêm nay là đêm hẹn', 'Đêm cuối cùng của cuốn sách.<br />Hẹn em lúc 23:38.']
-          : ['Noel · Cả bốn đêm đã mở', 'Một cuốn sách cũ, bốn đêm đông.<br />Đêm cuối hẹn em 23:38 ngày 24/12.']; // 18/12: anh Quang mở cả bốn đêm luôn
+      : ['Noel · Cả bốn đêm đã mở', 'Một cuốn sách cũ, bốn đêm đông.<br />Trang cuối, hai ô cửa đang chờ em.']; // 18/12: anh Quang mở hết luôn
     if (!mat) return;
     const e = the.querySelector('.eyebrow'), p = the.querySelector('.nc-sub');
     if (e) e.textContent = mat; if (p) p.innerHTML = phu;

@@ -9,7 +9,7 @@
 // tám đoạn người gác đèn lướt lại (giờ đèn hồng, cái bóng là bé hồng) → ba dòng chữ → "Still Dream" trọn bài → trang thư + danh đề.
 // Chữ trong cảnh: nháp Claude, chờ anh Quang duyệt.
 
-const GIO9 = Date.parse('2026-12-24T23:38:00+07:00');
+const GIO9 = Date.parse('2026-12-18T00:00:00+07:00'); // giờ hẹn cũ 24/12 23:38; 18/12 anh Quang mở luôn, không chờ
 const NGAY0 = Date.parse('2026-08-06T23:38:58+07:00');
 const DB9 = 'https://yeult-diary-default-rtdb.asia-southeast1.firebasedatabase.app/lpn/players/';
 // Lời thật của anh Quang cho lá thư cuối (để trống thì lá thư chỉ ghép những dòng mực hồng).
