@@ -209,7 +209,16 @@ body.night .nut.chinh { color: #2B1530; }
 
 /* lịch anh: mỗi việc một khối, bấm xem chi tiết */
 button.khoi.q { border: 0; text-align: left; font: inherit; cursor: pointer; }
-.khoi.x.thi { box-shadow: inset 3px 0 0 #D23B5A; }
+.khoi.x.thi { background: #FBE1E6; color: #8E2340; box-shadow: inset 3px 0 0 #D23B5A; }
+.khoi.x.hoc { background: #DDF1E4; color: #1F6140; box-shadow: inset 3px 0 0 #3A9A66; }
+body.night .khoi.x.thi { background: #4A2230; color: #FFC9D5; }
+body.night .khoi.x.hoc { background: #1F3A2C; color: #BDEBCF; }
+.khoi.q b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.25; }
+.khoi.q.nho b { -webkit-line-clamp: 1; white-space: nowrap; display: block; text-overflow: ellipsis; }
+.chi-tiet.thi .bang-dau b { color: #B0294A; } .chi-tiet.thi .nut.chinh { background: #B0294A; }
+.chi-tiet.hoc .bang-dau b { color: #2A7A50; } .chi-tiet.hoc .nut.chinh { background: #2A7A50; }
+.chi-tiet .ct-o::before { content: 'Ở đâu: '; color: var(--muted); }
+.chi-tiet .ct-loai { font-size: 14px; color: var(--muted); }
 .chi-tiet .bang-dau b { color: var(--x-dam); }
 .chi-tiet p { margin: 0; color: var(--ink); font-size: 16px; font-variant-numeric: tabular-nums; }
 .chi-tiet .ct-trung { font-size: 14px; color: var(--muted); }

@@ -1,8 +1,8 @@
 // Lịch Quang Thủy (17/12/2026, theo yêu cầu của Thủy): bấm sâu hồng ra lịch của Thủy, sâu xanh ra lịch của anh Quang,
 // và một mục so sánh chỉ ra lúc cả hai cùng rảnh để "em sẽ gọi anh".
 // - Lịch anh: chỉ đọc, lấy từ lich.json trên GitHub (đầu não tự cập nhật; không tải được thì đọc lich.ics như cũ).
-//   Mỗi việc một khối đúng giờ, trùng giờ thì xếp cạnh nhau; bấm vào xem chi tiết. Chỉ hiện nhãn việc
-//   ("Dạy học (online)", "Thi: …"), không hiện tên học sinh, địa chỉ hay ghi chú. ban=false (nhắc giấy tờ) thì bỏ.
+//   Mỗi việc một khối đúng giờ, trùng giờ thì xếp cạnh nhau; bấm vào xem chi tiết. Khối ghi tieu_de (dạy ai, học gì),
+//   bảng chi tiết thêm dia_diem (anh Quang đồng ý cho hiện, 18/12). Màu theo loại: dạy / thi / đi học. ban=false (nhắc giấy tờ) thì bỏ.
 // - Lịch Thủy: mỗi tuần một khác, em tự thêm / sửa / xoá theo từng ngày; có nút chép tuần trước sang.
 //   Lưu ở Firebase lpn/players/thuy/lich/{mã} = { d: 'YYYY-MM-DD', s: phút bắt đầu, e: phút kết thúc, t: việc, at }.
 //   Bản xem thử (lpn:preview = '1') chỉ lưu trên máy, không ghi Firebase.
@@ -146,7 +146,7 @@
       if (b <= a) b += 1440; // qua nửa đêm
       for (let k = 0; a + 0 < b && k < 2; k++) { // cắt phần sau 24:00 sang ngày hôm sau
         const s = Math.max(a, k * 1440) - k * 1440, e = Math.min(b, (k + 1) * 1440) - k * 1440;
-        if (e > s) kq.push({ d: d0 + k, s, e, t: String(v.nhan || 'Bận').slice(0, 60), loai: v.loai || '' });
+        if (e > s) kq.push({ d: d0 + k, s, e, t: String(v.tieu_de || v.nhan || 'Bận').slice(0, 80), nhan: String(v.nhan || ''), o: String(v.dia_diem || ''), loai: v.loai || '' });
       }
     }
     return kq;
@@ -156,7 +156,7 @@
       const r = await fetch(JSON_Q + '?t=' + Date.now(), { cache: 'no-store' });
       if (!r.ok) throw new Error(r.status);
       quang = docJson(await r.json()); quangLuc = Date.now();
-      save(K_QUANG, { ev: quang, at: quangLuc, v: 2 });
+      save(K_QUANG, { ev: quang, at: quangLuc, v: 3 });
       return;
     } catch (e) { /* thử lich.ics */ }
     try {
@@ -297,7 +297,7 @@
     const khoi = (v, lop, trai, rong, bam) => {
       const top = y(v.s), cao = Math.max(18, y(v.e) - top - 2), nho = cao < 34;
       if (lop === 'x' && v.so > 1) { trai = `calc(${trai} + (${rong}) * ${v.cot / v.so} + 1px)`; rong = `calc((${rong}) / ${v.so} - 2px)`; } // việc trùng giờ: chia cột
-      if (lop === 'x') { bam = true; lop += ' q' + (v.loai === 'thi' ? ' thi' : ''); }
+      if (lop === 'x') { bam = true; lop += ' q' + (['thi', 'hoc', 'day', 'viec'].includes(v.loai) ? ' ' + v.loai : ''); }
       return `<${bam ? 'button type="button"' : 'div'} class="khoi ${lop}${nho ? ' nho' : ''}" ${bam ? `data-id="${v.id}"` : ''} style="top:${top + 1}px;height:${cao}px;left:${trai};width:${rong}">
         <b>${esc(v.t || (lop === 'h' ? 'Em bận' : 'Bận'))}</b><span>${hhmm(v.s)} – ${hhmm(v.e)}</span></${bam ? 'button' : 'div'}>`;
     };
@@ -359,9 +359,12 @@
     let c = $('chi-tiet');
     if (!c) { c = document.createElement('div'); c.id = 'chi-tiet'; c.className = 'bang chi-tiet'; c.hidden = true; document.body.appendChild(c); }
     const trung = cuaQuang(v.d).filter((u) => u.id !== v.id && u.s < v.e && u.e > v.s);
-    c.innerHTML = `<div class="bang-dau"><b></b><span></span></div><p class="ct-gio"></p>${trung.length ? '<p class="ct-trung"></p>' : ''}<div class="bang-nut"><button type="button" class="nut chinh">Đóng</button></div>`;
+    c.innerHTML = `<div class="bang-dau"><b></b><span></span></div><p class="ct-gio"></p>${v.o ? '<p class="ct-o"></p>' : ''}${v.nhan && v.nhan !== v.t ? '<p class="ct-loai"></p>' : ''}${trung.length ? '<p class="ct-trung"></p>' : ''}<div class="bang-nut"><button type="button" class="nut chinh">Đóng</button></div>`;
     c.querySelector('b').textContent = v.t; c.querySelector('.bang-dau span').textContent = tenNgay(v.d);
     c.querySelector('.ct-gio').textContent = hhmm(v.s) + ' – ' + hhmm(v.e) + ' · ' + doDai(v.e - v.s);
+    c.className = 'bang chi-tiet ' + (v.loai || '');
+    if (v.o) c.querySelector('.ct-o').textContent = v.o;
+    if (v.nhan && v.nhan !== v.t) c.querySelector('.ct-loai').textContent = v.nhan;
     if (trung.length) c.querySelector('.ct-trung').textContent = 'Cùng lúc: ' + trung.map((u) => u.t + ' (' + hhmm(u.s) + ' – ' + hhmm(u.e) + ')').join(', ');
     c.querySelector('button').onclick = dongBang;
     $('man').hidden = false; c.hidden = false;
