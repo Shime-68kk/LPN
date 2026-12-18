@@ -206,3 +206,11 @@ body.night .nut.chinh { color: #2B1530; }
   .the-sau .sau-ve svg { animation: none; }
   .man, .bang { animation: none; }
 }
+
+/* lịch anh: mỗi việc một khối, bấm xem chi tiết */
+button.khoi.q { border: 0; text-align: left; font: inherit; cursor: pointer; }
+.khoi.x.thi { box-shadow: inset 3px 0 0 #D23B5A; }
+.chi-tiet .bang-dau b { color: var(--x-dam); }
+.chi-tiet p { margin: 0; color: var(--ink); font-size: 16px; font-variant-numeric: tabular-nums; }
+.chi-tiet .ct-trung { font-size: 14px; color: var(--muted); }
+.chi-tiet .nut.chinh { background: var(--x-dam); }

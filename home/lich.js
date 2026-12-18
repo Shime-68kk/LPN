@@ -1,7 +1,8 @@
 // Lịch Quang Thủy (17/12/2026, theo yêu cầu của Thủy): bấm sâu hồng ra lịch của Thủy, sâu xanh ra lịch của anh Quang,
 // và một mục so sánh chỉ ra lúc cả hai cùng rảnh để "em sẽ gọi anh".
-// - Lịch anh: chỉ đọc, lấy từ lich.ics trên GitHub (đầu não tự cập nhật). Chỉ hiện loại việc (dạy học, thi…),
-//   không hiện tên học sinh, địa chỉ hay ghi chú.
+// - Lịch anh: chỉ đọc, lấy từ lich.json trên GitHub (đầu não tự cập nhật; không tải được thì đọc lich.ics như cũ).
+//   Mỗi việc một khối đúng giờ, trùng giờ thì xếp cạnh nhau; bấm vào xem chi tiết. Chỉ hiện nhãn việc
+//   ("Dạy học (online)", "Thi: …"), không hiện tên học sinh, địa chỉ hay ghi chú. ban=false (nhắc giấy tờ) thì bỏ.
 // - Lịch Thủy: mỗi tuần một khác, em tự thêm / sửa / xoá theo từng ngày; có nút chép tuần trước sang.
 //   Lưu ở Firebase lpn/players/thuy/lich/{mã} = { d: 'YYYY-MM-DD', s: phút bắt đầu, e: phút kết thúc, t: việc, at }.
 //   Bản xem thử (lpn:preview = '1') chỉ lưu trên máy, không ghi Firebase.
@@ -10,6 +11,7 @@
 (() => {
   const DB = 'https://yeult-diary-default-rtdb.asia-southeast1.firebasedatabase.app/lpn/players/thuy/lich';
   const ICS = 'https://shime-68kk.github.io/lich-quang/lich.ics';
+  const JSON_Q = 'https://shime-68kk.github.io/lich-quang/lich.json';
   const PREVIEW = (() => { try { return localStorage.getItem('lpn:preview') === '1'; } catch (e) { return false; } })();
   const K_THUY = PREVIEW ? 'lpn:lich-thuy-thu' : 'lpn:lich-thuy';
   const K_QUANG = 'lpn:lich-quang';
@@ -135,7 +137,28 @@
   }
   let quang = (load(K_QUANG) || {}).ev || [];
   let quangLuc = (load(K_QUANG) || {}).at || 0;
+  // lich.json: mỗi dòng một việc riêng với đúng giờ bắt đầu / kết thúc
+  function docJson(j) {
+    const kq = [];
+    for (const v of (j && j.su_kien) || []) {
+      if (!v || v.ban === false || !v.ngay || !v.bat_dau) continue;
+      const d0 = tuKhoa(v.ngay), a = phut(v.bat_dau); let b = v.ket_thuc ? phut(v.ket_thuc) : a + 60;
+      if (b <= a) b += 1440; // qua nửa đêm
+      for (let k = 0; a + 0 < b && k < 2; k++) { // cắt phần sau 24:00 sang ngày hôm sau
+        const s = Math.max(a, k * 1440) - k * 1440, e = Math.min(b, (k + 1) * 1440) - k * 1440;
+        if (e > s) kq.push({ d: d0 + k, s, e, t: String(v.nhan || 'Bận').slice(0, 60), loai: v.loai || '' });
+      }
+    }
+    return kq;
+  }
   async function taiQuang() {
+    try {
+      const r = await fetch(JSON_Q + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) throw new Error(r.status);
+      quang = docJson(await r.json()); quangLuc = Date.now();
+      save(K_QUANG, { ev: quang, at: quangLuc, v: 2 });
+      return;
+    } catch (e) { /* thử lich.ics */ }
     try {
       const r = await fetch(ICS + '?t=' + Date.now(), { cache: 'no-store' });
       if (!r.ok) throw new Error(r.status);
@@ -165,15 +188,20 @@
     } catch (e) { return false; }
   }
   const cuaThuy = (dn) => Object.entries(thuy).filter(([, v]) => v && v.d === khoa(dn)).map(([id, v]) => ({ id, d: dn, s: v.s, e: v.e, t: v.t || '' })).sort((a, b) => a.s - b.s);
-  // Việc của anh chồng lên nhau (dạy xong đặt xe đi dạy tiếp…) thì gộp thành một khối, ghi các loại việc.
+  // Việc của anh: mỗi việc một khối riêng, đúng giờ của nó. Việc trùng giờ thì chia cột xếp cạnh nhau
+  // như Google Calendar: cot = cột của việc, so = số cột của cụm việc chồng nhau ấy.
   const cuaQuang = (dn) => {
-    const ds = quang.filter((v) => v.d === dn).sort((a, b) => a.s - b.s), kq = [];
+    const ds = quang.filter((v) => v.d === dn).map((v, i) => ({ ...v, d: dn, id: 'q' + dn + '-' + i })).sort((a, b) => a.s - b.s || b.e - a.e);
+    let cum = [], het = -1;
+    const xong = () => { const so = Math.max(1, ...cum.map((v) => v.cot + 1)); cum.forEach((v) => { v.so = so; }); cum = []; };
     for (const v of ds) {
-      const c = kq[kq.length - 1];
-      if (c && v.s < c.e) { c.e = Math.max(c.e, v.e); if (!c.loai.includes(v.t)) c.loai.push(v.t); c.t = c.loai.join(' · '); }
-      else kq.push({ d: dn, s: v.s, e: v.e, t: v.t, loai: [v.t] });
+      if (cum.length && v.s >= het) xong();
+      const dung = new Set(cum.filter((u) => u.e > v.s).map((u) => u.cot));
+      let c = 0; while (dung.has(c)) c++;
+      v.cot = c; cum.push(v); het = Math.max(het, v.e);
     }
-    return kq;
+    if (cum.length) xong();
+    return ds;
   };
 
   // ---------- lúc cùng rảnh ----------
@@ -268,6 +296,8 @@
     for (let h = TRUC_DAU / 60; h <= TRUC_CUOI / 60; h++) o += `<div class="dong-gio" style="top:${y(h * 60)}px"><span>${String(h).padStart(2, '0')}:00</span></div>`;
     const khoi = (v, lop, trai, rong, bam) => {
       const top = y(v.s), cao = Math.max(18, y(v.e) - top - 2), nho = cao < 34;
+      if (lop === 'x' && v.so > 1) { trai = `calc(${trai} + (${rong}) * ${v.cot / v.so} + 1px)`; rong = `calc((${rong}) / ${v.so} - 2px)`; } // việc trùng giờ: chia cột
+      if (lop === 'x') { bam = true; lop += ' q' + (v.loai === 'thi' ? ' thi' : ''); }
       return `<${bam ? 'button type="button"' : 'div'} class="khoi ${lop}${nho ? ' nho' : ''}" ${bam ? `data-id="${v.id}"` : ''} style="top:${top + 1}px;height:${cao}px;left:${trai};width:${rong}">
         <b>${esc(v.t || (lop === 'h' ? 'Em bận' : 'Bận'))}</b><span>${hhmm(v.s)} – ${hhmm(v.e)}</span></${bam ? 'button' : 'div'}>`;
     };
@@ -290,8 +320,10 @@
         const r = truc.getBoundingClientRect(), m = TRUC_DAU + Math.floor((e.clientY - r.top) / G) * 60;
         moBang(null, Math.min(m, 22 * 60), Math.min(m, 22 * 60) + 60);
       };
-      truc.querySelectorAll('[data-id]').forEach((b) => { b.onclick = () => moBang(b.dataset.id); });
+      truc.querySelectorAll('.khoi.h[data-id]').forEach((b) => { b.onclick = () => moBang(b.dataset.id); });
     }
+    const qs = cuaQuang(dn);
+    truc.querySelectorAll('.khoi.q[data-id]').forEach((b) => { b.onclick = () => { const v = qs.find((x) => x.id === b.dataset.id); if (v) chiTiet(v); }; });
     // cuộn tới giờ đang diễn ra (hôm nay) hoặc việc đầu tiên
     const dau = dn === homNay() ? bayGio() - 60 : ((st.che === 'quang' ? cuaQuang(dn) : st.che === 'thuy' ? cuaThuy(dn) : []).map((v) => v.s)[0] ?? 7 * 60) - 30;
     const wrap = $('truc-wrap');
@@ -321,7 +353,19 @@
       $('o-den').value = hhmm(Math.min(phut($('o-tu').value) + 60, 23 * 60 + 59));
     });
   });
-  function dongBang() { $('man').hidden = true; $('bang').hidden = true; dangSua = null; }
+  function dongBang() { $('man').hidden = true; $('bang').hidden = true; dangSua = null; const c = $('chi-tiet'); if (c) c.hidden = true; }
+  // bấm vào một việc của anh: xem chi tiết như lịch thường (chỉ nhãn việc và giờ)
+  function chiTiet(v) {
+    let c = $('chi-tiet');
+    if (!c) { c = document.createElement('div'); c.id = 'chi-tiet'; c.className = 'bang chi-tiet'; c.hidden = true; document.body.appendChild(c); }
+    const trung = cuaQuang(v.d).filter((u) => u.id !== v.id && u.s < v.e && u.e > v.s);
+    c.innerHTML = `<div class="bang-dau"><b></b><span></span></div><p class="ct-gio"></p>${trung.length ? '<p class="ct-trung"></p>' : ''}<div class="bang-nut"><button type="button" class="nut chinh">Đóng</button></div>`;
+    c.querySelector('b').textContent = v.t; c.querySelector('.bang-dau span').textContent = tenNgay(v.d);
+    c.querySelector('.ct-gio').textContent = hhmm(v.s) + ' – ' + hhmm(v.e) + ' · ' + doDai(v.e - v.s);
+    if (trung.length) c.querySelector('.ct-trung').textContent = 'Cùng lúc: ' + trung.map((u) => u.t + ' (' + hhmm(u.s) + ' – ' + hhmm(u.e) + ')').join(', ');
+    c.querySelector('button').onclick = dongBang;
+    $('man').hidden = false; c.hidden = false;
+  }
   $('man').onclick = dongBang; $('huy').onclick = dongBang;
   document.querySelectorAll('.nhanh-nut').forEach((b) => { b.onclick = () => { $('o-tu').value = b.dataset.tu; $('o-den').value = b.dataset.den; denTuChinh = true; }; });
   $('them').onclick = () => { const m = st.ngay === homNay() ? Math.min(22 * 60, Math.ceil(bayGio() / 60) * 60) : 8 * 60; moBang(null, m, Math.min(m + 60, 23 * 60 + 59)); };
