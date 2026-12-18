@@ -1,0 +1,53 @@
+/* Trang thu giọng kể: nền đêm như bàn gỗ tối, mỗi câu là một mảnh giấy cũ, chữ mực nâu, điểm mực hồng. */
+:root {
+  --dem: #0d0a14; --giay: #e9dcc0; --giay-toi: #d9c8a6; --muc: #3a2a22; --muc-nhat: #7a6656;
+  --hong: #d9607f; --hong-nhat: #f0b8c8; --vang: #c9a062; --chu-sang: #efe6d8;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--dem); color: var(--chu-sang); }
+body {
+  font: 17px/1.55 'Be Vietnam Pro', system-ui, sans-serif; padding: 0 14px calc(40px + env(safe-area-inset-bottom));
+  max-width: 680px; margin: 0 auto;
+  background: radial-gradient(120% 60% at 50% 0%, #241a2c 0%, var(--dem) 60%) fixed;
+}
+.dau-trang { position: sticky; top: 0; z-index: 5; padding: calc(12px + env(safe-area-inset-top)) 4px 12px; background: linear-gradient(#0d0a14 78%, rgba(13, 10, 20, 0)); text-align: center; }
+.ve { position: absolute; left: 2px; top: calc(14px + env(safe-area-inset-top)); color: var(--muc-nhat); color: #a8988a; text-decoration: none; font: 18px 'Patrick Hand', sans-serif; }
+h1 { font: 600 30px/1.1 'Fraunces', Georgia, serif; margin: 8px 0 2px; color: #f2e4c8; }
+.phu { margin: 0 0 10px; font: 18px 'Patrick Hand', sans-serif; color: #b9a89a; }
+.tien-do { display: flex; align-items: center; gap: 10px; justify-content: center; font: 18px 'Patrick Hand', sans-serif; color: #d8c8b4; }
+.vach { width: 58%; height: 8px; border-radius: 6px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+.vach i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #c9506f, #f0a0b8); border-radius: 6px; transition: width .4s; }
+.nut-mo { margin-top: 10px; background: none; border: 1px solid rgba(240, 184, 200, .45); color: var(--hong-nhat); border-radius: 18px; padding: 6px 16px; font: 17px 'Patrick Hand', sans-serif; }
+
+.giay { background: var(--giay); color: var(--muc); border-radius: 6px 10px 7px 9px; box-shadow: 0 6px 22px rgba(0, 0, 0, .45), inset 0 0 40px rgba(150, 110, 70, .22); }
+.huong-dan { padding: 16px 18px 8px; margin: 8px 0 22px; }
+.huong-dan h2 { font: 600 22px 'Fraunces', Georgia, serif; margin: 0 0 6px; }
+.huong-dan ol { padding-left: 22px; margin: 0 0 8px; }
+.huong-dan li { margin: 4px 0; }
+.huong-dan p { margin: 6px 0 10px; color: #5a4636; }
+
+.nhom { font: 600 21px 'Fraunces', Georgia, serif; color: #f0dcb8; margin: 30px 4px 10px; }
+.nhom small { display: block; font: 16px 'Patrick Hand', sans-serif; color: #a8988a; }
+.the { padding: 14px 16px 12px; margin: 0 0 14px; position: relative; transition: box-shadow .3s; }
+.the.xong { box-shadow: 0 6px 22px rgba(0, 0, 0, .45), inset 0 0 40px rgba(150, 110, 70, .22), 0 0 0 2px rgba(217, 96, 127, .55); }
+.the.dang-thu { box-shadow: 0 0 0 3px #d9607f, 0 0 30px rgba(217, 96, 127, .5); }
+.the-dau { display: flex; justify-content: space-between; align-items: baseline; font: 16px 'Patrick Hand', sans-serif; color: var(--muc-nhat); }
+.trang { color: var(--muc-nhat); }
+.the.xong .trang { color: #b8405f; }
+.canh { margin: 4px 0 2px; font: 16px/1.35 'Patrick Hand', sans-serif; color: #8a7462; }
+.chu { margin: 6px 0 12px; font: 20px/1.6 'Be Vietnam Pro', system-ui, sans-serif; color: var(--muc); }
+.nut { display: flex; flex-wrap: wrap; gap: 8px; }
+.nut button { font: 500 15px 'Be Vietnam Pro', system-ui, sans-serif; border-radius: 20px; padding: 9px 15px; border: 1.5px solid rgba(58, 42, 34, .35); background: rgba(255, 255, 255, .35); color: var(--muc); min-height: 42px; }
+.nut button:disabled { opacity: .35; }
+.nut .thu { background: #b8405f; color: #fff4f6; border-color: #b8405f; }
+.nut .thu.dung { background: #3a2a22; border-color: #3a2a22; }
+.nut .dang-phat { background: #3a2a22; color: #f2e4c8; }
+.muc-am { height: 6px; margin: 10px 2px 0; border-radius: 4px; background: rgba(58, 42, 34, .12); overflow: hidden; display: none; }
+.the.dang-thu .muc-am { display: block; }
+.muc-am i { display: block; height: 100%; width: 0; background: #d9607f; transition: width .06s; }
+
+.cuoi { padding: 18px; margin: 36px 0 10px; text-align: center; }
+.cuoi p { margin: 0 0 12px; }
+.nut-gui { font: 600 18px 'Be Vietnam Pro', system-ui, sans-serif; background: #b8405f; color: #fff4f6; border: 0; border-radius: 24px; padding: 12px 28px; }
+.bao { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px); opacity: 0; transition: .3s; background: #2a2030; color: #f2e4d8; padding: 10px 18px; border-radius: 18px; font: 17px 'Patrick Hand', sans-serif; box-shadow: 0 6px 20px rgba(0, 0, 0, .5); pointer-events: none; max-width: 90vw; text-align: center; z-index: 9; }
+.bao.hien { opacity: 1; transform: translateX(-50%); }

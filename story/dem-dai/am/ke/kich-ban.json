@@ -1,0 +1,614 @@
+[
+{
+"id": "M0-01",
+"nhom": "Mở sách",
+"canh": "bìa sách cũ hiện lên lần đầu, tuyết rơi chậm",
+"chu": "Mỗi năm, cứ đêm hai mươi tư tháng mười hai, khắp thế giới lại thắp đèn, dựng cây thông, treo tất… đón Giáng sinh. Nhưng tất cả những thứ ấy, từ đâu mà có? Đây là một cuốn sách cũ… kể lại từng đêm đông đã làm nên mùa Giáng sinh."
+},
+{
+"id": "M0-02",
+"nhom": "Mở sách",
+"canh": "trang lật nhanh, lộ những trang bỏ trắng",
+"chu": "Nhưng lạ lắm… bên trong vẫn còn những trang giấy để trắng, như đang chờ ai đó viết nốt câu chuyện của mình."
+},
+{
+"id": "M0-03",
+"nhom": "Mở sách",
+"canh": "dòng mực hồng nhỏ bên lề trang đầu",
+"chu": "Và sát lề giấy, trước khi cuốn sách này được mở ra… đã có ai đó viết sẵn vài dòng nhỏ bằng mực hồng."
+},
+{
+"id": "M0-04",
+"nhom": "Mở sách",
+"canh": "bóng người gác đèn bước vào trang đầu",
+"chu": "Ai đã đi qua những trang giấy này trước… và viết những dòng ấy cho ai? Ta cùng lật từ đêm dài nhất nhé."
+},
+{
+"id": "M1-01",
+"nhom": "Chương 1 · Đêm dài nhất",
+"canh": "mở trang đầu, bão tuyết phương Bắc",
+"chu": "Rất lâu trước khi có tên gọi Giáng sinh… ở miền đất phương Bắc, có một đêm dài hơn mọi đêm trong năm. Đêm Đông chí."
+},
+{
+"id": "M1-02",
+"nhom": "Chương 1 · Đêm dài nhất",
+"canh": "thấy đèn làng nhỏ dưới thung, ngọn đồi tuyết phía trên",
+"chu": "Người xưa gọi những ngày quanh đêm ấy là Yule. Khi mặt trời lặn xuống rất sớm… bóng tối trải dài tưởng như không dứt."
+},
+{
+"id": "M1-03",
+"nhom": "Chương 1 · Đêm dài nhất",
+"canh": "bé tím lên đồi, đống lửa sắp tàn",
+"chu": "Trên đỉnh đồi cao, chỉ còn lại một đống lửa nhỏ… từng cơn gió tuyết cứ ập tới, muốn thổi tắt đi."
+},
+{
+"id": "M1-04",
+"nhom": "Chương 1 · Đêm dài nhất",
+"canh": "trước cơn gió thứ nhất",
+"chu": "Gió lên rồi… phải che cho ngọn lửa thở qua cơn này đã."
+},
+{
+"id": "M1-05",
+"nhom": "Chương 1 · Đêm dài nhất",
+"canh": "che xong ba cơn gió",
+"chu": "Lửa vẫn còn… nhưng một đêm dài như thế này, chỉ từng ấy than thì không trụ nổi tới sáng."
+},
+{
+"id": "M1-06",
+"nhom": "Chương 1 · Đêm dài nhất",
+"canh": "xách đèn đi tìm củi",
+"chu": "Dưới gốc bạch dương trắng có lớp vỏ khô dễ bén… sau rặng thông có những cành rơi từ mùa thu."
+},
+{
+"id": "M1-07",
+"nhom": "Chương 1 · Đêm dài nhất",
+"canh": "lửa bén lại, nhìn lên gò thấy xe trượt",
+"chu": "Lửa đã bén lại… Trên gò tuyết có một khúc gỗ thật to đã nằm sẵn trên xe trượt, như thể có ai vừa kéo lên giúp."
+},
+{
+"id": "M1-08",
+"nhom": "Chương 1 · Đêm dài nhất",
+"canh": "đèn nhấp nháy xa trên đồi",
+"chu": "Ở tít trên cao, một đốm đèn vừa khẽ nháy rồi khuất sau rặng tuyết… Hòn đá chèn bánh xe chỉ còn gài hờ."
+},
+{
+"id": "M1-09",
+"nhom": "Chương 1 · Đêm dài nhất",
+"canh": "lửa bùng, nhạc vào",
+"chu": "Khúc gỗ Yule đã bén lửa… Ngọn lửa bùng cao, nhuộm ấm cả một khoảng trời tuyết."
+},
+{
+"id": "M1-10",
+"nhom": "Chương 1 · Đêm dài nhất",
+"canh": "tù và, đuốc nối nhau lên đồi",
+"chu": "Dưới làng đã thấy ánh sáng… Người ta cầm đuốc nối nhau lên đồi xin lửa, mang về thắp sáng từng bếp nhà."
+},
+{
+"id": "M1-11",
+"nhom": "Chương 1 · Đêm dài nhất",
+"canh": "đêm trôi, bình minh",
+"chu": "Cả làng thay nhau canh khúc gỗ ấy suốt đêm dài… Và rồi, đường chân trời ửng hồng. Mặt trời đã tìm được đường quay về."
+},
+{
+"id": "M1-12",
+"nhom": "Chương 1 · Đêm dài nhất",
+"canh": "tranh thu về trang sách, khúc gỗ hoá chiếc bánh khúc cây",
+"chu": "Nhiều trăm năm sau, khi những bếp lò lớn thưa dần… người ta làm ra một chiếc bánh mang dáng khúc gỗ năm xưa. Đó chính là chiếc bánh khúc cây… của mỗi mùa Giáng sinh."
+},
+{
+"id": "M2-01",
+"nhom": "Chương 2 · Ngôi sao lạ",
+"canh": "lật sang trang hai, trời đêm phương Đông",
+"chu": "Hơn hai nghìn năm trước… rất xa về phía phương Đông, có những nhà thông thái dành cả đời để ngắm bầu trời đêm."
+},
+{
+"id": "M2-02",
+"nhom": "Chương 2 · Ngôi sao lạ",
+"canh": "ngôi sao lạ mọc lên",
+"chu": "Kinh Thánh, cuốn sách thiêng của người theo đạo Thiên Chúa, kể về một đêm… họ nhìn thấy một ngôi sao lạ chưa từng xuất hiện trên bất kỳ tấm bản đồ trời nào."
+},
+{
+"id": "M2-03",
+"nhom": "Chương 2 · Ngôi sao lạ",
+"canh": "đoàn lạc đà rời thành, vào sa mạc",
+"chu": "Người ta thường kể có ba nhà thông thái… Họ xếp hành lý, lên lưng lạc đà, đi về phía ngôi sao ấy dẫn lối."
+},
+{
+"id": "M2-04",
+"nhom": "Chương 2 · Ngôi sao lạ",
+"canh": "bé tím đi cùng đoàn qua đồi cát",
+"chu": "Đêm sa mạc không nóng như ban ngày… Gió thổi khô và lạnh, cát bay ràn rạt qua từng bước chân."
+},
+{
+"id": "M2-05",
+"nhom": "Chương 2 · Ngôi sao lạ",
+"canh": "lạc đà ngửi nơ hồng",
+"chu": "Con lạc đà đi cạnh có vẻ rất thích chiếc nơ nhỏ trên đầu… cứ cúi xuống ngửi mãi không thôi."
+},
+{
+"id": "M2-06",
+"nhom": "Chương 2 · Ngôi sao lạ",
+"canh": "mây che mất sao",
+"chu": "Rồi một dải mây dày kéo tới… Ngôi sao biến mất. Cả biển cát trước mặt chỉ còn một màu tối."
+},
+{
+"id": "M2-07",
+"nhom": "Chương 2 · Ngôi sao lạ",
+"canh": "hạ đèn soi mặt cát",
+"chu": "Nhưng nhìn kỹ trên mặt cát xem… Có một hàng dấu chân rất mới, như thể vừa có ai đi qua đây trước một bước."
+},
+{
+"id": "M2-08",
+"nhom": "Chương 2 · Ngôi sao lạ",
+"canh": "tìm thấy giếng nước",
+"chu": "Dấu chân dẫn thẳng tới một giếng nước cũ giữa sa mạc… Mặt nước tĩnh lặng như một tấm gương nhỏ."
+},
+{
+"id": "M2-09",
+"nhom": "Chương 2 · Ngôi sao lạ",
+"canh": "sao hiện trong lòng giếng",
+"chu": "Mây đã tan dần… Ánh sao kia không chỉ ở trên trời, mà đang sáng rõ ngay trong lòng giếng."
+},
+{
+"id": "M2-10",
+"nhom": "Chương 2 · Ngôi sao lạ",
+"canh": "đi qua triền cát cuối, thấy thị trấn xa",
+"chu": "Đoàn người lại lên đường… Đi qua biết bao đêm gió cát, cuối cùng ánh sao cũng chậm lại."
+},
+{
+"id": "M2-11",
+"nhom": "Chương 2 · Ngôi sao lạ",
+"canh": "sao dừng trên thị trấn nhỏ",
+"chu": "Ngôi sao dừng hẳn trên một thị trấn nhỏ bé… nơi mọi mái nhà đều đang chìm trong giấc ngủ."
+},
+{
+"id": "M2-12",
+"nhom": "Chương 2 · Ngôi sao lạ",
+"canh": "tranh thu về trang sách, ngôi sao đậu lên đỉnh cây thông",
+"chu": "Từ câu chuyện ấy… về sau người ta vẫn đặt một ngôi sao lên chỗ cao nhất của cây thông Giáng sinh. Để nhớ về một ánh sáng… từng dẫn đường qua cả sa mạc."
+},
+{
+"id": "M3-01",
+"nhom": "Chương 3 · Máng cỏ",
+"canh": "mở sách đêm hai, sườn đồi Bê-lem, đàn cừu nằm nghỉ",
+"chu": "Ngôi sao lạ dẫn tới một thị trấn nhỏ trên đồi đá, ở vùng đất mà ngày nay thuộc Palestine… tên là Bê-lem. Kinh Thánh kể, đêm ấy khắp phố đông nghịt người trở về quê cũ."
+},
+{
+"id": "M3-02",
+"nhom": "Chương 3 · Máng cỏ",
+"canh": "theo đàn cừu xuống dốc",
+"chu": "Những người chăn cừu trên đồi khẽ lùa đàn đi xuống… Một chú cừu con cứ chạy sát gót, chẳng chịu quay về hàng."
+},
+{
+"id": "M3-03",
+"nhom": "Chương 3 · Máng cỏ",
+"canh": "gõ cửa nhà trọ thứ nhất",
+"chu": "Trong thị trấn, đèn dầu sáng qua từng khe cửa… Nhưng gõ tới nhà trọ đầu tiên, bên trong đã kín chỗ từ lâu."
+},
+{
+"id": "M3-04",
+"nhom": "Chương 3 · Máng cỏ",
+"canh": "nhà trọ thứ hai, thứ ba",
+"chu": "Cánh cửa thứ hai, rồi thứ ba… Nhà nào cũng đã chật người, không còn sót lại một góc nhỏ nào."
+},
+{
+"id": "M3-05",
+"nhom": "Chương 3 · Máng cỏ",
+"canh": "thấy đèn treo sẵn trước chuồng gia súc",
+"chu": "Đi tới tận cuối con dốc, chỉ còn một chuồng gia súc cũ… Vậy mà ở khung cửa gỗ, đã có sẵn một ngọn đèn treo tự bao giờ."
+},
+{
+"id": "M3-06",
+"nhom": "Chương 3 · Máng cỏ",
+"canh": "vào trong, máng cỏ có lớp rơm đầu",
+"chu": "Bên trong yên tĩnh lạ thường… Chiếc máng cỏ bằng gỗ đã được ai đó rải sẵn một lớp rơm khô còn thơm mùi nắng."
+},
+{
+"id": "M3-07",
+"nhom": "Chương 3 · Máng cỏ",
+"canh": "kéo rơm rải thêm",
+"chu": "Kinh Thánh kể, đêm ấy một em bé chào đời ngay trong gian chuồng này… tên em là Giê-su. Chiếc máng cỏ giản dị trở thành chiếc nôi đầu tiên. Người theo đạo tin rằng em bé ấy là Chúa xuống trần gian… nên ngày em ra đời được gọi là Giáng sinh, nghĩa là ngày Chúa sinh ra."
+},
+{
+"id": "M3-08",
+"nhom": "Chương 3 · Máng cỏ",
+"canh": "gió lùa, kéo tấm vải chắn",
+"chu": "Gió đêm ngoài đồi vẫn còn lạnh lắm… Phải kéo tấm vải che kín khe hở này lại."
+},
+{
+"id": "M3-09",
+"nhom": "Chương 3 · Máng cỏ",
+"canh": "dẫn cừu xích lại, quầng ấm nở",
+"chu": "Đàn cừu khẽ bước vào, quây thành một vòng nhỏ quanh máng cỏ… Hơi thở của chúng làm cả gian chuồng ấm dần lên."
+},
+{
+"id": "M3-10",
+"nhom": "Chương 3 · Máng cỏ",
+"canh": "chuồng sáng ấm trọn vẹn",
+"chu": "Ngoài kia, bầu trời thị trấn đã yên ắng… Trong góc nhỏ chật chội nhất, một ánh sáng rất hiền vừa ở lại."
+},
+{
+"id": "M3-11",
+"nhom": "Chương 3 · Máng cỏ",
+"canh": "tranh thu về trang sách, cừu con ra mép giấy ngó theo",
+"chu": "Hơn một nghìn năm sau… năm một nghìn hai trăm hai mươi ba ở nước Ý, một thầy tu hiền lành tên Phanxicô đã dựng lại khung cảnh đêm ấy bằng rơm và gỗ."
+},
+{
+"id": "M3-12",
+"nhom": "Chương 3 · Máng cỏ",
+"canh": "hang đá bay về bậu cửa",
+"chu": "Từ đó, mỗi mùa đông về… người ta vẫn dựng một hang đá nhỏ trong nhà, để nhớ rằng sự ấm áp có thể bắt đầu từ nơi đơn sơ nhất."
+},
+{
+"id": "M4-01",
+"nhom": "Chương 4 · Chiếc tất bên cửa sổ",
+"canh": "trang bốn, Myra ven biển, mưa trên mái ngói",
+"chu": "Thế kỷ thứ tư, ở thị trấn Myra ven biển… Đêm đông, gió muối thổi ướt những mái ngói cổ."
+},
+{
+"id": "M4-02",
+"nhom": "Chương 4 · Chiếc tất bên cửa sổ",
+"canh": "bé tím trên mái, ôm túi cam",
+"chu": "Người ta kể rằng, ở thị trấn ấy có ông Nicholas, một vị giám mục, tức là người trông coi nhà thờ của cả vùng… Ông thường lặng lẽ đi trong đêm, để lại những món quà nhỏ cho những ngôi nhà thiếu thốn."
+},
+{
+"id": "M4-03",
+"nhom": "Chương 4 · Chiếc tất bên cửa sổ",
+"canh": "nhìn xuống ba ô cửa sáng mờ",
+"chu": "Muốn quà rơi đúng chỗ mà không ai biết… phải chờ cho cả mái nhà chìm vào khoảng lặng."
+},
+{
+"id": "M4-04",
+"nhom": "Chương 4 · Chiếc tất bên cửa sổ",
+"canh": "nhà một, chó ngủ gật",
+"chu": "Ngôi nhà đầu tiên có một chú chó đang ngủ gật… Nhìn nhịp bụng nó phồng lên, rồi xẹp xuống thật đều."
+},
+{
+"id": "M4-05",
+"nhom": "Chương 4 · Chiếc tất bên cửa sổ",
+"canh": "chó liếm mặt bé tím",
+"chu": "Ấy vậy mà chú chó vừa mở mắt đã chẳng sủa lấy một tiếng… chỉ khẽ vẫy đuôi, liếm một cái lên má rồi ngủ tiếp."
+},
+{
+"id": "M4-06",
+"nhom": "Chương 4 · Chiếc tất bên cửa sổ",
+"canh": "nhà hai, nến chập chờn",
+"chu": "Sang mái nhà thứ hai, bên trong vẫn còn ánh nến… Chờ một cơn gió biển thổi qua làm ngọn đèn lụi mờ."
+},
+{
+"id": "M4-07",
+"nhom": "Chương 4 · Chiếc tất bên cửa sổ",
+"canh": "quả cam thứ hai rơi êm",
+"chu": "Chỉ cần một nhịp tối rất ngắn… món quà nhỏ đã nằm gọn bên trong."
+},
+{
+"id": "M4-08",
+"nhom": "Chương 4 · Chiếc tất bên cửa sổ",
+"canh": "nhà ba, chốt cửa chớp",
+"chu": "Tới ngôi nhà thứ ba, cánh cửa chớp lại cài chốt kín mít… Không có kẽ hở nào để thả quà."
+},
+{
+"id": "M4-09",
+"nhom": "Chương 4 · Chiếc tất bên cửa sổ",
+"canh": "đèn lướt qua mái bên kia, chốt đã mở",
+"chu": "Phía mái ngói bên kia, một vệt đèn vừa lướt qua rất nhanh… Khi nhìn lại, chốt cửa đã mở tự lúc nào."
+},
+{
+"id": "M4-10",
+"nhom": "Chương 4 · Chiếc tất bên cửa sổ",
+"canh": "quả cam cuối rơi trúng tất, nhạc vào",
+"chu": "Quả cam cuối cùng lăn nhẹ qua bậu cửa… rơi đúng vào chiếc tất đang hong khô bên bếp lửa."
+},
+{
+"id": "M4-11",
+"nhom": "Chương 4 · Chiếc tất bên cửa sổ",
+"canh": "sáng ra, bóng ông Già Noel thoáng trên tường",
+"chu": "Sáng hôm sau, ba đứa trẻ tìm thấy những quả cam chín mọng trong tất… Ngoài tường nắng sớm, bóng chiếc mũ và túi quà thoáng hiện rồi tan vào mây."
+},
+{
+"id": "M4-12",
+"nhom": "Chương 4 · Chiếc tất bên cửa sổ",
+"canh": "tranh thu về, chiếc tất bay lên bậu cửa",
+"chu": "Người ta kể, tục treo tất đêm Giáng sinh bắt đầu từ những đêm lặng lẽ như thế… Và vị khách không để lại tên ấy, về sau được gọi là Ông Già Noel."
+},
+{
+"id": "M5-01",
+"nhom": "Chương 5 · Cây không bao giờ rụng lá",
+"canh": "mở sách đêm ba, rừng Đức trụi lá",
+"chu": "Thế kỷ mười sáu, giữa một khu rừng mùa đông nước Đức… Tuyết phủ trắng xóa, hàng trăm tán cây đều đã trơ cành."
+},
+{
+"id": "M5-02",
+"nhom": "Chương 5 · Cây không bao giờ rụng lá",
+"canh": "xách đèn vào rừng, chuông gió",
+"chu": "Tương truyền, có một đêm, một thầy tu người Đức tên Martin Luther đi bộ qua khu rừng lạnh như thế… Ông chợt dừng lại khi nhìn thấy một điều kỳ lạ trên mặt tuyết."
+},
+{
+"id": "M5-03",
+"nhom": "Chương 5 · Cây không bao giờ rụng lá",
+"canh": "tìm đường theo sao phản chiếu",
+"chu": "Cả khu rừng đều ngủ đông… Nhưng trên mặt tuyết trắng, những đốm sao nhỏ đang phản chiếu dẫn về một hướng."
+},
+{
+"id": "M5-04",
+"nhom": "Chương 5 · Cây không bao giờ rụng lá",
+"canh": "thấy cây thông còn xanh",
+"chu": "Giữa những thân cây xám khô, có một cây thông vẫn giữ nguyên màu xanh… Ngước lên, sao trời lấp lánh như đậu ngay trên từng nhánh lá."
+},
+{
+"id": "M5-05",
+"nhom": "Chương 5 · Cây không bao giờ rụng lá",
+"canh": "ôm cây, tuyết đổ ụp",
+"chu": "Bé ôm trọn cả tán thông lớn hơn cả người mình… đi lảo đảo vài bước, thế là cả mảng tuyết trên cành đổ ụp xuống đầu."
+},
+{
+"id": "M5-06",
+"nhom": "Chương 5 · Cây không bao giờ rụng lá",
+"canh": "đưa cây vào nhà gỗ",
+"chu": "Tương truyền ông Luther muốn vợ con ở nhà cũng thấy được bầu trời đêm ấy… nên đã mang một cây thông nhỏ về đặt trong phòng."
+},
+{
+"id": "M5-07",
+"nhom": "Chương 5 · Cây không bao giờ rụng lá",
+"canh": "ngọn nến hồng cháy sẵn",
+"chu": "Trên cành cao nhất, đã có sẵn một ngọn nến nhỏ cháy âm ỉ… Ngọn lửa mang màu hồng rất lạ, chạm gần vẫn thấy còn hơi ấm."
+},
+{
+"id": "M5-08",
+"nhom": "Chương 5 · Cây không bao giờ rụng lá",
+"canh": "mở câu đố chòm sao, ô kính bám sương",
+"chu": "Giờ chỉ cần gắn thêm những ngọn nến còn lại cho đúng dáng chòm sao ngoài rừng… Nếu quên, cứ giữ tay lau lớp sương trên ô cửa kính kia để nhìn lại bầu trời."
+},
+{
+"id": "M5-09",
+"nhom": "Chương 5 · Cây không bao giờ rụng lá",
+"canh": "đặt đúng những nến đầu",
+"chu": "Mỗi ngọn nến đặt đúng chỗ lại sáng trong hơn… như một ngôi sao vừa tìm thấy vị trí của mình."
+},
+{
+"id": "M5-10",
+"nhom": "Chương 5 · Cây không bao giờ rụng lá",
+"canh": "cây sáng trọn, nhạc vào",
+"chu": "Cả chòm sao đã hiện đủ trên những tán lá xanh… Bầu trời đêm tuyết giờ đang tỏa sáng ngay giữa căn phòng gỗ."
+},
+{
+"id": "M5-11",
+"nhom": "Chương 5 · Cây không bao giờ rụng lá",
+"canh": "tranh thu về, cành thông bay về bậu cửa",
+"chu": "Từ câu chuyện ấy… cây thông thắp đèn bước vào hàng triệu ngôi nhà mỗi dịp cuối năm. Để giữa mùa đông trụi lá, vẫn còn một tán cây không bao giờ quên màu xanh."
+},
+{
+"id": "M6-01",
+"nhom": "Chương 6 · Đêm cây đàn không kêu",
+"canh": "trang sáu, Oberndorf phủ tuyết",
+"chu": "Đêm hai mươi tư tháng mười hai, năm một nghìn tám trăm mười tám… Tuyết rơi dày kín những mái nhà ở ngôi làng nhỏ Oberndorf, nước Áo."
+},
+{
+"id": "M6-02",
+"nhom": "Chương 6 · Đêm cây đàn không kêu",
+"canh": "đàn ống im bặt, chuột thò đầu",
+"chu": "Giờ lễ đêm Giáng sinh đã cận kề… nhưng cây đàn ống, loại đàn rất lớn trong nhà thờ, thổi hơi qua hàng trăm ống… bỗng câm bặt. Tương truyền nước lũ hay lũ chuột mùa đông đã làm hỏng ống hơi của nó."
+},
+{
+"id": "M6-03",
+"nhom": "Chương 6 · Đêm cây đàn không kêu",
+"canh": "mang bài thơ chạy qua làng",
+"chu": "Không có tiếng đàn, cả làng biết hát bằng gì… Cha Joseph Mohr, người lo việc nhà thờ của làng, cầm bài thơ mình viết sẵn, nhờ mang vội qua nhà thầy giáo Franz Gruber."
+},
+{
+"id": "M6-04",
+"nhom": "Chương 6 · Đêm cây đàn không kêu",
+"canh": "đàn ghi-ta dựa sẵn bên cửa",
+"chu": "Trước bậc cửa nhà thầy giáo, một cây đàn ghi-ta nhỏ đã được ai đó đặt dựa sẵn… phủ lên một lớp tuyết rất mỏng."
+},
+{
+"id": "M6-05",
+"nhom": "Chương 6 · Đêm cây đàn không kêu",
+"canh": "mở câu đố ghép câu nhạc",
+"chu": "Trong ánh đèn dầu, thầy giáo Gruber cầm lấy cây đàn… Từng dòng thơ cần tìm ra giai điệu vừa vặn với sáu sợi dây mộc mạc."
+},
+{
+"id": "M6-06",
+"nhom": "Chương 6 · Đêm cây đàn không kêu",
+"canh": "ghép dần câu nhạc",
+"chu": "Nét nhạc trên giấy nối dần thành một vòng cung êm ái… chậm rãi, nhẹ nhàng như tiếng ru đêm tuyết."
+},
+{
+"id": "M6-07",
+"nhom": "Chương 6 · Đêm cây đàn không kêu",
+"canh": "ghép xong, ba tiếng cũ vang chồng",
+"chu": "Khoan đã… giai điệu này nghe quen lắm. Tiếng gió qua khe đá, tiếng hộp nhạc, tiếng chuông gió suốt mấy đêm qua… hóa ra đều là những mảnh của bài hát này."
+},
+{
+"id": "M6-08",
+"nhom": "Chương 6 · Đêm cây đàn không kêu",
+"canh": "nhà thờ, ghi-ta và tiếng hát",
+"chu": "Tối hôm ấy, trong nhà thờ nhỏ không có đàn ống… tiếng ghi-ta mộc mạc vang lên, cả ngôi làng lần đầu tiên cùng hát bài Đêm thánh vô cùng."
+},
+{
+"id": "M6-09",
+"nhom": "Chương 6 · Đêm cây đàn không kêu",
+"canh": "chuột lắc lư theo nhịp",
+"chu": "Từ góc cây đàn ống bị hỏng, chú chuột nhắt thủ phạm cũng thò đầu ra… ngồi yên lắc lư cái đầu nhỏ theo từng nhịp đàn."
+},
+{
+"id": "M6-10",
+"nhom": "Chương 6 · Đêm cây đàn không kêu",
+"canh": "tiếng hát ngân, tranh thu về",
+"chu": "Từ ngôi làng tuyết trắng năm một nghìn tám trăm mười tám ấy… bài hát đi khắp thế giới, được dịch ra hàng trăm thứ tiếng."
+},
+{
+"id": "M6-11",
+"nhom": "Chương 6 · Đêm cây đàn không kêu",
+"canh": "bài hát bay về bậu cửa",
+"chu": "Không ai ngờ, khúc ca quen thuộc nhất của mọi mùa Giáng sinh… lại sinh ra vào một đêm cây đàn lớn chẳng chịu kêu."
+},
+{
+"id": "M7-01",
+"nhom": "Chương 7 · Lá thư gửi đi rất xa",
+"canh": "mở sách đêm bốn, London 1843",
+"chu": "London, mùa đông năm một nghìn tám trăm bốn mươi ba… Phố xá chìm trong sương lạnh, còn những chiếc túi đưa thư thì nặng trĩu."
+},
+{
+"id": "M7-02",
+"nhom": "Chương 7 · Lá thư gửi đi rất xa",
+"canh": "xếp thiệp vào túi",
+"chu": "Năm ấy, có một ông người Anh tên Henry Cole bận tới mức không kịp viết thư chúc mừng cho từng người quen… Ông liền nhờ họa sĩ vẽ một bức tranh nhỏ rồi in thành nhiều bản."
+},
+{
+"id": "M7-03",
+"nhom": "Chương 7 · Lá thư gửi đi rất xa",
+"canh": "đưa thiệp, cửa sổ sáng đèn",
+"chu": "Đó là những tấm thiệp Giáng sinh đầu tiên… Mỗi tấm thiệp lọt qua khe cửa, bên trong lại có một ô kính sáng đèn."
+},
+{
+"id": "M7-04",
+"nhom": "Chương 7 · Lá thư gửi đi rất xa",
+"canh": "bị nhét nhầm vào túi thư",
+"chu": "Vội quá, người đưa thư nhét nhầm luôn cả bé vào chiếc túi da… Chỉ còn chiếc nơ hồng thò ra khỏi miệng túi, ngọ nguậy mãi mới trèo lên được."
+},
+{
+"id": "M7-05",
+"nhom": "Chương 7 · Lá thư gửi đi rất xa",
+"canh": "phong bì bay sang New York 1897",
+"chu": "Một cơn gió tuyết nhấc bổng chiếc phong bì nhỏ… mang nó bay qua đại dương, tới phố New York mùa đông năm một nghìn tám trăm chín mươi bảy."
+},
+{
+"id": "M7-06",
+"nhom": "Chương 7 · Lá thư gửi đi rất xa",
+"canh": "dấu sáp, mở thư",
+"chu": "Năm ấy, một cô bé tám tuổi tên Virginia viết một lá thư gửi tòa soạn báo… Cô bé chỉ hỏi đúng một câu: Ông Già Noel có thật không?"
+},
+{
+"id": "M7-07",
+"nhom": "Chương 7 · Lá thư gửi đi rất xa",
+"canh": "ba khung cửa kính phủ tuyết",
+"chu": "Người viết báo không cười câu hỏi của cô bé… Ông trả lời bằng một bài báo ngắn, mời người đọc nhìn qua những khung cửa mùa đông."
+},
+{
+"id": "M7-08",
+"nhom": "Chương 7 · Lá thư gửi đi rất xa",
+"canh": "chạm ô cửa một, hai",
+"chu": "Ông viết rằng, có những thứ mắt thường chẳng bao giờ chạm thấy… như sự tử tế lặng lẽ, hay một bàn tay sẵn sàng che gió cho người khác."
+},
+{
+"id": "M7-09",
+"nhom": "Chương 7 · Lá thư gửi đi rất xa",
+"canh": "ô cửa ba, đèn sau rèm",
+"chu": "Nếu không có những điều vô hình ấy… thế giới mùa đông sẽ tối đi biết chừng nào."
+},
+{
+"id": "M7-10",
+"nhom": "Chương 7 · Lá thư gửi đi rất xa",
+"canh": "tấm thiệp không đề tên",
+"chu": "Trên bậu cửa sổ phủ tuyết, có một tấm thiệp nhỏ đã đặt sẵn từ lúc nào… Bên ngoài không ghi tên người gửi."
+},
+{
+"id": "M7-11",
+"nhom": "Chương 7 · Lá thư gửi đi rất xa",
+"canh": "tranh thu về, tấm thiệp bay về bậu cửa",
+"chu": "Từ những tấm thiệp đầu tiên ở London tới câu trả lời ở New York… người ta gửi đi những tờ giấy nhỏ mỗi mùa đông, để nhắc nhau rằng những điều thật nhất vẫn luôn ở đó."
+},
+{
+"id": "M8-01",
+"nhom": "Chương 8 · Đêm không ai bắn",
+"canh": "trang tám, cánh đồng sương giá Bỉ 1914",
+"chu": "Mùa đông năm một nghìn chín trăm mười bốn, giữa cuộc chiến tranh lớn đầu tiên của thế giới… trên một cánh đồng phủ sương giá ở nước Bỉ, Giữa hai bên chiến hào là một khoảng đất trống im phăng phắc."
+},
+{
+"id": "M8-02",
+"nhom": "Chương 8 · Đêm không ai bắn",
+"canh": "đi dọc bờ hào, thấy thông nhỏ và nến",
+"chu": "Đêm hai mươi tư tháng mười hai năm ấy… lạnh tới mức tưởng như cả không khí cũng đóng băng. Dọc mép hào có mấy nhánh thông nhỏ và vài mẩu nến."
+},
+{
+"id": "M8-03",
+"nhom": "Chương 8 · Đêm không ai bắn",
+"canh": "đặt cây thông, thắp nến đầu",
+"chu": "Không ai ra lệnh… chỉ có vài bàn tay đặt những cây thông nhỏ lên bờ đất, rồi châm một ngọn nến đầu tiên."
+},
+{
+"id": "M8-04",
+"nhom": "Chương 8 · Đêm không ai bắn",
+"canh": "bên kia đáp một đốm hồng",
+"chu": "Bên kia bãi sương mù, bóng tối khẽ động đậy… Một đốm sáng màu hồng vừa bật lên, đúng hướng đối diện."
+},
+{
+"id": "M8-05",
+"nhom": "Chương 8 · Đêm không ai bắn",
+"canh": "hô – đáp ba lượt",
+"chu": "Rồi thêm ba ngọn nến chớp sáng chậm rãi, theo nhịp mở đầu của một giai điệu quen… Bên này thắp một ngọn, bên kia liền trả lời một ngọn."
+},
+{
+"id": "M8-06",
+"nhom": "Chương 8 · Đêm không ai bắn",
+"canh": "giọng hát xa cất lên",
+"chu": "Từ bên kia khoảng tối, một giọng hát rất khẽ cất lên… Bài Đêm thánh vô cùng của ngôi làng nhỏ nước Áo năm xưa."
+},
+{
+"id": "M8-07",
+"nhom": "Chương 8 · Đêm không ai bắn",
+"canh": "hai bên cùng hát, ranh giới tan",
+"chu": "Bên này lặng đi một nhịp… rồi hát nối theo. Từng ngọn nến sáng dọc cả hai bờ, xóa mờ vạch ranh giới giữa bãi tuyết."
+},
+{
+"id": "M8-08",
+"nhom": "Chương 8 · Đêm không ai bắn",
+"canh": "mũ len tụt, người lính xắn vành",
+"chu": "Một người lính đặt lên đầu bé chiếc mũ len quá khổ, tụt che kín cả mắt… Rồi người lính ấy khẽ cúi xuống, xắn gọn vành mũ lên cho bé thấy đường."
+},
+{
+"id": "M8-09",
+"nhom": "Chương 8 · Đêm không ai bắn",
+"canh": "ra bãi đất giữa, nhạc vào",
+"chu": "Đêm Giáng sinh năm một nghìn chín trăm mười bốn, câu chuyện có thật ấy đã xảy ra… Lính hai bên bước ra khoảng đất trống ở giữa, bắt tay nhau giữa màn tuyết."
+},
+{
+"id": "M8-10",
+"nhom": "Chương 8 · Đêm không ai bắn",
+"canh": "đèn lồng hồng đứng chờ",
+"chu": "Giữa bãi đất từng im phăng phắc ấy… chiếc đèn lồng hồng vẫn đứng yên chờ từ lúc nào."
+},
+{
+"id": "M8-11",
+"nhom": "Chương 8 · Đêm không ai bắn",
+"canh": "mảnh cuối về bậu cửa, đủ tám mảnh",
+"chu": "Suốt đêm hôm ấy, không có tiếng động nào phá vỡ bài hát… Khi người ta chịu thắp một đốm sáng lên trước, bóng tối tự khắc dừng lại."
+},
+{
+"id": "MC-01",
+"nhom": "Chờ 23:38",
+"canh": "hai ô cửa, đủ tám mảnh trên bậu",
+"chu": "Cả tám mảnh của mùa Giáng sinh đã nằm đủ trên hai bậu cửa sổ… Lửa, ngôi sao, hang đá, chiếc tất, cây thông, bài hát, tấm thiệp, và sự bình yên."
+},
+{
+"id": "MC-02",
+"nhom": "Chờ 23:38",
+"canh": "một người chạm trước",
+"chu": "Một ô cửa đã sáng quầng ấm rồi… Chỉ còn chờ một bàn tay nữa ở đầu bên kia."
+},
+{
+"id": "MC-03",
+"nhom": "Chờ 23:38",
+"canh": "chờ thêm 8–10 giây",
+"chu": "Cứ để ngọn đèn thở nhẹ ở đây… Đêm Giáng sinh này, ánh sáng sẽ không bao giờ tắt trước."
+},
+{
+"id": "MK-01",
+"nhom": "Lộ diện 23:38",
+"canh": "hai người cùng chạm, đường chia đôi tan",
+"chu": "Khoảnh khắc hai bàn tay cùng chạm… vạch tối giữa hai thành phố liền tan biến."
+},
+{
+"id": "MK-02",
+"nhom": "Lộ diện 23:38",
+"canh": "đèn hồng thành bé hồng, tám đoạn người gác đèn lướt qua",
+"chu": "Hóa ra, người gác đèn của cuốn sách chẳng ở đâu xa… Suốt bốn đêm dài, mỗi đoạn đường đều đã có một bàn tay đi trước một nhịp."
+},
+{
+"id": "MK-03",
+"nhom": "Lộ diện 23:38",
+"canh": "Still Dream, danh đề",
+"chu": "Và không chỉ đi trước… hai bước chân ấy, từ đầu đến cuối, vẫn luôn đi cùng nhau."
+}
+]
