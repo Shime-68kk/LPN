@@ -229,6 +229,7 @@ async function moLo(L) {
     const n = KH.nen.find((q) => q.sang); if (n) setTimeout(() => { n.sang = 0; tatNen(); }, 900);
     await waitMs(700); noi(['Úi! Lọ này toàn mực, có một tên lùn trốn trong đó!', 'Hí hí… lại một tên nữa! Đọc kỹ câu đố xem nào.', 'Chà, bọn này thổi tắt cả nến rồi. Nhìn kỹ hình trên nhãn nhé.'][Math.min(2, KH.sai - 1)], 'ong'); await waitMs(J.noi.ms);
     hints(['đọc lại câu đố rồi chạm vào lọ có hình hợp', 'câu đố nhắc tới một đồ vật, tìm hình đồ vật đó trên nhãn'], 2);
+    if (!L.lun) L.mo = 0; // lọ đang giữ một bạn của câu đố khác: đậy lại, tới câu của nó còn chọn được
   }
   KH.busy = false;
 }
