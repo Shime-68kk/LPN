@@ -13,13 +13,14 @@ const P8 = { sky: '#0c1024', sky2: '#1a2038', snow: '#b8c0d8', snowSh: '#7a84a8'
 const XS8 = [360, 580, 800, 1020, 1240], NEAR8 = 642, FAR8 = 352;
 const NOT8 = [64, 67, 69, 72, 74];
 const LUOT8 = [[2], [1, 2, 1], [1, 2, 1, 0]]; // lượt ba: trọn câu mở đầu "Stille Nacht"
-const H8 = { t0: 0, phase: 'dat', trees: [0, 0, 0, 0, 0], lit: [0, 0, 0, 0, 0], far: [0, 0, 0, 0, 0], hong: 0, cho: 0, luot: 0, i: 0, blink: null, line: 1, mist: 1, hat: 0, mu: 0, ra: 0, smoke: [] };
+const dau8 = () => ({ t0: 0, phase: 'dat', trees: [0, 0, 0, 0, 0], lit: [0, 0, 0, 0, 0], far: [0, 0, 0, 0, 0], hong: 0, cho: 0, luot: 0, i: 0, blink: null, line: 1, mist: 1, hat: 0, mu: 0, ra: 0, smoke: [], xan: 0, dap: 0, emRa: 0, denGiua: 0, canDat: 0, canDau: 0, canTap: false, miss: 0, mus: null, oath: null });
+const H8 = dau8();
 
 const A8 = { wind: null };
 function blinkFar(seq) { // bên kia chớp lần lượt từng ngọn
   H8.blink = { seq, t0: performance.now() }; H8.canTap = false;
-  seq.forEach((k, j) => setTimeout(() => { H8.far[k] = performance.now(); glass(ac.currentTime, NOT8[k] + 12, 0.035, 2, 0.95); }, 700 + j * 950));
-  setTimeout(() => { H8.blink = null; H8.canTap = true; H8.i = 0; }, 700 + seq.length * 950 + 300);
+  seq.forEach((k, j) => setTimeout(() => { H8.far[k] = performance.now(); glass(ac.currentTime, NOT8[k] + 12, 0.035, 2, 0.95); }, 420 + j * 780));
+  setTimeout(() => { H8.blink = null; H8.canTap = true; H8.i = 0; }, 420 + seq.length * 780);
 }
 function sandbags(c, x0, x1, y, rows, sc = 1) {
   for (let r = 0; r < rows; r++) for (let x = x0 + (r % 2) * 30 * sc; x < x1; x += 60 * sc) { const b = curve(oval(x, y + r * 24 * sc, 32 * sc, 14 * sc, 12, 0.06, x + r), true, 4); blob(c, b, r % 2 ? P8.bag : '#7e7050', 1.8 * sc, INK, x + r, 4); inkLine(c, [[x - 20 * sc, y + r * 24 * sc - 2], [x + 18 * sc, y + r * 24 * sc - 4]], 1, P8.bagSh, r, false); }
@@ -144,10 +145,11 @@ function bakeM8() {
 }
 SC.hao = {
   enter() {
-    if (!BG8) bakeM8(); H8.t0 = performance.now(); H8.phase = 'dat';
+    if (!BG8) bakeM8(); Object.assign(H8, dau8(), { t0: performance.now() }); // vào lại cảnh thì mọi thứ về lúc đầu
     if (!A8.wind) { A8.wind = loopNoise(0.0001, 'bandpass', 500, 0.8, 1); ramp(A8.wind.g.gain, 0.025, 5); }
-    H8.mus = null; musKhiCo('alone-in-the-world', 0.3, 2.5, () => V.cur === 'hao' && !H8.mus, (m) => { H8.mus = m; });
-    (async () => { await waitMs(1500); await keP('M8-01'); await waitMs(FAST ? 200 : 2500); await keP('M8-02', { khi: { 2: () => { H8.canDat = 1; } } }); if (H8.canDat && !H8.trees.some(Boolean)) hints(['chạm vào năm chỗ trống trên mép hào để cắm cây thông nhỏ'], 3); })();
+    musKhiCo('alone-in-the-world', 0.3, 2.5, () => V.cur === 'hao' && !H8.mus, (m) => { H8.mus = m; });
+    (async () => { await waitMs(900); await keP('M8-01'); await keP('M8-02', { khi: { 1: () => { H8.canDat = 1; } } }); // cắm cây được ngay từ giữa câu, không phải ngồi đợi
+      if (H8.canDat && !H8.trees.some(Boolean)) hints(['chạm vào năm chỗ trống trên mép hào để cắm cây thông nhỏ'], 3); })();
   },
   draw(c, now, dt) {
     if (!BG8) bakeM8();
@@ -169,8 +171,10 @@ SC.hao = {
     if (H8.denGiua) { const k = smooth(H8.denGiua, H8.denGiua + 2000, now); c.globalAlpha = k; drawGac(c, 880, 470, 0.55, { look: -1, litSide: -1 }); drawLantern(c, 860, 430, 0.55, P8.pink, 1); halo(c, 860, 430, 160, P8.pink, 0.7 * k); c.globalAlpha = 1; }
     // bé tím: trong hào, nửa người khuất sau bao cát; hoặc đang bước ra bãi giữa
     const em = H8.emRa ? (() => { const u = smooth(H8.emRa, H8.emRa + 4500, now); return { x: lerp(690, 760, u), y: lerp(662, 476, u), s: lerp(1, 0.6, u), walk: u < 1 }; })() : { x: 690, y: 662, s: 1, walk: false }; // đứng trên bậc bắn, nhô khỏi bao cát
-    drawEm(c, em.x, em.y, em.s, { look: H8.emRa ? 0.5 : 0, lit: 0.4, step: em.walk ? now * 0.01 : 0, closed: H8.hat && !H8.emRa && Math.sin(now * 0.0016) > 0.3 });
-    if (H8.mu) this.cap(c, em, now);
+    if (H8.mu && moi) this.doiMu(c, em, now); else {
+      drawEm(c, em.x, em.y, em.s, { look: H8.emRa ? 0.5 : 0, lit: 0.4, step: em.walk ? now * 0.01 : 0, closed: H8.hat && !H8.emRa && Math.sin(now * 0.0016) > 0.3 });
+      if (H8.mu) this.cap(c, em, now);
+    }
     // mép hào bên này: bao cát, cây thông nhỏ, nến
     if (moi) lop9(c, 'e8bao'); else sandbags(c, -40, W + 40, 672, 3, 1);
     for (let k = 0; k < 5; k++) { if (H8.trees[k]) { const sc = smooth(H8.trees[k], H8.trees[k] + 400, now); c.save(); c.translate(XS8[k], NEAR8 + 18); c.scale(sc, sc); smallFir(c, 0, 0, 1.15, H8.lit[k], P8.warm, now); c.restore(); } else if (H8.canDat) { halo(c, XS8[k], NEAR8, 36, '255,230,190', 0.25 + 0.1 * Math.sin(now * 0.005 + k)); } }
@@ -186,7 +190,38 @@ SC.hao = {
     darkness(c, 0.62 - H8.hat * 0.2, lights, '6,8,20');
     vignette(c, 0.65); grain(c, 0.45);
   },
-  cap(c, em, now) { // mũ len quá khổ: người lính cạnh bé đặt mũ lên đầu (tụt che mắt), rồi cúi xuống xắn vành lên
+  // Mũ len quá khổ, vẽ theo khuôn đầu bé (tools/xuong-ve/mu8.js) và gắn thẳng vào đầu nên thở, lắc, bước đi đều đi theo.
+  // Người lính giơ mũ lên → buông tay, mũ rơi ụp xuống, lún rồi nảy, che kín mắt → bé loay hoay trong mũ → người lính cúi xuống xắn vành, mắt hiện ra, chiếc nơ bật ra ngoài vành.
+  doiMu(c, em, now) {
+    const s = em.s, t1 = now - H8.mu, BUONG = 1000, ROI = 200, CHAM = BUONG + ROI, dang = t1 < CHAM, tau = (t1 - CHAM) / 1000, xan = H8.xan ? now - H8.xan : -1, lift = xan > 0 ? ease(smooth(450, 1350, xan)) : 0;
+    const no = dang ? 0 : Math.exp(-tau * 5.2) * Math.cos(tau * 19), g = ease(smooth(150, 900, t1)), v = clamp((t1 - BUONG) / ROI, 0, 1);
+    const hx = dang ? lerp(lerp(94, 5, g), 0, v) : 0, yb = dang ? lerp(lerp(-92, -147, g) - 7 * Math.sin(Math.PI * smooth(650, BUONG, t1)), -65, v * v) : lerp(-65, -87, lift) + 4.5 * no, ng = dang ? lerp(lerp(0.34, -0.05, g), 0, v) : 0;
+    const loay = dang ? 0 : smooth(450, 900, t1 - CHAM) * (1 - lift) * Math.sin((t1 - CHAM) * 0.0078) * (0.55 + 0.45 * Math.sin((t1 - CHAM) * 0.0023)) * 0.085; // loay hoay vì không thấy đường
+    const kx = dang ? 1 - 0.05 * v : 1 + 0.09 * no, ky = dang ? 1 + 0.08 * v : 1 - 0.17 * no, rongDau = (y) => 40 * Math.sqrt(Math.max(0, 1 - ((y + 54) / 50) ** 2)), kv = dang ? 1 : lerp(1, (rongDau(yb - 5) + 8.4) / 42.5, lift);
+    const cong8 = (y, k = 1) => { c.moveTo(-92, y - 22 * k); c.quadraticCurveTo(0, y + 22 * k, 92, y - 22 * k); };
+    const muSau = (cc) => { if (!dang) return; cc.save(); cc.translate(hx, yb); cc.rotate(ng); cc.scale(kx, ky); lop9(cc, 'e8m_sau'); cc.restore(); };
+    const mu = (cc, b) => {
+      if (!dang && !H8.dap) { H8.dap = 1; b.bongV = (b.bongV || 0) - 15; bupTuyet(0.5); burst(ac.currentTime, 0.12, 'lowpass', 420, 0.8, 0.16); } // len ụp xuống: một tiếng phụp trầm, mềm
+      lo9(b, 'bongA', 'bongV', -loay * 3 + clamp(-(b.vx || 0) * 0.004, -0.5, 0.5) + (dang ? -0.5 * v : 0), 120, 5.5, b.dt);
+      cc.save(); if (loay) { cc.translate(0, -70); cc.rotate(loay); cc.translate(0, 70); }
+      if (!dang) { cc.save(); cc.beginPath(); cc.ellipse(0, -54, 39.4, 49.4, 0, 0, 7); cc.clip(); cc.lineCap = 'butt'; for (const [d, a, w] of [[1, 0.34, 4], [4, 0.2, 4], [7, 0.1, 4]]) { cc.strokeStyle = `rgba(34,10,70,${a})`; cc.lineWidth = w; cc.beginPath(); cc.moveTo(-46, yb - 6 + d); cc.quadraticCurveTo(0, yb + 7 + d, 46, yb - 6 + d); cc.stroke(); } cc.restore(); } // vành mũ đổ bóng xuống trán
+      // chóp mũ: phần thấp hơn vành thì khuất trong vành
+      cc.save(); if (dang) { cc.translate(hx, yb); cc.rotate(ng); } else cc.translate(0, yb); cc.save(); cc.beginPath(); cc.moveTo(-90, -190); cc.lineTo(90, -190); cc.lineTo(90, -16); cc.quadraticCurveTo(0, 8, -90, -16); cc.closePath(); cc.clip();
+      const nang = dang ? 65 : -yb, sx = kx * lerp(1, 0.9, lift), goc = nang - 65; // chóp nằm yên trên đầu, chỉ có vành cuộn lên
+      cc.translate(0, nang); cc.translate(0, -65); cc.scale(sx, ky * lerp(1, 0.97, lift)); cc.translate(0, 65); lop9(cc, 'e8m_than'); cc.save(); cc.translate(9, -127); cc.rotate(b.bongA || 0); lop9(cc, 'e8m_bong'); cc.restore(); cc.restore();
+      cc.scale(kx * kv, ky * (1 + 0.1 * Math.sin(Math.PI * lift))); lop9(cc, 'e8m_vanh'); cc.restore();
+      if (xan > 1150) { const u = smooth(1150, 1330, xan), q = Math.exp(-(xan - 1330) / 190), k = u * (xan > 1330 ? 1 + 0.22 * q * Math.cos((xan - 1330) * 0.021) : 1.22); noEm9(cc, b, -15, yb - 13, -0.24, 0.8 * k); }
+      cc.restore();
+    };
+    const bep = dang ? 1 : 1 - 0.085 * no, bieu = t1 < 420 ? '' : dang ? 'ngac' : xan > 700 ? (xan < 2600 ? 'cuoi' : 'thuong') : tau < 0.5 ? 'nham' : 'lo';
+    c.save(); c.translate(em.x, em.y); c.scale(1 + (1 - bep) * 0.7, bep);
+    drawEm(c, 0, 0, s, { look: H8.emRa ? 0.5 : dang ? (t1 < 420 ? 0.8 : 0.3) : xan > 700 ? 0.55 : loay * 7, lit: 0.4, step: em.walk ? now * 0.01 : 0, bieu: H8.emRa && now > H8.emRa + 900 ? '' : bieu, giauNo: !dang, mu, muSau }); c.restore();
+    // người lính: tay giữ mép phải chiếc mũ, buông ra thì mũ rơi; lúc xắn thì nắm mép vành kéo lên
+    let r, gx, gy; if (xan < 0) { r = 1 - smooth(BUONG + 60, BUONG + 850, t1); const h = t1 < BUONG ? [hx, yb] : [5, -147]; gx = h[0] + 41; gy = h[1] - 11; } else { r = smooth(0, 430, xan) * (1 - smooth(1550, 2300, xan)); gx = 42.5 * kv - 3; gy = yb - 9; }
+    const ra = smooth(0, 380, t1), lx = em.x + 218 * s + (1 - ra) * 60, ly = em.y + 46 * s, mo = H8.emRa ? 1 - smooth(H8.emRa, H8.emRa + 600, now) : 1; if (mo <= 0) return;
+    linh8(c, lx, ly, 1.3 * s, r, em.x + gx * s, em.y + gy * s, now, ra * mo); if (r > 0.02) linhTay8(c, em.x + gx * s, em.y + gy * s, 1.3 * s);
+  },
+  cap(c, em, now) { // (bản vẽ dự phòng) mũ len quá khổ: người lính cạnh bé đặt mũ lên đầu (tụt che mắt), rồi cúi xuống xắn vành lên
     const s = em.s, hx = em.x, top = em.y - 108 * s, cy0 = top + 24 * s;
     const t1 = now - H8.mu, u = ease(smooth(500, 1400, t1)), lift = H8.xan ? ease(smooth(H8.xan + 500, H8.xan + 1500, now)) : 0;
     const cy = cy0 - lift * 32 * s, hatX = hx + (1 - u) * 78 * s, hatY = cy - (1 - u) * 74 * s - Math.sin(u * Math.PI) * 14 * s; // mũ đi từ tay người lính, vòng nhẹ lên rồi chụp xuống
@@ -206,38 +241,41 @@ SC.hao = {
     if (r > 0.02 && !(H8.emRa && now > H8.emRa + 600)) linhTay8(c, gx, gy, 1.3 * s);
   },
   down(p) {
-    if (H8.canDat) { const k = XS8.findIndex((x) => Math.abs(p[0] - x) < 90 && p[1] > NEAR8 - 120 && p[1] < NEAR8 + 80); if (k >= 0 && !H8.trees[k]) { H8.trees[k] = performance.now(); hintsOff(); const t = ac.currentTime; burst(t, 0.2, 'lowpass', 700, 0.8, 0.12); burst(t + 0.05, 0.25, 'bandpass', 3000, 0.6, 0.03); if (H8.trees.every(Boolean)) { H8.canDat = 0; (async () => { await waitMs(800); await keP('M8-03', { ngay: 1, khi: { 1: () => { H8.canDau = 1; } } }); if (H8.canDau) hints(['chạm vào cây thông ở giữa để thắp ngọn nến đầu tiên'], 3); })(); } } return; }
-    if (H8.canDau && Math.abs(p[0] - 800) < 100 && p[1] > NEAR8 - 140 && p[1] < NEAR8 + 60) { H8.canDau = 0; hintsOff(); keQua('M8-03'); this.light(2); (async () => { await waitMs(FAST ? 300 : 2000); await keP('M8-04', { ngay: 1, khi: { 1: () => { H8.hong = performance.now(); glass(ac.currentTime, 88, 0.05, 4, 0.95); } } }); // “một đốm sáng màu hồng vừa bật lên”: đúng lúc ấy đèn mới bật
-        const t0 = performance.now(); await new Promise((ok) => { const f = () => { H8.cho = Math.min(1, (performance.now() - t0) / (FAST ? 500 : 4000)); if (performance.now() - t0 < (FAST ? 800 : 10000)) requestAnimationFrame(f); else ok(); }; f(); }); // giữ đèn chờ mười giây
-        const t1 = performance.now(); const f2 = () => { H8.cho = Math.max(0, 1 - (performance.now() - t1) / 2000); if (H8.cho > 0) requestAnimationFrame(f2); }; f2();
+    if (H8.canDat) { const k = XS8.findIndex((x) => Math.abs(p[0] - x) < 90 && p[1] > NEAR8 - 120 && p[1] < NEAR8 + 80); if (k >= 0 && !H8.trees[k]) { H8.trees[k] = performance.now(); hintsOff(); const t = ac.currentTime; burst(t, 0.2, 'lowpass', 700, 0.8, 0.12); burst(t + 0.05, 0.25, 'bandpass', 3000, 0.6, 0.03); if (H8.trees.every(Boolean)) { H8.canDat = 0; (async () => { await waitMs(350); await keP('M8-03', { ngay: 1, khi: { 1: () => { H8.canDau = 1; } } }); if (H8.canDau) hints(['chạm vào cây thông ở giữa để thắp ngọn nến đầu tiên'], 3); })(); } } return; }
+    if (H8.canDau && Math.abs(p[0] - 800) < 100 && p[1] > NEAR8 - 140 && p[1] < NEAR8 + 60) { H8.canDau = 0; hintsOff(); keQua('M8-03'); this.light(2); (async () => { await waitMs(FAST ? 200 : 450); await keP('M8-04', { ngay: 1, khi: { 1: () => { H8.hong = performance.now(); glass(ac.currentTime, 88, 0.05, 4, 0.95); // “một đốm sáng màu hồng vừa bật lên”: đúng lúc ấy đèn mới bật
+          const t0 = H8.hong + 700, f = () => { H8.cho = clamp((performance.now() - t0) / (FAST ? 300 : 2400), 0, 1); if (H8.cho < 1) requestAnimationFrame(f); }; f(); } } }); // hơi ấm lan qua bãi tuyết ngay trong lúc lời còn đang kể
+        await waitMs(FAST ? 100 : 500); const t1 = performance.now(), f2 = () => { H8.cho = Math.max(0, 1 - (performance.now() - t1) / 2000); if (H8.cho > 0) requestAnimationFrame(f2); }; f2();
         await keP('M8-05', { khi: { // “ba ngọn nến chớp sáng chậm rãi”: bên kia chớp thử ba ngọn; tới “bên này thắp một ngọn” thì bắt đầu lượt đầu
-          0: () => LUOT8[1].forEach((k, j) => setTimeout(() => { H8.far[k] = performance.now(); glass(ac.currentTime, NOT8[k] + 12, 0.035, 2, 0.95); }, FAST ? j * 60 : 900 + j * 1150)),
+          0: () => LUOT8[1].forEach((k, j) => setTimeout(() => { H8.far[k] = performance.now(); glass(ac.currentTime, NOT8[k] + 12, 0.035, 2, 0.95); }, FAST ? j * 60 : 500 + j * 950)),
           1: () => { H8.lit = [0, 0, 0, 0, 0]; H8.luot = 0; blinkFar(LUOT8[0]); },
         } }); if (H8.luot < 2) hints(['nhìn những ngọn nến bên kia chớp, rồi thắp lại đúng những cây bên này, đúng thứ tự', 'chạm vào đốm hồng bên kia để xem lại'], 8); })(); return; }
     if (H8.canTap && dist(p, [800, FAR8 - 30]) < 80 * TAY) { H8.lit = [0, 0, 0, 0, 0]; blinkFar(LUOT8[H8.luot]); return; }
     if (H8.canTap) { const k = XS8.findIndex((x) => Math.abs(p[0] - x) < 90 && p[1] > NEAR8 - 140 && p[1] < NEAR8 + 80); if (k < 0) return; const seq = LUOT8[H8.luot];
-      if (k === seq[H8.i]) { this.light(k); H8.i++; if (H8.i === seq.length) { H8.canTap = false; const n = H8.luot; H8.luot++; (async () => { await waitMs(1200); if (H8.luot < 3) { H8.lit = [0, 0, 0, 0, 0]; blinkFar(LUOT8[H8.luot]); } else this.sing(); })(); } }
-      else { H8.smoke.push({ x: XS8[k], y: NEAR8 - 50, t: performance.now() }); burst(ac.currentTime, 0.3, 'highpass', 2000, 0.6, 0.04); H8.canTap = false; H8.miss = (H8.miss || 0) + 1; if (H8.miss === 2) hints(['thứ tự quan trọng: ngọn nào chớp trước thì thắp trước'], 1); setTimeout(() => { H8.lit = [0, 0, 0, 0, 0]; blinkFar(LUOT8[H8.luot]); }, 1400); } }
+      if (k === seq[H8.i]) { this.light(k); H8.i++; if (H8.i === seq.length) { H8.canTap = false; const n = H8.luot; H8.luot++; (async () => { await waitMs(650); if (H8.luot < 3) { H8.lit = [0, 0, 0, 0, 0]; blinkFar(LUOT8[H8.luot]); } else this.sing(); })(); } }
+      else { H8.smoke.push({ x: XS8[k], y: NEAR8 - 50, t: performance.now() }); burst(ac.currentTime, 0.3, 'highpass', 2000, 0.6, 0.04); H8.canTap = false; H8.miss = (H8.miss || 0) + 1; if (H8.miss === 2) hints(['thứ tự quan trọng: ngọn nào chớp trước thì thắp trước'], 1); setTimeout(() => { H8.lit = [0, 0, 0, 0, 0]; blinkFar(LUOT8[H8.luot]); }, 800); } }
   },
   light(k) { H8.lit[k] = 1; const t = ac.currentTime; burst(t, 0.06, 'bandpass', 3200, 3, 0.05); glass(t + 0.05, NOT8[k] + 12, 0.04, 2.2, 0.85); },
+  // Từ đây tới hết cảnh mỗi lúc chỉ có một thứ nhạc: bên kia hát một câu → lặng → bên này hát nối ba câu với ghi-ta → bài hát dứt thì bản nhạc phim mới vào.
+  // Mũ rơi, xắn vành, bước ra bãi đều diễn ra trong lúc bài hát đang vang, không cảnh nào phải đứng đợi nhạc.
   sing() {
     hintsOff();
     (async () => {
-      await waitMs(1500);
-      if (H8.mus) stopMus(H8.mus, 2.5); // nhạc nền lặng hẳn rồi giọng hát xa mới cất lên, không chồng hai giai điệu
-      const tS = ac.currentTime + 2.8; let t = tS; for (let s = 0; s < 2; s++) { const [a, b] = SLOT6[s], base = ON6[a]; for (let i = a; i <= b; i++) { const [m, d] = STILLE[i]; hen6(t + (ON6[i] - base) * 0.4, (u) => choir(u, m, d * 0.4, 0.006)); } t += 24 * 0.4; } // giọng xa, rất khẽ
-      await waitMs(FAST ? 200 : 4200); await keP('M8-06'); await waitMs(FAST ? 200 : 2500);
-      await waitMs(Math.max(0, (t - ac.currentTime - 0.6) * 1000) * (FAST ? 0.05 : 1)); // chờ bên kia hát hết câu, không chồng lên nhau
-      let hatXong = t; // “bên này lặng đi một nhịp… rồi hát nối theo”: lặng thật một nhịp, tới chữ “hát nối theo” thì bên này mới cất tiếng, có ghi-ta
-      await keP('M8-07', { khi: { 1: () => {
-        let t2 = Math.max(ac.currentTime + 0.2, t + 0.6); for (let s = 2; s < 6; s++) t2 += phrase6(s, t2, { hat: true, g: 0.03, e8: 0.4 }); hatXong = t2;
-        const t0 = performance.now(); const tk = () => { const u = Math.min(1, (performance.now() - t0) / 9000); H8.hat = u; H8.mist = 1 - u; H8.line = 1 - u; H8.lit = H8.lit.map(() => 1); if (u < 1) requestAnimationFrame(tk); }; tk();
-      } } }); await waitMs(FAST ? 200 : 2500);
-      H8.mu = performance.now(); bagRustle(); await waitMs(FAST ? 300 : 900); await keP('M8-08', { khi: { 1: () => { H8.xan = performance.now(); } } }); await waitMs(FAST ? 300 : 900); // tới câu “cúi xuống, xắn gọn vành mũ” thì người lính mới xắn
-      await waitMs(Math.max(0, (hatXong - ac.currentTime - 1) * 1000) * (FAST ? 0.05 : 1)); // bài hát hai bờ ngân hết rồi nhạc mới vào
-      H8.oath = playMus('oath-of-the-guardians', 0.55, 3); H8.ra = performance.now(); H8.emRa = performance.now() + 1500;
-      await keP('M8-09'); await waitMs(FAST ? 200 : 2500); H8.denGiua = performance.now(); await keP('M8-10'); await waitMs(FAST ? 300 : 5000);
-      go('het8', 3000);
+      const E = 0.37, CAU = 24 * E, doi = (t) => waitMs(Math.max(0, (t - ac.currentTime) * 1000) * (FAST ? 0.05 : 1)), con = () => V.cur === 'hao';
+      if (H8.mus) stopMus(H8.mus, 1.3); H8.mus = 1; nenNhuong(120);
+      const t = ac.currentTime + 1.6; { const [a, b] = SLOT6[0]; for (let i = a; i <= b; i++) { const [m, d] = STILLE[i]; hen6(t + ON6[i] * E, (u) => choir(u, m, d * E, 0.0065)); } } // giọng xa, rất khẽ
+      await waitMs(FAST ? 200 : 2000); await keP('M8-06'); await doi(t + CAU - 0.2);
+      let hatXong = ac.currentTime + 1;
+      await keP('M8-07', { khi: { 1: () => { // “bên này lặng đi một nhịp… rồi hát nối theo”: tới chữ “hát nối theo” thì bên này mới cất tiếng, tiếp đúng câu bên kia vừa bỏ lửng
+        let t2 = ac.currentTime + 0.2; for (const k of [1, 4, 5]) t2 += phrase6(k, t2, { hat: true, g: 0.03, e8: E }); hatXong = t2;
+        const t0 = performance.now(), tk = () => { const u = Math.min(1, (performance.now() - t0) / 6500); H8.hat = u; H8.mist = 1 - u; H8.line = 1 - u; H8.lit = H8.lit.map(() => 1); if (u < 1) requestAnimationFrame(tk); }; tk();
+      } } }); if (!con()) return;
+      H8.mu = performance.now(); bagRustle(); await waitMs(FAST ? 300 : 650);
+      await keP('M8-08', { khi: { 1: () => { H8.xan = performance.now(); } } }); // tới câu “cúi xuống, xắn gọn vành mũ” thì người lính mới xắn
+      if (!H8.xan) H8.xan = performance.now(); if (!con()) return;
+      doi(hatXong + 0.4).then(() => { if (con() && !H8.oath) H8.oath = playMus('oath-of-the-guardians', 0.55, 2.4); }); // bài hát hai bờ ngân hết rồi nhạc mới vào
+      await keP('M8-09', { khi: { 0: () => { const n = performance.now(); H8.ra = n + (FAST ? 0 : 1800); H8.emRa = n + (FAST ? 100 : 3000); } } }); // lính hai bên bước ra, tới chữ “bắt tay nhau” thì hai người vừa tới nơi
+      H8.denGiua = performance.now() + (FAST ? 0 : 500); await keP('M8-10'); await waitMs(FAST ? 300 : 1600);
+      if (!con()) return; if (HEN6.length) { HEN6.length = 0; NEN.dan = ac.currentTime + 2; } go('het8', 2600);
     })();
   },
 };

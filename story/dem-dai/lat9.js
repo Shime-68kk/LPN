@@ -13,7 +13,7 @@ function toGiay9(c, k, truoc, sau) {
   const bx = hu > 0 ? Math.max(mep, SX) : Math.min(mep, SX), rb = 40 + 130 * uon, q = c.createLinearGradient(bx, 0, bx + hu * rb, 0); q.addColorStop(0, `rgba(30,14,16,${0.42 * uon})`); q.addColorStop(1, 'rgba(30,14,16,0)'); c.save(); c.beginPath(); c.rect(hu > 0 ? SX : SX - TO9.r, TO9.y0 + 16, TO9.r, H9 - 32); c.clip(); c.fillStyle = q; c.fillRect(hu > 0 ? bx : bx - rb, TO9.y0, rb, H9); c.restore();
   for (let i = 0; i < n; i++) {
     const x0 = X[i], x1 = X[i + 1], w = x1 - x0; if (Math.abs(w) < 0.12) continue; const S = w > 0 ? truoc : sau; if (!S) continue; const d0 = i * dr, sx = w > 0 ? SX + d0 : SX - d0 - dr, a = S.f(sx, TO9.y0), b = S.f(sx + dr, TO9.y1), z = (Z[i] + Z[i + 1]) / 2 / TO9.r, no = H9 * 0.045 * z, dx = SX + Math.min(x0, x1);
-    c.drawImage(S.im, a[0], a[1], b[0] - a[0], b[1] - a[1], dx - 0.35, TO9.y0 - no, Math.abs(w) + 0.7, H9 + no * 2);
+    c.drawImage(S.im, a[0], a[1], b[0] - a[0], b[1] - a[1], dx - 0.7, TO9.y0 - no, Math.abs(w) + 1.4, H9 + no * 2);
     const ngh = 1 - Math.abs(w) / dr, toi = 0.4 * ngh + (w < 0 ? 0.12 * uon : 0.03 * uon); if (toi > 0.01) { c.fillStyle = `rgba(48,24,20,${toi})`; c.fillRect(dx, TO9.y0 + 14 - no, Math.abs(w), H9 - 28 + no * 2); }
   }
   c.restore();

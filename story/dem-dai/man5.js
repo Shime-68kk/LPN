@@ -151,6 +151,25 @@ function bakeM5() {
 // ---------- CẢNH: rừng trụi lá ----------
 const NEAR5 = [[260, 0], [520, 2], [1240, 1], [1560, 3], [2050, 0], [2380, 2], [2620, 1], [2860, 3], [3050, 0], [3200, 2], [3330, 1]];
 const SPARK5 = []; for (let k = 0; k < 34; k++) { const wx = 1760 - k * 30 - (k % 3) * 6; SPARK5.push([wx, (k % 4) * 9 + 18, k * 1.7]); }
+// ---------- tuyết trên cành đổ xuống đầu bé ----------
+// Từng cục xốp rơi liền nhau, chạm đầu là vỡ thành bụi và mảnh vụn; phần đọng lại phồng dần thành một nhúm mềm ôm theo dáng đầu, chiếc nơ vẫn thò ra; rồi bé lắc đầu cho rơi hết.
+const UP5 = { luc: 0, roi: [], vun: [], day: 0, da: 0, truoc: 0 };
+const moi5 = () => co20('d5') && lopCo('e5um', 'e5cuc0', 'e5cuc1', 'e5cuc2'), dinh5 = (x) => -54 - 50 * Math.sqrt(Math.max(0, 1 - (x / 40) ** 2)); // mặt đầu bé ở chỗ x
+const LAC5 = [1780, 2380], lacDau5 = (t) => (t > LAC5[0] && t < LAC5[1] ? Math.sin((t - LAC5[0]) * 0.047) * 0.085 * Math.sin(Math.PI * (t - LAC5[0]) / (LAC5[1] - LAC5[0])) : 0);
+function vo5(x, y, n, manh, len) { for (let i = 0; i < n; i++) { const g = R(-Math.PI, 0); UP5.vun.push({ x: x + R(-5, 5), y, vx: Math.cos(g) * manh * R(0.4, 1.1), vy: Math.sin(g) * len * R(0.4, 1.1), r: R(1.3, 4.2), q: R(0, 6), k: Math.floor(R(0, 3)), t: 0, bui: 0 }); if (i === 0) UP5.vun.push({ x: x + R(-8, 8), y: y + R(-4, 3), vx: Math.cos(g) * manh * 0.4, vy: -R(4, 26), r: R(12, 24), t: 0, bui: 1 }); } }
+function tuyetDau5(c, b, t) { // phần đọng trên đầu, nằm sau chiếc nơ
+  const k = UP5.day * (1 - UP5.da); if (k > 0.02) { const no = 1 + 0.12 * Math.sin(Math.min(Math.PI, Math.max(0, (t - 330) / 70))) ; c.save(); c.translate(0, -88); c.scale(0.8 + 0.2 * k, k * no); c.translate(0, 88); lop9(c, 'e5um'); c.restore(); }
+  noEm9(c, b, -12 - 0.7 * 5, -97.5 + 2.5 * k, -0.14 - 0.1 * k, 1, 0.2); if (k > 0.4) { lop9(c, 'e5cuc0', -27, -110, 0.52 * k); lop9(c, 'e5cuc1', 2, -115, 0.5 * k); } // vài cục nhỏ đậu trên cánh nơ
+}
+function tuyetDo5(c, t, now) {
+  if (UP5.luc !== M5.snowAt) { Object.assign(UP5, { luc: M5.snowAt, vun: [], day: 0, da: 0, truoc: now, roi: Array.from({ length: 24 }, (_, i) => ({ x: [-6, 10, -20, 3, 24, -12, 17, -29, 8, -3, 43, -47, 15, -17, 32, 0, 12, -9, 21, -25, 5, -54, 52, -1][i] + R(-4, 4), y: -292 - R(0, 56), t0: i * 15 + R(0, 14), d: R(255, 300), r: i % 4 ? R(0.5, 1.05) : R(1.25, 1.75), q: R(0, 6), v: R(-2.4, 2.4), k: i % 3, xong: 0 })) }); }
+  const dt = Math.min(0.05, (now - UP5.truoc) / 1000); UP5.truoc = now;
+  for (const f of UP5.roi) { if (f.xong) continue; const u = (t - f.t0) / f.d; if (u < 0) continue; const dau = Math.abs(f.x) < 36, yc = dau ? dinh5(f.x) - 9 * UP5.day : -3, v = u * (dau ? 1 : 0.76); if (v >= 1) { f.xong = 1; if (dau) { UP5.day = Math.min(1, UP5.day + 0.09 + 0.05 * f.r); vo5(f.x, yc, 3 + Math.round(f.r * 2), 95, 90); } else vo5(f.x, yc, 3, 60, 40); continue; }
+    const y = lerp(f.y, yc, v * v); c.save(); c.translate(f.x, y); c.rotate(f.q + f.v * u); lop9(c, 'e5cuc' + f.k, 0, 0, f.r); c.restore(); mem20(c, f.x, y - 26 * v, 13 + 9 * f.r, '214,222,255', 0.24, 2.4); }
+  if (t > LAC5[0] + 170 && !UP5.da) { UP5.da = 1; for (const x of [-26, -14, -3, 9, 20, 28]) vo5(x, dinh5(x) - 8, 4, 190, 120); burst(ac.currentTime, 0.3, 'highpass', 2600, 0.6, 0.05); burst(ac.currentTime + 0.16, 0.16, 'lowpass', 700, 0.8, 0.09); }
+  for (const p of UP5.vun) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.bui) { p.vx *= 1 - 2.4 * dt; p.vy *= 1 - 2.6 * dt; p.vy += 26 * dt; const a = 0.13 * smooth(0, 0.07, p.t) * (1 - smooth(0.3, 1.15, p.t)); mem20(c, p.x, p.y, p.r * (0.8 + p.t * 1.3), '222,230,255', a, 0.8); } else { p.vy += 640 * dt; p.q += dt * 5; if (p.y > 2) { p.het = 1; continue; } c.save(); c.translate(p.x, p.y); c.rotate(p.q); c.globalAlpha = 1 - smooth(0.7, 1, p.t); lop9(c, 'e5cuc' + p.k, 0, 0, p.r / 9); c.restore(); } }
+  UP5.vun = UP5.vun.filter((p) => !p.het && p.t < 1.2);
+}
 SC.rung = {
   enter() {
     if (!BG5) bakeM5(); rung5Start(); M5.phase = 'tim';
@@ -215,8 +234,10 @@ SC.rung = {
     if (M5.tip > 0) { drawFir(); if (M5.tip > 0.5) { const tipX = tb[0] + 320; const gy0 = gY5(M5.wx + 60) + 10, gy1 = gY5(M5.wx + 360) + 10; c.globalAlpha = 0.75; paint(c, curve([[tb[0] + 30, gy0 + 2], [tb[0] + 90, gy0 - 7], [tb[0] + 200, (gy0 + gy1) / 2 - 9], [tb[0] + 330, gy1 - 5], [tb[0] + 350, gy1 + 3]], true, 5), P5.snowLit); c.globalAlpha = 1; } if (walking) { c.globalAlpha = 0.35; inkLine(c, [[tb[0] + 320, gY5(M5.wx + 350) + 10], [tb[0] + 640, gY5(M5.wx + 670) + 10]], 8, P5.snowSh); c.globalAlpha = 1; } } // vệt cây kéo trên tuyết
     const wob = M5.phase === 'om' && !M5.tip ? Math.sin(now * 0.004 + 0.4) * 0.07 * M5.hug : M5.tip > 0 ? -0.14 * M5.tip + (walking ? Math.sin(M5.step) * 0.03 : 0) : 0;
     c.save(); c.translate(ex, ey + bob); c.rotate(wob);
-    drawEm(c, 0, 0, 1, { look: M5.tip > 0 ? -0.6 : M5.phase === 'om' ? -0.7 : (M5.tx < M5.wx ? -0.5 : 0.5), step: walking ? M5.step : 0, wind: 0.2, lit: 0.4, armDir: -1, closed: M5.snowHead > 0 && now - M5.snowAt < 1400 });
-    if (M5.snowHead > 0) { const k = smooth(0, 0.25, (now - M5.snowAt) / 1000); if (co20('d5')) lop9(c, 'e5chom', 0, -103 - (1 - k) * 80); else blob(c, curve([[-30, -100 + (1 - k) * -80], [-14, -118 + (1 - k) * -80], [8, -120 + (1 - k) * -80], [28, -106 + (1 - k) * -80], [20, -96 + (1 - k) * -80], [-22, -94 + (1 - k) * -80]], true, 5), P5.snowLit, 2.2, INK, 3, 5); } // mảng tuyết đổ ụp trên đầu
+    const td = M5.snowHead > 0 ? now - M5.snowAt : -1, um = moi5() && td >= 0; if (um) c.rotate(lacDau5(td));
+    drawEm(c, 0, 0, 1, { look: M5.tip > 0 ? -0.6 : M5.phase === 'om' ? -0.7 : (M5.tx < M5.wx ? -0.5 : 0.5), step: walking ? M5.step : 0, wind: 0.2, lit: 0.4, armDir: -1, closed: td >= 0 && td < (um ? 0 : 1400), ...(um && td < 4200 ? { bieu: td < 260 ? 'ngac' : td < 1000 ? 'nham' : td < 1750 ? 'ngac' : td < 2450 ? 'nham' : 'cuoi', giauNo: true, mu: (cc, b) => tuyetDau5(cc, b, td, now) } : {}) });
+    if (um) tuyetDo5(c, td, now);
+    else if (td >= 0) { const k = smooth(0, 0.25, td / 1000); blob(c, curve([[-30, -100 + (1 - k) * -80], [-14, -118 + (1 - k) * -80], [8, -120 + (1 - k) * -80], [28, -106 + (1 - k) * -80], [20, -96 + (1 - k) * -80], [-22, -94 + (1 - k) * -80]], true, 5), P5.snowLit, 2.2, INK, 3, 5); }
     c.restore();
     // ngọn đèn: che tay thì tối lại
     const lanX = ex + 46, lanY = ey - 36 + Math.sin(now * 0.004) * 2;
@@ -244,7 +265,7 @@ SC.rung = {
     const tk = () => { const u = Math.min(1, (performance.now() - t0) / 1400); M5.wx = lerp(w0, FIR_X + 52, ease(u)); M5.step += 0.12; M5.hug = smooth(0.5, 1, u); if (u < 1) requestAnimationFrame(tk); else creakTree(); }; tk();
     (async () => {
       await waitMs(1200); await new Promise((ok) => ke('M5-05', null, { ngay: 1, khi: { 1: () => setTimeout(ok, FAST ? 100 : 1900) } })); // tuyết đổ ụp đúng lúc lời kể tới chữ ấy
-      M5.snowHead = 1; M5.snowAt = performance.now(); snowPlop(); await keDoiRanh(); await waitMs(400);
+      M5.snowHead = 1; M5.snowAt = performance.now(); snowPlop(); await keDoiRanh(); await waitMs(FAST ? 100 : Math.max(400, 2500 - (performance.now() - M5.snowAt))); // để bé kịp lắc cho tuyết rơi xuống
       const t1 = performance.now(); creakTree(); burst(ac.currentTime + 0.9, 0.5, 'lowpass', 600, 0.8, 0.2); // cây ngả xuống tuyết
       await new Promise((ok) => { const f = () => { M5.tip = Math.min(1, (performance.now() - t1) / 1300); if (M5.tip < 1) requestAnimationFrame(f); else ok(); }; f(); });
       M5.phase = 'mang'; M5.canWalk = true; hints(['kéo cây thông về căn nhà gỗ bên trái'], 3);
@@ -351,7 +372,7 @@ SC.nha = {
     if (N5.drag) candle(N5.drag[0], N5.drag[1] - 10, 0);
     // bé tím đứng cạnh cây (mảng tuyết trên đầu tan dần)
     drawEm(c, 640, FL5, K5, { look: 0.5, lit: 0.5, closed: N5.done && Math.sin(now * 0.002) > 0.6 });
-    const melt = 1 - smooth(0, 8, t); if (melt > 0) { c.globalAlpha = melt; if (moi) lop9(c, 'e5chom', 641, 529, 1.35); else blob(c, curve([[598, 536], [622, 510], [656, 508], [684, 528], [672, 540], [608, 542]], true, 5), P5.snowLit, 2.2, INK, 3, 5); c.globalAlpha = 1; }
+    if (!moi) { const melt = 1 - smooth(0, 8, t); if (melt > 0) { c.globalAlpha = melt; blob(c, curve([[598, 536], [622, 510], [656, 508], [684, 528], [672, 540], [608, 542]], true, 5), P5.snowLit, 2.2, INK, 3, 5); c.globalAlpha = 1; } }
     // cây sáng trọn
     if (N5.done) { N5.glow = Math.min(1, N5.glow + dt * 0.4); halo(c, tx, ty - th * 0.5, 520 * N5.glow, '255,214,150', 0.35 * N5.glow); }
     const lights = [{ x: fx, y: fy - 80, r: 520, a: 0.9 }, { x: tx, y: ty - th * 0.85, r: 200 + 420 * N5.glow, a: 0.9 }, { x: wx + ww / 2, y: wy + wh / 2, r: 260, a: 0.6 }];

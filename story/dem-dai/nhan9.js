@@ -111,11 +111,12 @@ function drawEm9(c, x, y, s = 1, o = {}) {
   const ad = o.armDir || look || 1, d1 = Math.sign(ad) || 1, sw = walk ? Math.sin(b.di) * 11 * b.bien : 0, th = 1 + Math.sin(t * 1.8 + b.seed) * 0.013 + b.bet, H = -nh - kn * 1;
   const rot = b.ngh + (walk ? Math.sin(b.di) * 0.022 * b.bien : 0); c.translate(0, H); c.transform(1, 0, -rot, 1, 0, 0); c.scale((1 + kn * 0.12) * (1 - (th - 1) * 0.7), th * (1 - kn * 0.17));
   if (!kn) tay9(c, 'em', -d1 * 33, -50, -d1 * (38 - Math.abs(sw) * 0.1) + sw * 0.8 * b.huong, -31 + Math.abs(sw) * 0.18, -d1 * 0.24 , 7.8, 0.98); // tay phía xa, nằm sau thân
-  than9(c, 'em', ld, la, o); const td = wind > 0.05 ? -1 : -ld; if (!o.boKhan) { duoi9(c, b, td * 16, -40, wind, now); p9(c, 'em.khan', 0, 0); } // khăn đang quàng cho bạn khác thì để cổ trống
+  if (o.muSau) o.muSau(c, b, now); than9(c, 'em', ld, la, o); const td = wind > 0.05 ? -1 : -ld; if (!o.boKhan) { duoi9(c, b, td * 16, -40, wind, now); p9(c, 'em.khan', 0, 0); } // khăn đang quàng cho bạn khác thì để cổ trống
   if (kn) { const ve = o.vo ? Math.sin(t * 5.2) * o.vo : 0; tay9(c, 'em', d1 * 26, -46, d1 * (61 + 3 * ve), -55 + 6 * ve, d1 * -0.2); tay9(c, 'em', d1 * 22, -34, d1 * (58 - 2 * ve), -39 - 3 * ve, d1 * -0.16); } else if (o.tay) tay9(c, 'em', d1 * 30, -48, o.tay[0], o.tay[1], d1 * -0.2, 7.8, 1); else tay9(c, 'em', d1 * 33, -49, d1 * (38 - Math.abs(sw) * 0.1) - sw * 0.8 * b.huong, -30 + Math.abs(sw) * 0.18, d1 * -0.24, 7.8, 1);
   matAll9(c, look * 13, -73.5 + b.ngh * 4, look, 'em', b, now);
-  c.save(); c.translate(-12 + look * 5, -97.5); c.rotate(-0.14 + b.noT * 0.35); p9(c, 'em.duoino'); const vo = 0.05 * Math.sin(t * 2.3 + b.seed) + b.noT * 0.5 + wind * 0.12 * Math.sin(t * 9); c.save(); c.rotate(vo); p9(c, 'em.noT'); c.restore(); c.save(); c.rotate(-vo); p9(c, 'em.noP'); c.restore(); p9(c, 'em.nut'); c.restore(); c.restore();
+  if (!o.giauNo) noEm9(c, b, -12 + look * 5, -97.5, -0.14, 1, wind); if (o.mu) o.mu(c, b, now); c.restore();
 }
+function noEm9(c, b, x, y, q, k = 1, wind = 0) { const t = performance.now() / 1000; c.save(); c.translate(x, y); c.rotate(q + b.noT * 0.35); if (k !== 1) c.scale(k, k); p9(c, 'em.duoino'); const vo = 0.05 * Math.sin(t * 2.3 + b.seed) + b.noT * 0.5 + wind * 0.12 * Math.sin(t * 9); c.save(); c.rotate(vo); p9(c, 'em.noT'); c.restore(); c.save(); c.rotate(-vo); p9(c, 'em.noP'); c.restore(); p9(c, 'em.nut'); c.restore(); } // cái nơ: hai cánh vẫy nhẹ
 function drawAnh9(c, x, y, s = 1, o = {}) {
   if (!n9Co('be')) return N9.cu.anh(c, x, y, s, o); const now = performance.now(), b = vao9(c, x, y, s, 'anh', o, now), t = now / 1000, look = b.look, lit = o.lit || 0, ld = Math.sign(lit) || 1, la = Math.abs(lit);
   if (!o.bay) bongDat9(c, 40, 8.4); const walk = b.bien > 0.03, nh = chan9(c, 'anh', b, b.di, b.bien, b.huong), sw = walk ? Math.sin(b.di) * 12 * b.bien : 0, th = 1 + Math.sin(t * 1.6 + b.seed) * 0.011 + b.bet, rot = b.ngh + (walk ? Math.sin(b.di) * 0.02 * b.bien : 0), d1 = Math.sign(look) || 1;

@@ -379,7 +379,7 @@ function moKet() {
     musKhiCo('still-dream', 0.55, 4, () => (V.cur === 'cho2338' || V.cur === 'ket') && !M9.mus, (m) => { M9.mus = m; M9.mus0 = performance.now(); }); M9.reveal = performance.now();
     const t0 = performance.now(); const tk = () => { M9.chia = Math.max(0, 1 - (performance.now() - t0) / (FAST ? 800 : 6000)); if (M9.chia > 0) requestAnimationFrame(tk); }; tk();
     await keP('MK-01'); await waitMs(FAST ? 200 : 2500);
-    M9.flare = performance.now(); whoosh(0); const cao = typeof don9 === 'function' && don9('cham9', 0.95, musBus()); if (!cao) glass(ac.currentTime, 88, 0.05, 4, 0.95); await waitMs(FAST ? 300 : cao ? 1630 : 1300); M9.anh = performance.now(); await waitMs(FAST ? 300 : 3000);
+    M9.flare = performance.now(); whoosh(0); const cao = typeof don9 === 'function' && don9('cham9', 0.95, musBus()); if (cao && M9.mus && M9.mus.g) { const m = M9.mus; ramp(m.g.gain, 0.05, 0.5); setTimeout(() => { if (M9.mus === m) ramp(m.g.gain, 0.55, 4); }, 7600); } if (!cao) glass(ac.currentTime, 88, 0.05, 4, 0.95); await waitMs(FAST ? 300 : cao ? 1630 : 1300); M9.anh = performance.now(); await waitMs(FAST ? 300 : 3000);
     ke('MK-02');
     for (let i = 0; i < 8; i++) { M9.vig = i; M9.vigT = performance.now(); paperFlip(0); await waitMs(2600); }
     M9.vig = -1; await keDoiRanh();
@@ -399,12 +399,12 @@ const DANH9 = [
   ['Giáng sinh 2026', 30, SERIF], ['', 16], ['@NGAY', 34, SERIF, '255,190,215'],
 ];
 SC.ket = {
-  enter() { this.t0 = performance.now(); this.r = []; this.said = 0; this.lat = 0; this.off = M9.mus0 ? (performance.now() - M9.mus0) / 1000 : 0; NET9.stop(); hushAll(A9, 4); paperFlip(1); if (!M9.mus) musKhiCo('still-dream', 0.55, 3, () => V.cur === 'ket' && !M9.mus, (m) => { M9.mus = m; M9.mus0 = performance.now(); }); },
+  enter() { this.t0 = performance.now() - (+Q.get('tu') || 0) * 1000; this.r = []; this.said = 0; this.lat = 0; this.het = 0; this.lang = 0; this.leng = 0; this.di = 0; this.sk = null; if (typeof amNap === 'function') amNap('fx'); this.off = M9.mus0 ? (performance.now() - M9.mus0) / 1000 : 0; NET9.stop(); hushAll(A9, 4); paperFlip(1); if (!M9.mus) musKhiCo('still-dream', 0.55, 3, () => V.cur === 'ket' && !M9.mus, (m) => { M9.mus = m; M9.mus0 = performance.now(); }); },
   draw(c, now) {
     const t = (now - this.t0) / 1000, ms = M9.mus0 ? (now - M9.mus0) / 1000 : t + 60;
     banSach20(c);
     const roll = Math.max(t - 62, 0); // sau một phút: trang sách mờ đi, danh đề cuộn lên tới hết bài
-    const pa = 1 - smooth(60, 64, t);
+    const noi = !!SC.chuong9, pa = noi ? 1 : 1 - smooth(60, 64, t); // có trang thứ chín thì đọc xong lá thư là lật thẳng sang: danh đề và chữ Hết để dành cho cuối phim (phim9)
     if (pa > 0) {
       c.save(); c.globalAlpha = pa;
       c.save(); c.translate(SX, 0); c.scale(-1, 1); endPaper(c, 0, PY0 - 14, PW + 16, PY1 - PY0 + 28); c.restore();
@@ -437,8 +437,17 @@ SC.ket = {
       darkness(c, 0.42, [{ x: 160, y: 520, r: 620, a: 0.85 }, { x: SX, y: 430, r: 820, a: 0.9 }, { x: SX + PW / 2, y: PY0 + 330, r: 300, a: 0.6 }], '6,4,12');
       c.restore();
       if (!this.said && t > xong + 1) { this.said = 1; ke('MK-03'); }
+      if (noi && this.said && this.lat && !this.het && t > 43 && keRanh()) this.het = now;
     }
-    if (t > 60) { // danh đề kiểu phim: tranh của tám trang lần lượt bên trái, chữ chạy bên phải; xong thì sách khép lại, nhạc vẫn ngân
+    if (noi && this.het) { // tưởng hết thật: nhạc tắt, sách lật tới trang cuối, chữ "Hết", rồi im. Lặng được một nhịp thì chuông bất ngờ leng keng, trang bìa rung lên, và trang thứ chín bật ra
+      const u = (now - this.het) / 1000; if (!this.lang) { this.lang = 1; if (M9.mus) stopMus(M9.mus, 2.2); M9.mus = null; hushAll(A9, 2); if (typeof nenNhuong === 'function') nenNhuong(60); LUU.set('o', 'chuong9'); }
+      const B9 = 7.4, k = smooth(B9, B9 + 0.25, u) * (1 - smooth(B9 + 0.5, B9 + 0.8, u)) + 1.5 * smooth(B9 + 0.95, B9 + 1.1, u), leng = (to) => { if (typeof fx9 !== 'function' || !fx9('laclon', { to, lech: 0.45, vang: 0.35 })) lucLac(to); };
+      if (u > B9 && this.leng < 1) { this.leng = 1; leng(1.7); } if (u > B9 + 0.95 && this.leng < 2) { this.leng = 2; leng(2.4); }
+      c.save(); if (k > 0) c.translate(Math.sin(now * 0.085) * 3.2 * k, Math.sin(now * 0.061) * 1.4 * k); this.gap(c, u, now); c.restore();
+      const s9 = smooth(B9 + 0.1, B9 + 1.7, u); if (s9 > 0) { c.save(); c.globalCompositeOperation = 'lighter'; for (const [y, r, m, a] of [[420, 420, '255,150,205', 0.5], [260, 220, '255,214,140', 0.4], [600, 240, '255,214,140', 0.4]]) mem20(c, SX + PW + 6, y, r * (0.7 + 0.3 * s9), m, a * s9 * (0.85 + 0.15 * Math.sin(now * 0.02 + y))); c.restore(); } // ánh sáng lọt ra từ mép giấy
+      if (u > B9 + 1.9) this.sang();
+    }
+    if (!noi && t > 60) { // danh đề kiểu phim: tranh của tám trang lần lượt bên trái, chữ chạy bên phải; xong thì sách khép lại, nhạc vẫn ngân
       const end = 52, a0 = smooth(60.5, 63, t) * (1 - smooth(60 + end, 62 + end, t));
       if (a0 > 0) { c.save(); c.globalAlpha = a0; TRANH9.forEach(lopNap); const q = (t - 62.5) / ((end - 2) / 8);
         for (let i = 0; i < 8; i++) { const u = q - i; if (u < -0.12 || u > 1.12) continue; c.save(); c.globalAlpha = a0 * smooth(-0.1, 0.14, u) * (i === 7 ? 1 : 1 - smooth(0.9, 1.12, u)); c.translate(470, 430); c.rotate(((i % 2) * 2 - 1) * 0.022); mem20(c, 0, 0, 470, '255,190,120', 0.22); c.fillStyle = '#efe2c6'; c.fillRect(-262, -322, 524, 644); phAnh(c, TRANH9[i], -246, -306, 492, 612, 1.02 + 0.06 * clamp(u, 0, 1), 0, 0); inkKin(c, [[-262, -322], [262, -322], [262, 322], [-262, 322]], 3, '#2a1a12', i); c.restore(); }
@@ -452,17 +461,18 @@ SC.ket = {
     }
     vignette(c, 0.55); grain(c, 0.4);
   },
+  sang() { if (this.di) return; this.di = 1; paperFlip(1); go('chuong9', 1500); },
   // Cảnh khép: sách mở lại, trang lật nhanh tới trang cuối "Hết", rồi bìa gập lại như lúc mở đầu nhưng ngược chiều.
   gap(c, u, now) {
-    if (u < 1) return;
-    const LAT = [2.5, 3.2, 3.8, 4.25, 4.6], DL = [0.75, 0.7, 0.6, 0.55, 0.9], xong = LAT[4] + DL[4]; // năm trang lật, nhanh dần, trang cuối chậm lại
+    const noi = !!SC.chuong9, f = noi ? 0.6 : 1; if (u < (noi ? 0 : 1)) return;
+    const LAT = noi ? [0.9, 1.35, 1.75, 2.1, 2.4] : [2.5, 3.2, 3.8, 4.25, 4.6], DL = noi ? [0.6, 0.55, 0.5, 0.5, 0.9] : [0.75, 0.7, 0.6, 0.55, 0.9], xong = LAT[4] + DL[4]; // năm trang lật, nhanh dần, trang cuối chậm lại
     const snd = (k, f) => { if (!(this.sk || (this.sk = {}))[k]) { this.sk[k] = 1; f(); } };
     LAT.forEach((a, i) => { if (u >= a) snd('l' + i, () => paperFlip(i === 4 ? 1 : 0)); });
     if (u >= xong + 0.3) snd('chuong', () => typeof bellPink === 'function' && bellPink());
-    const GAP = 10.6, gk = ease(smooth(GAP, GAP + 1.8, u)), dich = ease(smooth(GAP + 2, GAP + 3.6, u));
+    const GAP = noi ? 1e9 : 10.6, gk = ease(smooth(GAP, GAP + 1.8, u)), dich = ease(smooth(GAP + 2, GAP + 3.6, u));
     if (u >= GAP) snd('gap', () => paperFlip(1));
     if (u >= GAP + 1.8) snd('dap', () => { const t = ac.currentTime; burst(t, 0.3, 'lowpass', 160, 0.7, 0.28); burst(t + 0.02, 0.12, 'bandpass', 900, 0.8, 0.05); });
-    const a = smooth(1, 2.4, u);
+    const a = noi ? smooth(0, 0.8, u) : smooth(1, 2.4, u);
     c.save(); c.globalAlpha = a;
     // bàn gỗ và bóng đổ
     if (co20('sach')) banSach20(c); else paint(c, curve([[-400, 640], [400, 610], [1200, 616], [2000, 640], [2000, 1300], [-400, 1300]], true, 6), '#1c1420');
@@ -475,12 +485,12 @@ SC.ket = {
     const trai = (cc) => { // trang trái: trang cuối cùng của cuốn sách
       cc.save(); cc.translate(SX, 0); cc.scale(-1, 1); endPaper(cc, 0, PY0 - 14, PW + 16, PY1 - PY0 + 28); cc.restore(); drawPage(cc, -1);
       if (!cuoi) return;
-      const cx = SX - PW / 2, ka = smooth(xong + 0.2, xong + 1.8, u);
-      for (let i = 0; i < 8; i++) { const an = (i * Math.PI) / 4, r = i % 2 ? 12 : 22; inkLine(cc, [[cx, PY0 + 190], [cx + Math.cos(an) * r * ka, PY0 + 190 + Math.sin(an) * r * ka]], 2, `rgba(201,160,98,${0.9 * ka})`, i); }
+      const cx = SX - PW / 2, ka = smooth(xong + 0.2 * f, xong + 1.8 * f, u);
+      cc.save(); cc.lineCap = 'round'; cc.lineWidth = 2; cc.strokeStyle = `rgba(201,160,98,${0.9 * ka})`; cc.beginPath(); for (let i = 0; i < 8; i++) { const an = (i * Math.PI) / 4, r = (i % 2 ? 12 : 22) * ka; cc.moveTo(cx, PY0 + 190); cc.lineTo(cx + Math.cos(an) * r, PY0 + 190 + Math.sin(an) * r); } cc.stroke(); cc.restore(); // kẻ thường: nét mực mọc từ 0 làm Chrome sập bộ vẽ, mất hết tranh
       text(cc, 'Hết', cx, PY0 + 330, 104, 0.92 * ka, 'center', '58,40,34', SERIF);
-      const kl = smooth(xong + 1.2, xong + 2.6, u); inkLine(cc, [[cx - 110 * kl, PY0 + 372], [cx + 110 * kl, PY0 + 372]], 1.6, `rgba(58,42,34,${0.6 * kl})`);
-            text(cc, 'Đêm dài nhất năm', cx, PY0 + 500, 26, 0.55 * smooth(xong + 2.6, xong + 4, u), 'center', '58,40,34');
-      text(cc, 'Giáng sinh năm 2026', cx, PY0 + 538, 24, 0.5 * smooth(xong + 3, xong + 4.4, u), 'center', '217,96,127');
+      const kl = smooth(xong + 1.2 * f, xong + 2.6 * f, u); inkLine(cc, [[cx - 110 * kl, PY0 + 372], [cx + 110 * kl, PY0 + 372]], 1.6, `rgba(58,42,34,${0.6 * kl})`);
+            text(cc, 'Đêm dài nhất năm', cx, PY0 + 500, 26, 0.55 * smooth(xong + 2.6 * f, xong + 4 * f, u), 'center', '58,40,34');
+      text(cc, 'Giáng sinh năm 2026', cx, PY0 + 538, 24, 0.5 * smooth(xong + 3 * f, xong + 4.4 * f, u), 'center', '217,96,127');
     };
     if (gk <= 0) trai(c);
     // những trang đang lật từ phải sang trái
@@ -495,5 +505,5 @@ SC.ket = {
     c.restore();
     darkness(c, 0.5, [{ x: SX + (gk > 0.5 ? PW / 2 - 270 * dich : 0), y: 420, r: 760, a: 0.92 }, { x: 160, y: 560, r: 480, a: 0.6 }], '6,4,12');
   },
-  tap(p) { const r = (this.r || []).find((x) => inR(p, x)); if (r) r.f(); },
+  tap(p) { if (this.het && !this.leng) { const u = (performance.now() - this.het) / 1000; if (u > 4.6 && u < 7.4) this.het = performance.now() - 7400; return; } const r = (this.r || []).find((x) => inR(p, x)); if (r) r.f(); },
 };

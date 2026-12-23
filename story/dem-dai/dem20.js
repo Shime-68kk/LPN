@@ -136,7 +136,7 @@ function dauCho20(c, x, y, g, mat, now) { c.save(); c.translate(x, y); c.rotate(
   (i === 2 ? [90] : i === 0 ? [-90] : [-88, 88]).forEach((px, q) => { c.save(); c.translate(hx + px, w.y + 2); c.transform(1, 0, 0.03 * Math.sin(now * 0.002 + q + i) + gustK(now) * 0.12, 1, 0, 0); lop9(c, 'e4chau'); c.restore(); }); }; }
 
 // ================= ĐÊM RỪNG ĐỨC =================
-CAN20.d5 = [['e5troi', 'e5xa', 'e5giua', 'e5dat0', 'e5dat1', 'e5dat2', 'e5cay0', 'e5cay1', 'e5cay2', 'e5cay3', 'e5do', 'e5nha', 'e5thong', 'e5thongk', 'e5phong', 'e5thao0', 'e5thao1', 'e5thao2', 'e5xo', 'e5ghe', 'e5hop', 'e5nen', 'e5nend', 'e5chom'], null];
+CAN20.d5 = [['e5troi', 'e5xa', 'e5giua', 'e5dat0', 'e5dat1', 'e5dat2', 'e5cay0', 'e5cay1', 'e5cay2', 'e5cay3', 'e5do', 'e5nha', 'e5thong', 'e5thongk', 'e5phong', 'e5thao0', 'e5thao1', 'e5thao2', 'e5xo', 'e5ghe', 'e5hop', 'e5nen', 'e5nend', 'e5um', 'e5cuc0', 'e5cuc1', 'e5cuc2'], null];
 Object.assign(NHOM20, { trang5: ['sach', 'd1', 'd5'], rung: ['d5', 'd1'], nha: ['d5', 'd1'], het5: ['sach', 'd5'] }); NHOM20.het4.push('d5');
 { const cu = firTree; firTree = function (c, x, y, h, o = {}) { if (!co20('d5')) return cu(c, x, y, h, o); lop9(c, (o.snow ?? 1) > 0 ? 'e5thong' : 'e5thongk', x, y, h / 560); }; }
 { const cu = bakeM5; bakeM5 = function () { if (co20('d5')) BG5 = {}; else cu(); }; }
@@ -177,7 +177,7 @@ function phongThay20(c, now) { const t = now / 1000, g = c.createLinearGradient(
 
 // ---------- London, đại dương, New York (d7) · bãi tuyết 1914 (d8) ----------
 CAN20.d7 = [['e7troi', 'e7xa', 'e7duong', 'e7nha0', 'e7nha1', 'e7nha2', 'e7dua', 'e7chan', 'e7thung', 'e7thiep', 'e7phong', 'e7bien0', 'e7bien1', 'e7bien2', 'e7bo', 'e7cua', 'e7o0', 'e7o1', 'e7o2', 'e7thu', 'e6den', 'e4troi', 'c9suong0', 'c9suong1'], () => { if (BG7) bakeM7(); }];
-CAN20.d8 = [['e8nen', 'e8bao', 'e8thong', 'e8ao', 'e8tay1', 'e8tay2', 'e8gang', 'e8mu', 'e8vanh', 'e5nen'], () => {}];
+CAN20.d8 = [['e8nen', 'e8bao', 'e8thong', 'e8ao', 'e8tay1', 'e8tay2', 'e8gang', 'e8m_than', 'e8m_vanh', 'e8m_bong', 'e8m_sau', 'e5nen'], () => {}];
 Object.assign(NHOM20, { trang7: ['sach', 'd1', 'd7'], london: ['d7', 'd1'], bay: ['d7'], ny: ['d7', 'd1'], het7: ['sach', 'd7', 'd8'], trang8: ['sach', 'd1', 'd8'], hao: ['d8', 'd1'], het8: ['sach', 'd8'] }); NHOM20.het6.push('d7');
 { const cu = bakeM7; bakeM7 = function () { if (!co20('d7')) return cu(); BG7 = { nha: [400, 940, 1480, 2020, 2560, 3100].map((x) => ({ x, door: x - 97.2, win: [[x - 118.8, 395], [x + 118.8, 395]] })) }; }; }
 { const cu = bakeM8; bakeM8 = function () { if (co20('d8')) BG8 = {}; else cu(); }; }

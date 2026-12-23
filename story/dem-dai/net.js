@@ -27,6 +27,10 @@ function poly(pts) { const p = new Path2D(); pts.forEach((v, i) => (i ? p.lineTo
 function paint(c, pts, col) { c.fillStyle = col; c.fill(poly(pts)); }
 function inkLine(c, pts, size = 4, col = INK, ph = 0, taper = true) {
   const n = pts.length; if (n < 2) return;
+  let d = 0; for (let i = 1; i < n && d < 8; i++) d += Math.abs(pts[i][0] - pts[i - 1][0]) + Math.abs(pts[i][1] - pts[i - 1][1]);
+  if (!(d >= 8)) { // nét ngắn ngủn (nét đang mọc ra từ 0): kẻ thường. Đưa qua bộ nét mực thì hình suy biến, Chrome sập bộ vẽ và mất hết tranh
+    if (d > 0.3) { c.save(); c.lineCap = c.lineJoin = 'round'; c.lineWidth = size * 0.62; c.strokeStyle = col; c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.stroke(); c.restore(); } return;
+  }
   const q = pts.map((p, i) => {
     const e = taper ? Math.min(1, i / 4, (n - 1 - i) / 4) : 1;
     return [p[0], p[1], Math.max(0.15, (0.62 + 0.28 * NZ(i * 0.35 + ph)) * (0.45 + 0.55 * e))];

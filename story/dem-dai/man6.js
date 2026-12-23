@@ -18,7 +18,25 @@ const HOA6 = ['C', 'C', 'C', 'C', 'G', 'G', 'C', 'C', 'F', 'F', 'C', 'C', 'F', '
 const HOP6 = { C: [48, 55, 64, 60], G: [43, 55, 62, 59], F: [41, 53, 60, 57] };
 
 // ---------- âm thanh ----------
-function pluck(t, m, g = 0.05, dest = master) { // dây ghi-ta gảy: các bồi âm tắt dần, bồi cao tắt nhanh hơn
+// Tiếng ghi-ta thật: từng nốt thu trên đàn gỗ dây ni-lông (FreePats, thuộc về công chúng CC0; ghép bằng tools/xuong-am/ghita.py). [nốt, chỗ bắt đầu, độ dài]
+const GT6 = { b: null, xin: 0, n: [[41, 0.1, 3.4], [43, 3.64, 3.4], [48, 7.18, 3.4], [53, 10.72, 3.4], [55, 14.26, 3.4], [57, 17.8, 2.525], [59, 20.4654, 2.259], [60, 22.8642, 2.402], [62, 25.4064, 3.0], [64, 28.5464, 3.0], [65, 31.6864, 3.0], [67, 34.8264, 2.375], [69, 37.3417, 3.0], [71, 40.4817, 1.9], [72, 42.5221, 1.557], [74, 44.2193, 1.244], [76, 45.6037, 1.323], [77, 47.0668, 1.546]] };
+function ghitaNap() {
+  if (GT6.xin || !ac) return; GT6.xin = 1;
+  fetch('am/t6/ghita.mp3?v=1').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((b) => ac.decodeAudioData(b)).then((b) => {
+    const x = b.getChannelData(0), sr = b.sampleRate; // mỗi máy giải mã lệch vài phần trăm giây: dò lại đúng chỗ dây vừa bật
+    for (const q of GT6.n) { let i = Math.max(0, Math.floor((q[1] - 0.05) * sr)); const h = Math.floor((q[1] + 0.12) * sr); while (i < h && Math.abs(x[i]) < 0.012) i++; q[3] = Math.max(0, i / sr - 0.003); }
+    GT6.b = b;
+  }).catch(() => { GT6.xin = 0; });
+}
+function pluck(t, m, g = 0.05, dest = master) {
+  if (!GT6.b) { ghitaNap(); pluckTao(t, m, g, dest); return; } // chưa tải xong thì tạm dùng tiếng tạo, không để im
+  let q = GT6.n[0]; for (const z of GT6.n) if (Math.abs(z[0] - m) < Math.abs(q[0] - m)) q = z;
+  const s = ac.createBufferSource(), v = ac.createGain(), w = ac.createGain(); s.buffer = GT6.b; s.playbackRate.value = Math.pow(2, (m - q[0]) / 12);
+  v.gain.value = g * GT_TO * (0.92 + Math.random() * 0.16); w.gain.value = 0.18; s.connect(v); v.connect(dest === master ? musBus() : dest); v.connect(w).connect(verb); // ngón tay không gảy hai lần y hệt nhau; đi qua nút nhạc nên có người kể thì nhỏ lại
+  s.start(t, q[3], q[2]);
+}
+const GT_TO = 4;
+function pluckTao(t, m, g = 0.05, dest = master) { // dây ghi-ta gảy: các bồi âm tắt dần, bồi cao tắt nhanh hơn
   const f = hz(m);
   for (let h = 1; h <= 5; h++) tone(t, f * h, f * h, g / Math.pow(h, 1.35), 2.4 / (0.4 + h * 0.6), h === 1 ? 'triangle' : 'sine', dest, 0.002);
   burst(t, 0.025, 'bandpass', Math.min(5000, f * 4), 2, g * 0.35, dest);
@@ -514,3 +532,6 @@ SC.het6 = {
   },
   tap(p) { const r = (this.r || []).find((x) => inR(p, x)); if (r) r.f(); },
 };
+
+// các cảnh có ghi-ta: tải sẵn tiếng đàn từ trước
+{ const cu = go; go = function (ten, ms) { if (/^(trang5|rung|nha|het5|trang6|lang|nhatho|gruber|hat|trang8|hao)$/.test(ten)) ghitaNap(); return cu(ten, ms); }; }
