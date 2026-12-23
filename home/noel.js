@@ -1,5 +1,5 @@
 'use strict';
-// GIÁNG SINH Ở TRANG CHỦ (đêm 23/12/2026). Chưa đọc xong chương CHUONG thì trang chủ vẫn như mọi ngày (23:28 có mẩu giấy hẹn giờ, đúng 23:38 thẻ truyện tự đổi).
+// GIÁNG SINH Ở TRANG CHỦ (đêm 23/12/2026). Mở ngay từ tối 23/12 (anh Quang: "cho chơi luôn đi"), không đợi 23:38. Có đặt CHUONG thì phải đọc xong chương ấy quả châu mới thả.
 // Đọc hết chương rồi về nhà: quả châu đỏ thả xuống ngay giữa trang, các thông báo khác tạm tắt. Chạm vào là đàn tuần lộc ánh sáng kéo xe lao ra, vệt đỏ loang theo nhuộm cả trang, rồi trang mới hiện ra.
 // Câu đố: đi theo đốm đèn hồng qua bốn chỗ trong làng (tìm ra chỗ nào thì chỗ ấy có màu trở lại), rồi vặn đồng hồ nhà thờ về 23 giờ 38. Đèn cả trang bật sáng, cuốn sách hiện ra dưới gốc thông.
 // Tới đâu nhớ tới đó (đang tìm đèn thứ ba mà thoát ra thì lúc vào lại vẫn ở đèn thứ ba). Giải xong thì áo Giáng sinh còn ở lại hai ngày, tuần lộc bay qua bay lại.
@@ -7,7 +7,7 @@
 // Hình trong home/noel/ xuất từ tools/xuong-ve/noel-nha.mjs và banner-noel.mjs.
 (() => {
   const CHUONG = ''; // đọc xong chương này thì quả châu mới thả xuống; để '' thì cứ tới giờ là thả
-  const MO = Date.parse('2026-12-23T23:38:00+07:00'), BAO = MO - 10 * 60e3, NGAY2 = Date.parse('2026-12-26T00:00:00+07:00'), CUOI = Date.parse('2027-01-03T00:00:00+07:00'), KHOA = 'lpn:noel26', BAN = '5';
+  const MO = Date.parse('2026-12-23T22:00:00+07:00'), BAO = MO - 10 * 60e3, NGAY2 = Date.parse('2026-12-26T00:00:00+07:00'), CUOI = Date.parse('2027-01-03T00:00:00+07:00'), KHOA = 'lpn:noel26', BAN = '5';
   const $ = (s) => document.querySelector(s), body = document.body, hoi = new URLSearchParams(location.search).get('noel');
   let thu = !!hoi; try { if (hoi && hoi !== 'cho') { for (const k of ['', '-mau', '-b']) sessionStorage.removeItem('thu-' + KHOA + k); sessionStorage.setItem('thu-noel', '1'); } else if (sessionStorage.getItem('thu-noel')) thu = true; } catch (e) { /* bỏ qua */ }
   if (hoi && hoi !== 'cho') try { history.replaceState(history.state, '', location.pathname + location.hash); } catch (e) { /* bỏ qua */ }
@@ -211,7 +211,7 @@
     });
     // ---------- đồng hồ ----------
     function moDongHo() {
-      T.b = 5; fx('laclon', 0.3); noi('Đèn hẹn giờ nào, thì vặn về giờ ấy.', 'giờ mà đêm nay chỗ này đổi màu đấy', 16000); const hen3 = setTimeout(() => T.b === 5 && noi('Đèn hẹn giờ nào, thì vặn về giờ ấy.', 'kim ngắn gần tới số 12, kim dài vừa qua số 7', 300), 48000);
+      T.b = 5; fx('laclon', 0.3); noi('Vặn về đúng giờ của hai đứa mình nhé.', 'giờ mình bắt đầu đếm ngày, đêm mùng 6 tháng 8', 16000); const hen3 = setTimeout(() => T.b === 5 && noi('Vặn về đúng giờ của hai đứa mình nhé.', 'kim ngắn gần tới số 12, kim dài vừa qua số 7', 300), 48000);
       const o = document.createElement('div'); o.className = 'nb-dh'; const k = document.createElement('canvas'); k.width = k.height = 720; o.append(k); canh.append(o); requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add('mo'))); const x = k.getContext('2d'); let tay = null, dung = 0, xongDH = 0, nhac = 0; const luc0 = performance.now();
       const G = (a, b2) => { const q = x.createLinearGradient(-200, -260, 200, 260); q.addColorStop(0, a); q.addColorStop(0.5, '#d79a35'); q.addColorStop(1, b2); return q; }, dg = (r, m) => { x.fillStyle = m; x.beginPath(); x.arc(0, 0, r, 0, 7); x.fill(); };
       const mat = document.createElement('canvas'); mat.width = mat.height = 720; { const c2 = x, z = mat.getContext('2d'); void c2; z.translate(360, 360); const d2 = (r, m) => { z.fillStyle = m; z.beginPath(); z.arc(0, 0, r, 0, 7); z.fill(); }; d2(292, '#24122e'); { const q = z.createLinearGradient(-200, -260, 200, 260); q.addColorStop(0, '#fff0ba'); q.addColorStop(0.4, '#d99c36'); q.addColorStop(1, '#7a4510'); d2(285, q); } { const q = z.createLinearGradient(-200, -260, 200, 260); q.addColorStop(0, '#7a4510'); q.addColorStop(1, '#ffd98a'); d2(238, q); } d2(231, '#24122e'); { const q = z.createRadialGradient(-50, -80, 20, 0, 0, 230); q.addColorStop(0, '#fffaf0'); q.addColorStop(0.7, '#f3e3c0'); q.addColorStop(1, '#d9bd8a'); d2(225, q); }
