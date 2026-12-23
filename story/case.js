@@ -116,7 +116,7 @@
       + '<g fill="#FFC2D1"><ellipse cx="22" cy="120" rx="4" ry="8" transform="rotate(-30 22 120)" /><ellipse cx="46" cy="116" rx="4" ry="9" transform="rotate(-12 46 116)" /><ellipse cx="56" cy="116" rx="4" ry="9" transform="rotate(12 56 116)" /></g>'
       + '</g>'
       // hai bé và trái tim
-      + '<rect x="102" y="146" width="24" height="40" rx="12" fill="#B79CF0" /><rect x="130" y="152" width="22" height="34" rx="11" fill="#FFB0C0" />'
+      + '<rect x="102" y="146" width="24" height="40" rx="12" fill="#FFB0C0" /><rect x="130" y="152" width="22" height="34" rx="11" fill="#B79CF0" />'
       + '<g fill="#2A1E3D"><circle cx="110" cy="160" r="1.8" /><circle cx="118" cy="160" r="1.8" /><circle cx="137" cy="165" r="1.8" /><circle cx="145" cy="165" r="1.8" /></g>'
       + '<path d="M127 136c-2.5-3.5-8-2-6.5 2.2c1 2.6 6.5 6 6.5 6s5.5-3.4 6.5-6c1.5-4.2-4-5.7-6.5-2.2z" fill="#FF4F7B" />'
       // bánh kem có nến

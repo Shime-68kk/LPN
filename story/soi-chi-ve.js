@@ -574,7 +574,7 @@
   }
 
   // Tủ áo mở (k 0..1): nửa trái còn áo của anh, nửa phải trống, một chiếc móc không đung đưa. t0: lúc mở (móc đung đưa mạnh rồi lặng dần)
-  // Móc ấy màu hồng (màu của em trong cả chương): nhìn là biết móc của em, không phải móc anh vừa lấy áo.
+  // Móc ấy màu tím (màu của em trong cả chương): nhìn là biết móc của em, không phải móc anh vừa lấy áo.
   function shirt(c, x, y, col) {
     c.strokeStyle = '#9A8C78'; c.lineWidth = 1; c.beginPath(); c.arc(x, y + 2, 2.4, Math.PI, Math.PI * 2.2); c.stroke();
     c.beginPath(); c.moveTo(x - 10, y + 10); c.lineTo(x, y + 5); c.lineTo(x + 10, y + 10); c.stroke();
@@ -589,10 +589,10 @@
     c.fillStyle = LG(c, 0, iy, 0, iy + ih, [[0, '#0F0A09'], [1, '#22170F']]); c.fillRect(ix, iy, iw, ih);
     c.fillStyle = '#8E7E68'; c.fillRect(ix + 3, iy + 16, iw - 6, 2.2);
     shirt(c, ix + 13, iy + 18, '#2F3C5E'); shirt(c, ix + 27, iy + 18, '#5C5C66'); shirt(c, ix + 40, iy + 18, '#4A3D6A');
-    // nửa phải: một móc áo không, màu hồng, đung đưa
+    // nửa phải: một móc áo không, màu tím, đung đưa
     const age = Math.max(0, t - t0), sw = Math.sin(age * 2.4) * 0.22 * Math.exp(-age * 0.35) + Math.sin(t * 0.8) * 0.025;
     c.save(); c.translate(ix + 72, iy + 18); c.rotate(sw);
-    c.strokeStyle = '#F096B6'; c.lineWidth = 1.3; c.beginPath(); c.arc(0, 2, 2.4, Math.PI, Math.PI * 2.2); c.stroke();
+    c.strokeStyle = '#B49AEE'; c.lineWidth = 1.3; c.beginPath(); c.arc(0, 2, 2.4, Math.PI, Math.PI * 2.2); c.stroke();
     c.beginPath(); c.moveTo(-12, 12); c.lineTo(0, 5); c.lineTo(12, 12); c.lineTo(-12, 12); c.stroke();
     c.restore();
     c.fillStyle = '#3A2A22'; c.fillRect(ix, iy + ih - 58, iw, 3);
@@ -811,7 +811,7 @@
   }
 
   // ======================= Đồ dùng chung =======================
-  const COL = { q: [190, 160, 255], t: [255, 150, 182] };
+  const COL = { q: [255, 150, 182], t: [190, 160, 255] }; // anh hồng, em tím
   // Điện thoại. ph: { x, y (đáy), ang, mode: 'up' | 'down', glow 0..1, scr: 'chat' | 'call' | 'off', msgs: [{me, col}], me: 'q'|'t', s }
   function drawPhone(c, ph, t) {
     if (ph.hidden) return;

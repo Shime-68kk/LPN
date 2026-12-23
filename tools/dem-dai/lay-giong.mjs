@@ -2,7 +2,7 @@
 //   node --dns-result-order=ipv4first tools/dem-dai/lay-giong.mjs        → chỉ xem đã thu bao nhiêu câu, đã bấm "Gửi cho anh" chưa
 //   node --dns-result-order=ipv4first tools/dem-dai/lay-giong.mjs --tai  → tải hết về _giong-thuy/ (không đưa lên git):
 //        goc/<mã>.<webm|m4a> bản gốc, <mã>.mp3 đã lọc ồn (cắt tiếng ù thấp, giảm xì nền) và cân âm lượng.
-// Ghép vào game: nghe lại, chép <mã>.mp3 vào story/dem-dai/am/ke/, chạy tools/dem-dai/nhip-ke.py, tăng ?v= trong ke.js.
+// Ghép vào game: nghe lại, chép <mã>.mp3 vào story/dem-dai/am/ke2/, chạy tools/dem-dai/nhip-ke.py, tăng ?v= trong ke.js.
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';

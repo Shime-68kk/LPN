@@ -13,3 +13,5 @@ tools/trailer-music/src/
 /offline.json
 tools/trailer-music/out/
 tools/sinh-nhat/node_modules
+
+__pycache__/

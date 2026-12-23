@@ -1,4 +1,4 @@
-// Lịch Quang Thủy (17/12/2026, theo yêu cầu của Thủy): bấm sâu hồng ra lịch của Thủy, sâu xanh ra lịch của anh Quang,
+// Lịch Quang Thủy (17/12/2026, theo yêu cầu của Thủy): bấm sâu tím ra lịch của Thủy, sâu hồng ra lịch của anh Quang (23/12: em là tím, anh là hồng ở mọi chỗ),
 // và một mục so sánh chỉ ra lúc cả hai cùng rảnh để "em sẽ gọi anh".
 // - Lịch anh: chỉ đọc, lấy từ lich.json trên GitHub (đầu não tự cập nhật; không tải được thì đọc lich.ics như cũ).
 //   Mỗi việc một khối đúng giờ, trùng giờ thì xếp cạnh nhau; bấm vào xem chi tiết. Khối ghi tieu_de (dạy ai, học gì),
@@ -43,13 +43,13 @@
   // ---------- hình hai con sâu ----------
   let soHinh = 0;
   const MAU = {
-    thuy: { a: '#FFB3C8', b: '#F27DA0', ben: '#D95A84', mat: '#3A1F33', ma: '#FF7FA0' },
-    quang: { a: '#A8D6FA', b: '#5FA8EA', ben: '#3D86CC', mat: '#16304F', ma: '#FF9FB6' },
+    thuy: { a: '#DCCBFC', b: '#A182E8', ben: '#7A58C8', mat: '#2A1C4E', ma: '#FF8FB0' },
+    quang: { a: '#FFC2D2', b: '#F27DA0', ben: '#D95A84', mat: '#3A1F33', ma: '#FF6F98' },
   };
   function sau(ai, nho) {
     const c = MAU[ai], id = 'g' + (++soHinh);
     const no = ai === 'thuy'
-      ? `<g transform="translate(91 27) rotate(18)"><path d="M0 0 L-11 -7 Q-14 0 -11 7 Z M0 0 L11 -7 Q14 0 11 7 Z" fill="#B78CF2" stroke="#8E66D0" stroke-width="1.2" stroke-linejoin="round"/><circle r="3.2" fill="#9C74DE"/></g>`
+      ? `<g transform="translate(91 27) rotate(18)"><path d="M0 0 L-11 -7 Q-14 0 -11 7 Z M0 0 L11 -7 Q14 0 11 7 Z" fill="#FF93B6" stroke="#D95A84" stroke-width="1.2" stroke-linejoin="round"/><circle r="3.2" fill="#F2709C"/></g>`
       : `<path d="M73 25 C70 15 77 9 83 12 C88 15 85 21 80 19" fill="none" stroke="${c.ben}" stroke-width="3.4" stroke-linecap="round"/>`;
     const rau = ai === 'thuy'
       ? `<path d="M70 27 Q64 16 60 11" /><path d="M82 26 Q88 15 94 12" /><circle cx="60" cy="11" r="3.4" fill="#FFD36B" stroke="none"/><circle cx="94" cy="12" r="3.4" fill="#FFD36B" stroke="none"/>`
@@ -65,6 +65,7 @@
       <ellipse cx="68" cy="37" rx="7" ry="4" fill="#fff" opacity=".45" transform="rotate(-25 68 37)"/>
       ${no}
       <g fill="${c.mat}"><ellipse cx="69" cy="48" rx="2.7" ry="3.3"/><ellipse cx="85" cy="48" rx="2.7" ry="3.3"/></g>
+      ${ai === 'thuy' ? `<path d="M66.4 46 l-3.4 -1.9 M67.4 44.6 l-2.3 -3 M87.6 46 l3.4 -1.9 M86.6 44.6 l2.3 -3" fill="none" stroke="${c.mat}" stroke-width="1.5" stroke-linecap="round"/>` : ''}
       <g fill="#fff"><circle cx="70" cy="46.8" r="1"/><circle cx="86" cy="46.8" r="1"/></g>
       ${nho ? '' : `<g fill="${c.ma}" opacity=".7"><ellipse cx="63" cy="56" rx="4.6" ry="2.8"/><ellipse cx="91" cy="56" rx="4.6" ry="2.8"/></g>`}
       <path d="M72 56 Q77 61 82 56" fill="none" stroke="${c.mat}" stroke-width="2.2" stroke-linecap="round"/>
@@ -273,7 +274,7 @@
     $('chep').hidden = !(st.che === 'thuy' && tuanTruoc.length && t0 >= dauTuan(homNay()));
     $('chep-chu').textContent = tuanNay.length ? 'Chép thêm lịch tuần trước vào tuần này' : 'Chép lịch tuần trước sang tuần này';
     const ghi = $('ghi');
-    if (st.che === 'thuy') ghi.textContent = tuanNay.length ? 'Bấm vào giờ trống để thêm, bấm vào ô hồng để sửa. Mỗi tuần một lịch riêng.' : 'Tuần này em chưa điền gì. Bấm vào giờ em bận để thêm.';
+    if (st.che === 'thuy') ghi.textContent = tuanNay.length ? 'Bấm vào giờ trống để thêm, bấm vào ô tím để sửa. Mỗi tuần một lịch riêng.' : 'Tuần này em chưa điền gì. Bấm vào giờ em bận để thêm.';
     else if (st.che === 'quang') ghi.textContent = quang.length ? 'Lịch anh tự cập nhật' + (quangLuc ? ' (lần cuối ' + new Date(quangLuc).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ')' : '') + '. Chỉ hiện anh bận việc gì.' : 'Chưa tải được lịch của anh. Mở lại khi có mạng nhé.';
     else ghi.textContent = 'Phần vàng là lúc cả hai cùng rảnh, tính từ 7:00 đến 23:00.';
     // danh sách lúc cùng rảnh

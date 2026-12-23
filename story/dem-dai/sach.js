@@ -125,12 +125,12 @@ function drawGac(c, x, y, s = 1, o = {}) {
 
 // ---------- CẢNH: cuốn sách ----------
 SC.sach = {
-  enter() { B.t0 = performance.now(); B.phase = 'bia'; moChuong(62); if (A1.wind) { ramp(A1.wind.g.gain, 0.012, 3); ramp(A1.whistle.g.gain, 0, 3); ramp(A1.roar.g.gain, 0, 3); } setTimeout(() => ke('M0-01', () => { B.ready = true; hints(['chạm vào cuốn sách'], 3); }), FAST ? 100 : 1600); },
+  enter() { B.t0 = performance.now(); B.phase = 'bia'; B.coTrai = 0; moChuong(62); if (A1.wind) { ramp(A1.wind.g.gain, 0.012, 3); ramp(A1.whistle.g.gain, 0, 3); ramp(A1.roar.g.gain, 0, 3); } setTimeout(() => ke('M0-01', () => { B.ready = true; if (B.muon) { B.muon = 0; this.tap(); } else hints(['chạm vào cuốn sách'], 3); }), FAST ? 100 : 1600); },
   draw(c, now, dt) {
     const t = (now - B.t0) / 1000;
     // bàn gỗ tối và ngọn nến
-    c.fillStyle = '#0d0a14'; c.fillRect(-400, -400, W + 800, H + 800);
-    paint(c, curve([[-400, 640], [400, 610], [1200, 616], [2000, 640], [2000, 1300], [-400, 1300]], true, 6), '#1c1420');
+    banSach20(c);
+    if (!co20('sach')) paint(c, curve([[-400, 640], [400, 610], [1200, 616], [2000, 640], [2000, 1300], [-400, 1300]], true, 6), '#1c1420');
     const op = ease(B.open), shift = -270 * (1 - op) * (1 - B.zoom * 0) ;
     c.save();
     if (B.zoom > 0) { const z = 1 + ease(B.zoom) * 2.4, fxp = SX + PW / 2, fyp = 520; c.translate(fxp, fyp); c.scale(z, z); c.translate(-fxp, -fyp); }
@@ -148,7 +148,7 @@ SC.sach = {
       sketch(c, B.sketch, now);
       if (B.walk > 0) {
         const wx = lerp(SX + PW - 20, SX + 270, ease(Math.min(1, B.walk))), wy = 600 + (wx < SX + 330 ? 0 : 0);
-        const lanX = wx - 20, lanY = wy - 30;
+        const lanX = wx - (co20('d1') ? 17 : 20), lanY = wy - (co20('d1') ? -8 : 30);
         halo(c, lanX, lanY, 90, '255,170,205', 0.5);
         drawGac(c, wx, wy + 52, 0.42, { step: B.walk < 1 ? now * 7 : 0, look: -1, litSide: -1 });
         drawLantern(c, lanX, lanY + 12, 0.42, '255,170,205', 0.85 + 0.15 * Math.sin(now * 0.02));
@@ -171,6 +171,7 @@ SC.sach = {
         const f = tongue(SX - 240, 500, 8, 22 + Math.sin(now * 0.01) * 2, now / 1000, 1, 0); paint(c, f, '#e07a3a'); inkLine(c, f, 1.4, PAPER_INK, 3, false);
       } }
     for (const F of B.flips) drawFlip(c, F.k, F.ph);
+    if (B.nhan && now - B.nhan < 1100) { const u = (now - B.nhan) / 1100; halo(c, SX + PW / 2, (PY0 + PY1) / 2, 430, '255,214,150', 0.5 * Math.sin(Math.PI * Math.sqrt(u))); }
     c.restore();
     // ánh nến (không thấy nến, chỉ thấy ánh hắt từ trái) và bóng tối quanh
     darkness(c, 0.78 - B.zoom * 0.2, [{ x: 160, y: 520, r: 620, a: 0.85 }, { x: SX + 120 + shift * 0.6, y: 460, r: 760, a: 0.9 }], '6,4,12');
@@ -184,13 +185,14 @@ SC.sach = {
   },
   async tap(p) {
     if (B.busy) return;
+    if (B.phase === 'bia' && !B.ready) { const lai = B.muon && performance.now() - B.nhan > 700; B.muon = 1; B.nhan = performance.now(); paperFlip(0); if (lai && KE.dang) keQua('M0-01'); return; } // chạm sớm: sách sáng lên đáp lại, kể hết câu mở đầu là tự mở; chạm lần nữa thì thôi kể, mở luôn
     if (B.phase === 'bia' && B.ready) {
       B.busy = true; hintsOff(); paperFlip(1);
       const t0 = performance.now(); await new Promise((r) => { const tk = () => { B.open = Math.min(1, (performance.now() - t0) / 1700); if (B.open < 1) requestAnimationFrame(tk); else r(); }; tk(); });
       B.phase = 'lat';
-      const flutter = (async () => { for (let i = 0; i < 9; i++) { B.flips.push({ k: 0, d: 0.5 - i * 0.03, ph: i }); paperFlip(0); await waitMs(260 - i * 12); } await waitMs(700); })();
+      const flutter = (async () => { setTimeout(() => { B.coTrai = 1; }, FAST ? 0 : 560); for (let i = 0; i < 8; i++) { B.flips.push({ k: 0, d: 0.6 - i * 0.02, ph: i }); paperFlip(0); await waitMs(270 - i * 10); } await waitMs(700); })();
       await Promise.all([keP('M0-02'), flutter]);
-      B.phase = 'le'; penScratch(3);
+      B.coTrai = 1; await latDay9(() => { B.flips = []; B.phase = 'le'; }); await waitMs(300); penScratch(3);
       const t1 = performance.now(); const tk2 = () => { B.pink = Math.min(1, (performance.now() - t1) / 3400); if (B.pink < 1) requestAnimationFrame(tk2); }; tk2();
       await Promise.all([keP('M0-03'), waitMs(3600)]);
       await waitMs(500);
@@ -250,8 +252,7 @@ SC.gac = {
     drawSled(c, sx, sy, sx < 700 ? 0.06 : 0.02);
     // hòn đá chèn
     const st = GA.stoneK > 0 ? [lerp(GA.stone[0], WEDGE[0], ease(GA.stoneK)), lerp(GA.stone[1], WEDGE[1], ease(GA.stoneK)) - Math.sin(GA.stoneK * Math.PI) * 40] : GA.stone;
-    const sp = blob(c, [[st[0] - 16, st[1] + 8], [st[0] + 2, st[1] - 14], [st[0] + 18, st[1] + 8]], PAL.stone, 2.8, INK, 2, 4);
-    within(c, sp, () => paint(c, [[st[0] - 20, st[1] - 16], [st[0] + 20, st[1] - 16], [st[0] + 20, st[1] - 6], [st[0] - 20, st[1] - 6]], '#d6cff0'));
+    daChen20(c, st[0], st[1]);
     if (GA.phase === 'chen' && GA.stoneK === 0) { const tw = 0.5 + 0.5 * Math.sin(now * 0.008); halo(c, st[0], st[1] - 6, 34, '255,200,225', 0.5 * tw); }
     for (const it of ITEMS) drawItem(c, it, now);
     const sw = Math.sin(now * 0.0015) * 0.4;
@@ -280,9 +281,9 @@ SC.gac = {
     drawSnow(c, flakes, dt, now, wind, 0, 0.9);
     vignette(c, 0.65); grain(c, 0.5);
   },
-  down(p) { if (GA.phase === 'chen' && GA.stoneK === 0 && (dist(p, GA.stone) < 140 || dist(p, [GA.sled + GA.back, sledY(GA.sled)]) < 120)) { this.chen(); return; } if (GA.phase === 'keo' || GA.phase === 'chen') GA.tx = clamp(p[0], 300, 1520); },
+  down(p) { if (GA.phase === 'chen' && GA.stoneK === 0 && (dist(p, GA.stone) < 140 * TAY || dist(p, [GA.sled + GA.back, sledY(GA.sled)]) < 120 * TAY)) { this.chen(); return; } if (GA.phase === 'keo' || GA.phase === 'chen') GA.tx = clamp(p[0], 300, 1520); },
   move(p, b) { if (b && (GA.phase === 'keo' || GA.phase === 'chen')) GA.tx = clamp(p[0], 300, 1520); },
-  tap(p) { if (GA.phase === 'chen' && GA.stoneK === 0 && dist(p, GA.stone) < 140) this.chen(); },
+  tap(p) { if (GA.phase === 'chen' && GA.stoneK === 0 && dist(p, GA.stone) < 140 * TAY) this.chen(); },
   chen() { // chạm hòn đá (hay chạm vào xe đang tuột) là chèn bánh, chạm lúc nào cũng ăn
     {
       if (GA.chenGo) return; GA.chenGo = 1; hintsOff(); knock();
@@ -303,7 +304,7 @@ SC.sapmo = { // trang sách còn dán kín: hé một bức phác đêm sau
   enter() { this.t0 = performance.now(); this.r = []; paperFlip(0); },
   draw(c, now) {
     const t = (now - this.t0) / 1000;
-    c.fillStyle = '#0d0a14'; c.fillRect(-400, -400, W + 800, H + 800);
+    banSach20(c);
     c.save(); c.translate(SX, 0); c.scale(-1, 1); endPaper(c, 0, PY0 - 14, PW + 16, PY1 - PY0 + 28); c.restore();
     drawPage(c, -1); drawPage(c, 1);
     const ln = (s, at, y, size, a = 0.85, font = HAND, col = '58,40,34') => text(c, s, SX - PW / 2, y, size, a * smooth(at, at + 1.2, t), 'center', col, font);
@@ -343,7 +344,27 @@ START = () => {
   keLoad(['M2-01', 'M2-02', 'M3-01', 'M0-01', 'M0-02', 'M0-03', 'M0-04', 'M1-01', 'M1-02', 'M1-03', 'M1-04', 'M1-05', 'M1-06', 'M1-07', 'M1-08', 'M1-09', 'M1-10', 'M1-11', 'M1-12']);
   const vao = Q.get('vao');
   const dem = Q.get('dem');
-  // không ghi đêm: mở tiếp đêm chưa đọc (đã đọc hết tám trang thì về hai ô cửa lúc 23:38)
-  const L = LUU.get(), tiep = L.m8 || L.ket ? 'cho2338' : L.m6 && demMo(4) ? 'trang7' : L.m4 && demMo(3) ? 'trang5' : L.m2 && demMo(2) ? 'sach2' : 'sach';
-  if (vao && SC[vao]) go(CANH_DEM[vao] && !demMo(CANH_DEM[vao]) ? 'sapmo' : vao, 300); else if (dem === '1') go('sach', 2200); else if (dem === '2') go(demMo(2) ? 'sach2' : 'sapmo', 2200); else if (dem === '3') go(demMo(3) ? 'trang5' : 'sapmo', 2200); else if (dem === '4') go(demMo(4) ? 'trang7' : 'sapmo', 2200); else go(tiep, 2200);
+  // không ghi đêm: mở đúng cảnh đang đọc dở (o). Máy đã đọc xong bản cũ (trước 23/12) thì được hỏi: đọc từ trang đầu, hay tới thẳng trang thứ chín.
+  const L = LUU.get(), tiep = L.o && SC[L.o] ? L.o : L.m6 && demMo(4) ? 'trang7' : L.m4 && demMo(3) ? 'trang5' : L.m2 && demMo(2) ? 'sach2' : 'sach';
+  if (vao && SC[vao]) go(CANH_DEM[vao] && !demMo(CANH_DEM[vao]) ? 'sapmo' : vao, 300); else if (dem === '1') { if (L.ket) { LUU.set('doc', 1); LUU.set('ket', 0); } go('sach', 2200); } else if (dem === '2') go(demMo(2) ? 'sach2' : 'sapmo', 2200); else if (dem === '3') go(demMo(3) ? 'trang5' : 'sapmo', 2200); else if (dem === '4') go(demMo(4) ? 'trang7' : 'sapmo', 2200); else if ((L.m8 || L.ket) && !L.o) MO.chon = performance.now(); else go(tiep, 2200);
+};
+
+// nhớ đang đọc tới đâu: thoát ra giữa chừng thì lần sau mở sách là vào đúng cảnh ấy
+{ const cu = go; go = function (ten, ms) { const r = cu(ten, ms); if (SC[ten] && ten !== 'mo' && ten !== 'sapmo') LUU.set('o', ten === 'ket' ? 'cho2338' : ten); return r; }; }
+
+// ---------- màn hỏi của máy đã đọc bản cũ ----------
+{ const cu = SC.mo.draw; SC.mo.draw = function (c, now, dt) {
+  if (!MO.chon) return cu.call(this, c, now, dt);
+  const t = (now - MO.chon) / 1000, a = smooth(0.5, 1.8, t), b = smooth(1.5, 2.7, t) * (0.86 + 0.14 * Math.sin(now * 0.0026));
+  c.fillStyle = '#0b0915'; c.fillRect(-400, -400, W + 800, H + 800); nenMo20(c, now, 3 + t); drawSnow(c, flakes, dt, now, 0.4, 0, 0.5 * smooth(0, 3, t));
+  { const q = c.createLinearGradient(0, 180, 0, 640); q.addColorStop(0, 'rgba(8,8,28,0)'); q.addColorStop(0.3, `rgba(8,8,28,${0.62 * a})`); q.addColorStop(0.75, `rgba(8,8,28,${0.7 * a})`); q.addColorStop(1, 'rgba(8,8,28,0)'); c.fillStyle = q; c.fillRect(-400, 180, W + 800, 460); }
+  text(c, 'Cuốn sách nay có thêm trang thứ chín.', W / 2, 330, 46, 0.94 * a, 'center', '244,236,220', SERIF);
+  text(c, 'đọc từ trang đầu', 540, 500, 48, b, 'center', '255,220,170'); text(c, 'vẽ lại hết rồi, có người kể', 540, 552, 29, 0.84 * b, 'center', '240,226,206');
+  text(c, 'mở trang thứ chín', 1060, 500, 48, b, 'center', '255,196,220'); text(c, 'đoạn em chưa đọc', 1060, 552, 29, 0.84 * b, 'center', '240,226,206');
+  grain(c, 0.4);
+}; }
+SC.mo.tap = (p) => {
+  if (!MO.chon || performance.now() - MO.chon < 1600 || p[1] < 400) return; const cu = LUU.get(), moi = {};
+  if (p[0] < W / 2) { moi.doc = 1; try { localStorage.setItem('lpn:demdai-cu', JSON.stringify(cu)); localStorage.setItem('lpn:demdai', JSON.stringify(moi)); } catch (e) { /* bỏ qua */ } } // dấu cũ cất riêng, không xoá
+  bellPink(); go(p[0] < W / 2 ? 'sach' : 'chuong9', 1800);
 };

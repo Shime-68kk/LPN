@@ -93,7 +93,7 @@ SC.trang5 = {
   enter() { this.t0 = performance.now(); this.ready = false; this.zoom = 0; paperFlip(1); if (typeof A4 !== 'undefined') hushAll(A4, 3); moChuong(62); rung5Start(); loadMus('dreamsand-miracles'); keLoad(['M5-01', 'M5-02', 'M5-03', 'M5-04', 'M5-05', 'M5-06', 'M5-07', 'M5-08', 'M5-09', 'M5-10', 'M5-11']); setTimeout(() => { this.ready = true; hints(['chạm vào trang tranh'], 3); }, FAST ? 300 : 3600); },
   draw(c, now, dt) {
     const t = (now - this.t0) / 1000;
-    c.fillStyle = '#0d0a14'; c.fillRect(-400, -400, W + 800, H + 800);
+    banSach20(c);
     c.save();
     if (this.zoom > 0) { const z = 1 + ease(this.zoom) * 2.4; c.translate(SX + PW / 2, 420); c.scale(z, z); c.translate(-(SX + PW / 2), -420); }
     c.save(); c.translate(SX, 0); c.scale(-1, 1); endPaper(c, 0, PY0 - 14, PW + 16, PY1 - PY0 + 28); c.restore();
@@ -105,6 +105,7 @@ SC.trang5 = {
     text(c, 'rừng nước Đức, thế kỷ mười sáu', SX - PW / 2, PY0 + 294, 26, 0.6 * a, 'center', '58,40,34');
     const ma = smooth(1.6, 3, t); // dòng mực hồng mở đêm
     text(c, MUC_HONG_4[0], SX - PW / 2, PY1 - 120, 26, 0.9 * ma, 'center', '200,90,130'); text(c, MUC_HONG_4[1], SX - PW / 2, PY1 - 84, 26, 0.9 * smooth(2.2, 3.6, t), 'center', '200,90,130');
+    if (!tranh20(c, 'trang5', t, now)) {
     // tranh phác: cây thông nhỏ, người gác đèn đưa ngọn lửa hồng lên ngọn cây; gió lật mũ trùm một giây
     const k = smooth(0.8, 3.2, t), d = (pts, a0, a1, sz) => { const u = clamp((k - a0) / (a1 - a0), 0, 1); if (u > 0) inkLine(c, pts.slice(0, Math.max(2, Math.floor(pts.length * u))), sz, PAPER_INK, a0 * 9); };
     const fx = SX + 200, fy = 640;
@@ -115,6 +116,7 @@ SC.trang5 = {
       c.globalAlpha = g; drawGac(c, gx, gy, 0.5, { look: -1, litSide: -1 }); inkLine(c, [[gx - 14, gy - 52], [fx + 10, fy - 262]], 2.2, PAPER_INK, 3); c.globalAlpha = 1; // sào châm đèn
       const lit = smooth(3.4, 4, t); halo(c, fx, fy - 270, 40 + 30 * lit, '255,170,205', 0.25 + 0.5 * lit); if (lit > 0) { c.globalAlpha = lit; paint(c, curve([[fx, fy - 292], [fx + 6, fy - 276], [fx, fy - 266], [fx - 6, fy - 276]], true, 4), '#ff9ac0'); c.globalAlpha = 1; }
       drawTuft(c, gx - 6, gy - 134 * 0.5 - 2, 0.5, smooth(4.6, 4.9, t) * (1 - smooth(5.7, 6.1, t))); // chỏm tóc lộ thoáng một giây
+    }
     }
     c.restore();
     darkness(c, 0.7 - this.zoom * 0.2, [{ x: 160, y: 520, r: 620, a: 0.85 }, { x: SX + 60, y: 430, r: 760, a: 0.9 }], '6,4,12');
@@ -152,7 +154,7 @@ const SPARK5 = []; for (let k = 0; k < 34; k++) { const wx = 1760 - k * 30 - (k 
 SC.rung = {
   enter() {
     if (!BG5) bakeM5(); rung5Start(); M5.phase = 'tim';
-    (async () => { await waitMs(1000); await keP('M5-01'); chime(); await keP('M5-02'); M5.canWalk = true; hints(['giữ và kéo ngón tay để đi', 'chạm vào ngọn đèn để che bớt ánh sáng', 'che đèn lại rồi nhìn kỹ mặt tuyết'], 8); })();
+    (async () => { await waitMs(1000); await keP('M5-01'); chime(); await keP('M5-02', { khi: { 1: () => { M5.canWalk = true; } } }); if (M5.phase === 'tim') hints(['giữ và kéo ngón tay để đi', 'chạm vào ngọn đèn để che bớt ánh sáng', 'che đèn lại rồi nhìn kỹ mặt tuyết'], 8); })();
   },
   draw(c, now, dt) {
     if (!BG5) bakeM5();
@@ -171,15 +173,16 @@ SC.rung = {
     if (M5.phase === 'tim') {
       if (M5.dim > 0.6 && !M5.said.sao && keRanh()) { M5.said.sao = 1; ke('M5-03'); }
       if (M5.wx > 2900 && !M5.said.cut) { M5.said.cut = 1; hints(['rừng tối dần… quay lại, che đèn và nhìn mặt tuyết'], 2); }
-      if (M5.wx < FIR_X + 120 && keRanh()) { M5.phase = 'thay'; M5.canWalk = false; M5.thayAt = now; hintsOff(); (async () => { await keP('M5-04'); hints(['giữ tay lên cây thông để ôm'], 3); M5.canHug = true; })(); }
+      if (M5.wx < FIR_X + 120) { M5.phase = 'thay'; M5.canWalk = false; M5.thayAt = now; hintsOff(); (async () => { await keP('M5-04', { ngay: 1, khi: { 1: () => { if (M5.phase === 'thay') M5.canHug = true; } } }); if (M5.phase === 'thay' && !M5.holdTree) hints(['giữ tay lên cây thông để ôm'], 3); })(); }
     }
     // ---- vẽ ----
+    if (!nenRung20(c, now)) {
     c.drawImage(BG5.sky, 0, 0);
     const par = (img, k, y, wrap) => { const o = -((M5.cam * k) % wrap + wrap) % wrap; c.drawImage(img, o, y); c.drawImage(img, o + wrap, y); };
     par(BG5.hill, 0.15, 520, 3200); par(BG5.far, 0.3, 120, 3200); par(BG5.mid, 0.55, 40, 3200);
     const gp = []; for (let x = -40; x <= W + 40; x += 40) gp.push([x, gY5(x + M5.cam)]);
     paint(c, gp.concat([[W + 40, H + 200], [-40, H + 200]]), P5.snow); inkLine(c, gp, 3, '#2a2a48');
-    c.globalAlpha = 0.5; for (let k = 0; k < 18; k++) { const wx = Math.floor(M5.cam / 90) * 90 + k * 90, sx = wx - M5.cam; inkLine(c, curve([[sx - 30, gY5(wx) + 40 + (k % 3) * 30], [sx, gY5(wx) + 36 + (k % 3) * 30], [sx + 34, gY5(wx) + 42 + (k % 3) * 30]], false, 4), 2, P5.snowSh, k); } c.globalAlpha = 1; // gợn tuyết
+    c.globalAlpha = 0.5; for (let k = 0; k < 18; k++) { const wx = Math.floor(M5.cam / 90) * 90 + k * 90, sx = wx - M5.cam; inkLine(c, curve([[sx - 30, gY5(wx) + 40 + (k % 3) * 30], [sx, gY5(wx) + 36 + (k % 3) * 30], [sx + 34, gY5(wx) + 42 + (k % 3) * 30]], false, 4), 2, P5.snowSh, k); } c.globalAlpha = 1; } // gợn tuyết
     // cây thông còn xanh: đứng (tim/thay) → rung khi ôm → ngả xuống, bé nắm gốc kéo đi (mang)
     const fsx = FIR_X - M5.cam, fgy = gY5(FIR_X);
     const ex0 = M5.wx - M5.cam, ey0 = gY5(M5.wx) + 4;
@@ -190,7 +193,7 @@ SC.rung = {
     const drawFir = () => {
       c.save();
       if (M5.tip > 0.3) { c.beginPath(); c.moveTo(-50, -50); c.lineTo(W + 50, -50); for (let x = W + 50; x >= -50; x -= 40) c.lineTo(x, gY5(x + M5.cam) + 10); c.clip(); } // cành dưới lún vào tuyết
-      c.translate(tb[0], tb[1]); c.rotate(tr); c.drawImage(BG5.fir, -230 * FS, -630 * FS, 460 * FS, 640 * FS);
+      c.translate(tb[0], tb[1]); c.rotate(tr); if (co20('d5')) lop9(c, 'e5thong', 0, 0, FS); else c.drawImage(BG5.fir, -230 * FS, -630 * FS, 460 * FS, 640 * FS);
       if (tk > 0) { SAO.forEach((k, j) => { const [x, y] = tipXY(0, 0, FIR_H, k); starAt(c, x, y - 10, k === 0 ? 5 : 3.4, tk * (0.75 + 0.25 * Math.sin(now * 0.004 + j)), k === 0 ? '255,190,215' : '255,246,214'); }); // chòm sao đậu đúng đầu cành
         c.globalAlpha = 0.22 * tk; for (let j = 1; j < SAO.length; j++) { const a = tipXY(0, 0, FIR_H, SAO[j - 1]), b = tipXY(0, 0, FIR_H, SAO[j]); inkLine(c, [[a[0], a[1] - 10], [b[0], b[1] - 10]], 1.2, '#fff6d6', j); } c.globalAlpha = 1; }
       c.restore();
@@ -200,12 +203,12 @@ SC.rung = {
     // nhà gỗ ở mép rừng bên trái
     const cx = CABIN_X - M5.cam; if (cx > -500 && cx < W + 300) drawCabinOut(c, cx, gY5(CABIN_X), now);
     // cây gần
-    NEAR5.forEach(([wx, v]) => { const sx = wx - M5.cam; if (sx > -300 && sx < W + 300) c.drawImage(BG5.near[v], sx - 260, gY5(wx) - 740); });
+    NEAR5.forEach(([wx, v]) => { const sx = wx - M5.cam; if (sx > -410 && sx < W + 410) if (co20('d5')) lop9(c, 'e5cay' + v, sx, gY5(wx) + 10); else c.drawImage(BG5.near[v], sx - 260, gY5(wx) - 740); });
     // cây đổ chắn lối cuối rừng
-    { const sx = 3330 - M5.cam; if (sx < W + 300) { const y = gY5(3330); blob(c, curve([[sx - 160, y - 20], [sx + 200, y - 60], [sx + 210, y - 30], [sx - 150, y + 6]], true, 4), P5.trunk, 3, INK, 4, 4); inkLine(c, curve([[sx - 150, y - 24], [sx + 200, y - 64]], false, 4), 5, P5.snowLit); } }
+    { const sx = 3330 - M5.cam; if (sx < W + 300) { const y = gY5(3330); if (co20('d5')) { lop9(c, 'e5do', sx, y); } else { blob(c, curve([[sx - 160, y - 20], [sx + 200, y - 60], [sx + 210, y - 30], [sx - 150, y + 6]], true, 4), P5.trunk, 3, INK, 4, 4); inkLine(c, curve([[sx - 150, y - 24], [sx + 200, y - 64]], false, 4), 5, P5.snowLit); } } }
     // sao phản chiếu trên tuyết (chỉ thấy khi che bớt đèn)
     const see = smooth(0.35, 0.9, M5.dim);
-    if (see > 0 && M5.phase === 'tim') SPARK5.forEach(([wx, dy, ph]) => { const sx = wx - M5.cam; if (sx < -20 || sx > W + 20) return; const tw = 0.5 + 0.5 * Math.sin(now * 0.005 + ph); starAt(c, sx, gY5(wx) + dy, 3, see * (0.45 + 0.55 * tw)); });
+    if (see > 0 && M5.phase === 'tim') SPARK5.forEach(([wx, dy, ph]) => { const sx = wx - M5.cam; if (sx < -20 || sx > W + 20) return; const tw = 0.5 + 0.5 * Math.sin(now * 0.005 + ph); if (co20('d5')) { mem20(c, sx, gY5(wx) + dy, 24, '255,226,160', see * (0.18 + 0.3 * tw), 0.7); starAt(c, sx, gY5(wx) + dy, 5.4, see * (0.65 + 0.35 * tw)); return; } starAt(c, sx, gY5(wx) + dy, 3, see * (0.45 + 0.55 * tw)); });
     if (see > 0.5) M5.seen = 1;
     // bé tím (khi kéo cây: cây nằm sau lưng, bé ngả người về trước như đang gồng kéo)
     const ex = ex0, ey = ey0, bob = walking ? -Math.abs(Math.sin(M5.step)) * 4 : 0;
@@ -213,11 +216,12 @@ SC.rung = {
     const wob = M5.phase === 'om' && !M5.tip ? Math.sin(now * 0.004 + 0.4) * 0.07 * M5.hug : M5.tip > 0 ? -0.14 * M5.tip + (walking ? Math.sin(M5.step) * 0.03 : 0) : 0;
     c.save(); c.translate(ex, ey + bob); c.rotate(wob);
     drawEm(c, 0, 0, 1, { look: M5.tip > 0 ? -0.6 : M5.phase === 'om' ? -0.7 : (M5.tx < M5.wx ? -0.5 : 0.5), step: walking ? M5.step : 0, wind: 0.2, lit: 0.4, armDir: -1, closed: M5.snowHead > 0 && now - M5.snowAt < 1400 });
-    if (M5.snowHead > 0) { const k = smooth(0, 0.25, (now - M5.snowAt) / 1000); blob(c, curve([[-30, -100 + (1 - k) * -80], [-14, -118 + (1 - k) * -80], [8, -120 + (1 - k) * -80], [28, -106 + (1 - k) * -80], [20, -96 + (1 - k) * -80], [-22, -94 + (1 - k) * -80]], true, 5), P5.snowLit, 2.2, INK, 3, 5); } // mảng tuyết đổ ụp trên đầu
+    if (M5.snowHead > 0) { const k = smooth(0, 0.25, (now - M5.snowAt) / 1000); if (co20('d5')) lop9(c, 'e5chom', 0, -103 - (1 - k) * 80); else blob(c, curve([[-30, -100 + (1 - k) * -80], [-14, -118 + (1 - k) * -80], [8, -120 + (1 - k) * -80], [28, -106 + (1 - k) * -80], [20, -96 + (1 - k) * -80], [-22, -94 + (1 - k) * -80]], true, 5), P5.snowLit, 2.2, INK, 3, 5); } // mảng tuyết đổ ụp trên đầu
     c.restore();
     // ngọn đèn: che tay thì tối lại
     const lanX = ex + 46, lanY = ey - 36 + Math.sin(now * 0.004) * 2;
     if (M5.phase !== 'mang') { inkLine(c, [[ex + 30, ey - 42], [lanX, lanY - 24]], 2.2); drawLantern(c, lanX, lanY, 1, '255,196,110', 0.9 - M5.dim * 0.6); if (M5.dim > 0.05) { c.globalAlpha = M5.dim; blob(c, curve(oval(lanX - 4, lanY - 6, 16, 12, 10), true, 3), '#6b4fa6', 2.2, INK, 2, 3); c.globalAlpha = 1; } } // bàn tay che đèn
+    if (co20('d5')) tuyetBay20(c, now);
     const lr = M5.phase === 'mang' ? 200 : 260 * (1 - M5.dim * 0.65);
     darkness(c, 0.5 + deep * 0.3 + M5.dim * 0.22, [{ x: lanX, y: lanY, r: lr, a: 0.95 }, { x: 900, y: -200, r: 800, a: 0.35 * (1 - deep) }, { x: fsx, y: fgy - 170, r: 300 * tk, a: 0.6 }], '6,8,26');
     vignette(c, 0.6); grain(c, 0.45);
@@ -225,7 +229,7 @@ SC.rung = {
   down(p) {
     const ex = M5.wx - M5.cam, ey = gY5(M5.wx);
     if (M5.canHug && M5.phase === 'thay' && Math.abs(p[0] - (FIR_X - M5.cam)) < 190 && p[1] < gY5(FIR_X) + 40 && p[1] > gY5(FIR_X) - 380) { M5.holdTree = performance.now(); return; }
-    if (M5.phase === 'tim' && dist(p, [ex + 46, ey - 36]) < 70) { M5.dimT = M5.dimT > 0.5 ? 0 : 1; nudge(); return; }
+    if (M5.phase === 'tim' && dist(p, [ex + 46, ey - 36]) < 70 * TAY) { M5.dimT = M5.dimT > 0.5 ? 0 : 1; nudge(); return; }
     M5.hold = p;
   },
   move(p, b) { if (b && !M5.holdTree) M5.hold = p; },
@@ -235,11 +239,12 @@ SC.rung = {
     return false;
   },
   hugTree() {
-    M5.phase = 'om'; M5.canHug = false; hintsOff();
+    M5.phase = 'om'; M5.canHug = false; hintsOff(); keQua('M5-04');
     const w0 = M5.wx, t0 = performance.now();
     const tk = () => { const u = Math.min(1, (performance.now() - t0) / 1400); M5.wx = lerp(w0, FIR_X + 52, ease(u)); M5.step += 0.12; M5.hug = smooth(0.5, 1, u); if (u < 1) requestAnimationFrame(tk); else creakTree(); }; tk();
     (async () => {
-      await waitMs(1200); ke('M5-05'); await waitMs(FAST ? 600 : 4300); M5.snowHead = 1; M5.snowAt = performance.now(); snowPlop(); await new Promise((ok) => { const f = () => (keRanh() ? ok() : setTimeout(f, 100)); f(); }); await waitMs(400);
+      await waitMs(1200); await new Promise((ok) => ke('M5-05', null, { ngay: 1, khi: { 1: () => setTimeout(ok, FAST ? 100 : 1900) } })); // tuyết đổ ụp đúng lúc lời kể tới chữ ấy
+      M5.snowHead = 1; M5.snowAt = performance.now(); snowPlop(); await keDoiRanh(); await waitMs(400);
       const t1 = performance.now(); creakTree(); burst(ac.currentTime + 0.9, 0.5, 'lowpass', 600, 0.8, 0.2); // cây ngả xuống tuyết
       await new Promise((ok) => { const f = () => { M5.tip = Math.min(1, (performance.now() - t1) / 1300); if (M5.tip < 1) requestAnimationFrame(f); else ok(); }; f(); });
       M5.phase = 'mang'; M5.canWalk = true; hints(['kéo cây thông về căn nhà gỗ bên trái'], 3);
@@ -249,7 +254,7 @@ SC.rung = {
 SC.rung.tap = function () {};
 // khi đã mang cây tới cửa nhà gỗ
 const _rungDraw = SC.rung.draw;
-SC.rung.draw = function (c, now, dt) { _rungDraw.call(this, c, now, dt); if (M5.phase === 'mang' && M5.wx < CABIN_X + 60 && !M5.said.nha) { M5.said.nha = 1; M5.canWalk = false; hintsOff(); (async () => { await keP('M5-06'); go('nha', 1800); })(); } };
+SC.rung.draw = function (c, now, dt) { _rungDraw.call(this, c, now, dt); if (M5.phase === 'mang' && M5.wx < CABIN_X + 60 && !M5.said.nha) { M5.said.nha = 1; M5.canWalk = false; hintsOff(); (async () => { await keP('M5-06', { ngay: 1 }); go('nha', 1800); })(); } };
 
 function drawCabinOut(c, x, y, now) { // nhà gỗ súc nhìn từ ngoài: vách gỗ ngang, mái dốc phủ tuyết, cửa sổ sáng
   const w = 380, h = 230;
@@ -274,9 +279,9 @@ const WIN5 = { x: 120, y: 110, w: 300, h: 250 };
 function frostInit() { const [cv, c] = layer(WIN5.w, WIN5.h); N5.frost = cv; N5.fc = c; c.fillStyle = 'rgba(214,224,246,0.92)'; c.fillRect(0, 0, WIN5.w, WIN5.h); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.2; for (let i = 0; i < 40; i++) { const x = Math.random() * WIN5.w, y = Math.random() * WIN5.h; c.beginPath(); for (let k = 0; k < 6; k++) { const a = (k / 6) * 6.283; c.moveTo(x, y); c.lineTo(x + Math.cos(a) * 9, y + Math.sin(a) * 9); } c.stroke(); } N5.clear = 1; }
 SC.nha = {
   enter() {
-    N5.t0 = performance.now(); frostInit(); if (A5.wind) ramp(A5.wind.g.gain, 0.006, 3);
+    if (!BG5) bakeM5(); N5.t0 = performance.now(); frostInit(); if (A5.wind) ramp(A5.wind.g.gain, 0.006, 3);
     if (!A5.fire) { A5.fire = loopNoise(0.0001, 'bandpass', 1800, 0.6, 1); ramp(A5.fire.g.gain, 0.012, 3); }
-    (async () => { await waitMs(1400); await keP('M5-07'); await waitMs(600); await keP('M5-08'); N5.ready = true; hints(['kéo nến từ hộp gỗ gắn lên đầu cành', 'giữ tay lên ô kính để lau sương, nhìn lại trời sao', 'nến chỉ sáng ở những đầu cành từng có sao đậu'], 8); })();
+    (async () => { await waitMs(1400); await keP('M5-07'); await waitMs(600); await keP('M5-08', { khi: { 0: () => { N5.ready = true; } } }); if (!N5.done && !N5.drag) hints(['kéo nến từ hộp gỗ gắn lên đầu cành', 'giữ tay lên ô kính để lau sương, nhìn lại trời sao', 'nến chỉ sáng ở những đầu cành từng có sao đậu'], 8); })();
   },
   draw(c, now, dt) {
     const t = (now - N5.t0) / 1000;
@@ -286,9 +291,10 @@ SC.nha = {
     if (N5.fc && Math.random() < dt * 2) { N5.fc.globalCompositeOperation = 'source-over'; N5.fc.fillStyle = 'rgba(214,224,246,0.06)'; N5.fc.fillRect(0, 0, WIN5.w, WIN5.h); }
     if (N5.wipe && N5.fc) { N5.fc.globalCompositeOperation = 'destination-out'; const g = N5.fc.createRadialGradient(N5.wipe[0] - WIN5.x, N5.wipe[1] - WIN5.y, 0, N5.wipe[0] - WIN5.x, N5.wipe[1] - WIN5.y, 80); g.addColorStop(0, 'rgba(0,0,0,.5)'); g.addColorStop(1, 'rgba(0,0,0,0)'); N5.fc.fillStyle = g; N5.fc.fillRect(0, 0, WIN5.w, WIN5.h); N5.fc.globalCompositeOperation = 'source-over'; }
     // ---- phòng gỗ ----
+    const moi = co20('d5'); if (!moi) {
     c.fillStyle = P5.room; c.fillRect(-400, -400, W + 800, H + 800);
     for (let r = 0; r < 20; r++) { const ly = -40 + r * 46; paint(c, curve([[-60, ly + 3], [W + 60, ly], [W + 60, ly + 40], [-60, ly + 43]], true, 2), r % 2 ? P5.log : P5.logLit); inkLine(c, [[-60, ly + 42], [W + 60, ly + 40]], 3, P5.chink, r); inkLine(c, [[-60, ly + 44], [W + 60, ly + 42]], 1.6, INK, r); }
-    paint(c, [[-400, FL5], [W + 400, FL5], [W + 400, H + 400], [-400, H + 400]], '#4a2e1c'); for (let q = 0; q < 14; q++) inkLine(c, [[q * 130 - 40, FL5], [q * 130 - 160, H + 20]], 2, '#2a180e', q); inkLine(c, [[-60, FL5], [W + 60, FL5]], 3, INK); // sàn ván
+    paint(c, [[-400, FL5], [W + 400, FL5], [W + 400, H + 400], [-400, H + 400]], '#4a2e1c'); for (let q = 0; q < 14; q++) inkLine(c, [[q * 130 - 40, FL5], [q * 130 - 160, H + 20]], 2, '#2a180e', q); inkLine(c, [[-60, FL5], [W + 60, FL5]], 3, INK); } // sàn ván
     // cửa sổ: trời sao ngoài kia (chòm sao giống hệt trên cây thông), sương phủ
     const wx = WIN5.x, wy = WIN5.y, ww = WIN5.w, wh = WIN5.h;
     c.save(); c.beginPath(); c.rect(wx, wy, ww, wh); c.clip();
@@ -302,12 +308,13 @@ SC.nha = {
     if (gu < 1) { const gx = lerp(wx + 230, wx + 20, gu), gy = wy + wh - 36, sc = lerp(0.5, 0.36, gu); drawGac(c, gx, gy, sc, { look: -1, litSide: -1, step: now * 0.008 }); drawLantern(c, gx - 26 * sc, gy - 70 * sc, sc, '255,170,205', 1); drawTuft(c, gx - 6 * sc, gy - 134 * sc - 2, sc, smooth(2.2, 2.5, t) * (1 - smooth(3.2, 3.6, t))); }
     c.globalAlpha = 1 - N5.clear; c.drawImage(N5.frost, wx, wy); c.globalAlpha = 1;
     c.restore();
+    if (moi) { lop9(c, 'e5phong'); [[520, 0], [760, 1], [1180, 2]].forEach(([hx, q]) => { c.save(); c.translate(hx, 104); c.rotate(Math.sin(now * 0.0011 + q) * 0.05); lop9(c, 'e5thao' + q); c.restore(); }); } else {
     boxInk(c, wx, wy + wh, ww, wh, 'rgba(0,0,0,0)', 4); inkLine(c, [[wx + ww / 2, wy], [wx + ww / 2, wy + wh]], 6, P5.logSh); inkLine(c, [[wx, wy + wh / 2], [wx + ww, wy + wh / 2]], 6, P5.logSh); boxInk(c, wx - 16, wy + wh + 18, ww + 32, 18, P5.logLit, 2.4);
     // xà ngang trên trần, treo vài bó thảo mộc phơi khô
     boxInk(c, -40, 46, W + 80, 46, P5.logSh, 3); inkLine(c, [[-40, 30], [W + 40, 28]], 2, P5.chink);
     [[520, 0], [760, 1], [1180, 2]].forEach(([hx, q]) => { const sw = Math.sin(now * 0.0011 + q) * 0.04; c.save(); c.translate(hx, 46); c.rotate(sw); inkLine(c, [[0, 0], [0, 34]], 1.6, '#c8b088'); for (let m = 0; m < 7; m++) inkLine(c, curve([[0, 34], [(m - 3) * 5, 60], [(m - 3) * 8, 92 + (m % 3) * 8]], false, 4), 3, m % 2 ? '#6a7a4a' : '#8a8a5a', m + q); boxInk(c, -7, 42, 14, 8, '#a8443c', 1.4); c.restore(); });
     // lò sưởi xây đá: miệng vòm, củi, lửa ba lớp
-    const fx = 1380, fy = FL5;
+    } const fx = 1380, fy = FL5; if (moi) lo5(c, now); else {
     { const body = [[fx - 160, fy], [fx - 150, fy - 340], [fx + 150, fy - 340], [fx + 160, fy]]; paint(c, body, '#5c5668');
       within(c, body, () => { for (let r = 0; r < 9; r++) for (let q = 0; q < 6; q++) { const sx = fx - 170 + q * 62 + (r % 2) * 31, sy = fy - 18 - r * 38; blob(c, curve(oval(sx, sy, 28, 16, 10, 0.08, r * 7 + q), true, 3), ['#6a6478', '#5a5468', '#726c80'][(r + q) % 3], 1.6, '#3a3446', r + q, 3); } });
       edges(c, body, 3, INK, false); boxInk(c, fx - 180, fy - 330, 360, 24, '#6a4630', 2.6); }
@@ -323,28 +330,28 @@ SC.nha = {
     });
     for (let q = 0; q < 4; q++) { const u = (now * 0.0006 + q * 0.27) % 1; c.globalAlpha = (1 - u) * 0.9; paint(c, curve(oval(fx - 30 + q * 20 + Math.sin(u * 9 + q) * 14, fy - 90 - u * 90, 2, 2, 6), true, 2), '#ffcf70'); } c.globalAlpha = 1;
     halo(c, fx, fy - 60, 300, '255,140,60', 0.32 + 0.06 * Math.sin(now * 0.011) * Math.sin(now * 0.0037));
-    { const rug = curve(oval(T5.x - 60, FL5 + 32, 330, 34, 18), true, 4); paint(c, rug, '#7a3a34'); within(c, rug, () => { for (let q = -6; q <= 6; q++) { c.globalAlpha = 0.6; inkLine(c, [[T5.x - 60 + q * 50, FL5 - 10], [T5.x - 60 + q * 50 + 8, FL5 + 80]], 10, q % 2 ? '#c8a070' : '#5a6a8a', q, false); } c.globalAlpha = 1; }); inkLine(c, rug, 2.4, INK, 5, false); }
+    { const rug = curve(oval(T5.x - 60, FL5 + 32, 330, 34, 18), true, 4); paint(c, rug, '#7a3a34'); within(c, rug, () => { for (let q = -6; q <= 6; q++) { c.globalAlpha = 0.6; inkLine(c, [[T5.x - 60 + q * 50, FL5 - 10], [T5.x - 60 + q * 50 + 8, FL5 + 80]], 10, q % 2 ? '#c8a070' : '#5a6a8a', q, false); } c.globalAlpha = 1; }); inkLine(c, rug, 2.4, INK, 5, false); } }
     const { x: tx, y: ty, h: th } = T5;
-    c.save(); c.translate(tx, ty - 50); c.drawImage(BG5.firAm, -230 * (th / 560), -630 * (th / 560), 460 * (th / 560), 640 * (th / 560)); c.restore();
-    { const bk = [[tx - 62, ty - 62], [tx + 62, ty - 62], [tx + 50, ty + 46], [tx - 50, ty + 46]]; paint(c, bk, '#8a5a36'); within(c, bk, () => { for (let q = -3; q <= 3; q++) inkLine(c, [[tx + q * 18, ty - 64], [tx + q * 15, ty + 48]], 1.4, '#5a3a24', q, false); paint(c, [[tx + 20, ty - 70], [tx + 70, ty - 70], [tx + 60, ty + 50], [tx + 16, ty + 50]], 'rgba(40,20,10,.35)'); }); edges(c, bk, 2.6);
+    c.save(); c.translate(tx, ty - 50); if (moi) { c.rotate(0.004 * Math.sin(now / 1400)); lop9(c, 'e5thongk', 0, 0, th / 560); } else c.drawImage(BG5.firAm, -230 * (th / 560), -630 * (th / 560), 460 * (th / 560), 640 * (th / 560)); c.restore();
+    if (moi) lop9(c, 'e5xo', tx, ty); else { const bk = [[tx - 62, ty - 62], [tx + 62, ty - 62], [tx + 50, ty + 46], [tx - 50, ty + 46]]; paint(c, bk, '#8a5a36'); within(c, bk, () => { for (let q = -3; q <= 3; q++) inkLine(c, [[tx + q * 18, ty - 64], [tx + q * 15, ty + 48]], 1.4, '#5a3a24', q, false); paint(c, [[tx + 20, ty - 70], [tx + 70, ty - 70], [tx + 60, ty + 50], [tx + 16, ty + 50]], 'rgba(40,20,10,.35)'); }); edges(c, bk, 2.6);
       [ty - 44, ty + 26].forEach((by, q) => { const ww = 60 - (by - ty + 62) * 0.11; inkLine(c, [[tx - ww, by], [tx + ww, by]], 6, '#3a3640', q); inkLine(c, [[tx - ww + 4, by - 2], [tx + ww - 4, by - 2]], 1.4, '#8a86a0', q); });
       paint(c, curve(oval(tx, ty - 62, 62, 9, 12), true, 3), '#4a3020'); }
     // đầu cành (đích gắn nến) và nến đã gắn
     const tip = (k) => tipXY(tx, ty - 50, th, k);
     TIPS.forEach((_, k) => { if (!k) return; const [px, py] = tip(k); if (N5.drag && !N5.placed[k]) { c.globalAlpha = 0.35 + 0.2 * Math.sin(now * 0.008 + k); paint(c, curve(oval(px, py - 4, 7, 5, 8), true, 2), '#fff0c8'); c.globalAlpha = 1; } });
-    const candle = (px, py, lit, col = P5.glow) => { boxInk(c, px - 4, py, 8, 22, '#efe4c8', 1.4); if (lit > 0) { halo(c, px, py - 30, 40 * lit, col, 0.6 * lit); paint(c, curve([[px, py - 40], [px + 5, py - 28], [px, py - 22], [px - 5, py - 28]], true, 4), `rgba(255,${col === P5.glow ? 214 : 170},${col === P5.glow ? 150 : 205},${lit})`); } };
+    const candle = (px, py, lit, col = P5.glow) => { if (moi) { lop9(c, 'e5nen', px, py - 20); ngonNen20(c, px, py - 26, lit, now, col !== P5.glow); return; } boxInk(c, px - 4, py, 8, 22, '#efe4c8', 1.4); if (lit > 0) { halo(c, px, py - 30, 40 * lit, col, 0.6 * lit); paint(c, curve([[px, py - 40], [px + 5, py - 28], [px, py - 22], [px - 5, py - 28]], true, 4), `rgba(255,${col === P5.glow ? 214 : 170},${col === P5.glow ? 150 : 205},${lit})`); } };
     { const [px, py] = tip(0); candle(px, py - 2, 0.9 + 0.1 * Math.sin(now * 0.02), '255,170,205'); } // ngọn nến hồng cháy sẵn
     Object.keys(N5.placed).forEach((k) => { const [px, py] = tip(+k), v = N5.placed[k]; candle(px, py - 2, v.ok ? 0.85 + 0.15 * Math.sin(now * 0.015 + +k) : 0); if (!v.ok) { const u = (now - v.at) / 1000; if (u > 0.9) { N5.fall.push({ x: px, y: py, t0: now }); delete N5.placed[k]; N5.cand++; } } });
     N5.fall = N5.fall.filter((f) => { const u = (now - f.t0) / 1000; if (u > 0.8) return false; const fx2 = lerp(f.x, BOX5[0], ease(u / 0.8)), fy2 = lerp(f.y, BOX5[1] - 30, ease(u / 0.8)) - Math.sin(u / 0.8 * Math.PI) * 80; candle(fx2, fy2, 0); return true; });
     // hộp nến gỗ
-    boxInk(c, BOX5[0] - 74, BOX5[1] + 70, 30, 62, P5.logSh, 2.4); boxInk(c, BOX5[0] + 44, BOX5[1] + 70, 30, 62, P5.logSh, 2.4); // ghế đẩu
-    boxInk(c, BOX5[0] - 96, BOX5[1] + 10, 192, 20, P5.logLit, 2.6);
-    for (let k = 0; k < N5.cand - (N5.drag ? 1 : 0); k++) { const cx2 = BOX5[0] - 50 + k * 20, cy2 = BOX5[1] - 22 + (k % 2) * 3; c.save(); c.translate(cx2, cy2); c.rotate((k - 2.5) * 0.05); boxInk(c, -5, 0, 10, 40, '#efe4c8', 1.4); inkLine(c, [[0, -40], [1, -47]], 1.6, '#2a2020'); c.restore(); }
-    { const bx = BOX5[0], by = BOX5[1]; const fr = [[bx - 72, by - 10], [bx + 72, by - 10], [bx + 72, by - 44], [bx - 72, by - 44]]; paint(c, fr, '#7a5236'); inkLine(c, [[bx - 72, by - 27], [bx + 72, by - 27]], 1.4, '#4a2f20'); edges(c, fr, 2.4); } // hộp gỗ đựng nến
+    if (moi) lop9(c, 'e5ghe', BOX5[0], BOX5[1]); else { boxInk(c, BOX5[0] - 74, BOX5[1] + 70, 30, 62, P5.logSh, 2.4); boxInk(c, BOX5[0] + 44, BOX5[1] + 70, 30, 62, P5.logSh, 2.4); // ghế đẩu
+    boxInk(c, BOX5[0] - 96, BOX5[1] + 10, 192, 20, P5.logLit, 2.6); }
+    for (let k = 0; k < N5.cand - (N5.drag ? 1 : 0); k++) { const cx2 = BOX5[0] - 50 + k * 20, cy2 = BOX5[1] - 22 + (k % 2) * 3; c.save(); c.translate(cx2, cy2); c.rotate((k - 2.5) * 0.05); if (moi) { lop9(c, 'e5nend', 0, -42); c.restore(); continue; } boxInk(c, -5, 0, 10, 40, '#efe4c8', 1.4); inkLine(c, [[0, -40], [1, -47]], 1.6, '#2a2020'); c.restore(); }
+    if (moi) lop9(c, 'e5hop', BOX5[0], BOX5[1]); else { const bx = BOX5[0], by = BOX5[1]; const fr = [[bx - 72, by - 10], [bx + 72, by - 10], [bx + 72, by - 44], [bx - 72, by - 44]]; paint(c, fr, '#7a5236'); inkLine(c, [[bx - 72, by - 27], [bx + 72, by - 27]], 1.4, '#4a2f20'); edges(c, fr, 2.4); } // hộp gỗ đựng nến
     if (N5.drag) candle(N5.drag[0], N5.drag[1] - 10, 0);
     // bé tím đứng cạnh cây (mảng tuyết trên đầu tan dần)
     drawEm(c, 640, FL5, K5, { look: 0.5, lit: 0.5, closed: N5.done && Math.sin(now * 0.002) > 0.6 });
-    const melt = 1 - smooth(0, 8, t); if (melt > 0) { c.globalAlpha = melt; blob(c, curve([[598, 536], [622, 510], [656, 508], [684, 528], [672, 540], [608, 542]], true, 5), P5.snowLit, 2.2, INK, 3, 5); c.globalAlpha = 1; }
+    const melt = 1 - smooth(0, 8, t); if (melt > 0) { c.globalAlpha = melt; if (moi) lop9(c, 'e5chom', 641, 529, 1.35); else blob(c, curve([[598, 536], [622, 510], [656, 508], [684, 528], [672, 540], [608, 542]], true, 5), P5.snowLit, 2.2, INK, 3, 5); c.globalAlpha = 1; }
     // cây sáng trọn
     if (N5.done) { N5.glow = Math.min(1, N5.glow + dt * 0.4); halo(c, tx, ty - th * 0.5, 520 * N5.glow, '255,214,150', 0.35 * N5.glow); }
     const lights = [{ x: fx, y: fy - 80, r: 520, a: 0.9 }, { x: tx, y: ty - th * 0.85, r: 200 + 420 * N5.glow, a: 0.9 }, { x: wx + ww / 2, y: wy + wh / 2, r: 260, a: 0.6 }];
@@ -368,14 +375,14 @@ SC.nha = {
     if (ok) {
       candleOn([76, 79, 83, 86, 88][Object.values(N5.placed).filter((v) => v.ok).length - 1] || 88);
       const n = Object.values(N5.placed).filter((v) => v.ok).length;
-      if (n === 1 && keRanh()) ke('M5-09');
+      if (n === 1) ke('M5-09');
       if (n === SAO.length - 1) this.finish();
     } else { const t = ac.currentTime; tone(t, 220, 200, 0.03, 0.3, 'triangle'); hints(['ngoài trời, chỗ này không có sao… lau ô kính nhìn lại xem'], 2); }
     return true;
   },
   finish() {
-    N5.done = 1; hintsOff();
-    (async () => { await waitMs(900); N5.mus = playMus('dreamsand-miracles', 0.6, 3); await keP('M5-10'); await waitMs(5000); go('het5', 2200); })();
+    N5.done = 1; hintsOff(); keQua('M5-09');
+    (async () => { await waitMs(900); N5.mus = playMus('dreamsand-miracles', 0.6, 3); await keP('M5-10', { ngay: 1 }); await waitMs(5000); go('het5', 2200); })();
   },
 };
 
@@ -384,7 +391,7 @@ SC.het5 = {
   enter() { this.t0 = performance.now(); this.r = []; hushAll(A5, 4); (async () => { await waitMs(1600); ke('M5-11'); })(); LUU.set('m5', Date.now()); },
   draw(c, now, dt) {
     const t = (now - this.t0) / 1000;
-    c.fillStyle = '#0d0a14'; c.fillRect(-400, -400, W + 800, H + 800);
+    banSach20(c);
     c.save(); c.translate(SX, 0); c.scale(-1, 1); endPaper(c, 0, PY0 - 14, PW + 16, PY1 - PY0 + 28); c.restore();
     drawPage(c, -1); drawPage(c, 1);
     const ln = (s, at, y, size, a = 0.85, font = HAND) => text(c, s, SX - PW / 2, y, size, a * smooth(at, at + 1.2, t), 'center', '58,40,34', font);
@@ -396,12 +403,14 @@ SC.het5 = {
     ln('Từ đó có cây thông Giáng sinh thắp đèn.', 3.8, PY0 + 366, 25);
     // trang phải: cây thông nến sáng, màu nước
     const k = smooth(1, 4.5, t), hx = SX + PW / 2, hy = PY1 - 120;
+    if (!tranh20(c, 'het5', t, now)) {
     c.globalAlpha = k;
     if (!SC.het5.cay) { const [cv, cc] = layer(460, 640); firTree(cc, 230, 630, 560, { snow: 0 }); SC.het5.cay = cv; }
     const ch = 360, cs = ch / 560; c.globalAlpha = k * 0.82; c.drawImage(SC.het5.cay, hx - 230 * cs, hy - 630 * cs, 460 * cs, 640 * cs); // màu nước trên giấy
     blob(c, [[hx - 34, hy + 22], [hx + 34, hy + 22], [hx + 28, hy - 6], [hx - 28, hy - 6]], '#a07050', 2, PAPER_INK, 9, 1); c.globalAlpha = k;
     SAO.forEach((kk, j) => { const [px, py] = tipXY(hx, hy, ch, kk); const lt = smooth(4.5 + j * 0.5, 5.2 + j * 0.5, t); halo(c, px, py - 12, 30, kk === 0 ? '255,170,205' : '255,214,150', 0.7 * lt); boxInk(c, px - 3, py + 2, 6, 14, '#f4ead2', 1.2); c.globalAlpha = k * lt; paint(c, curve(oval(px, py - 18, 3.4, 6.5, 8), true, 2), kk === 0 ? '#ff9ac0' : '#ffd890'); c.globalAlpha = k; });
     c.globalAlpha = 1;
+    }
     darkness(c, 0.45, [{ x: 160, y: 520, r: 620, a: 0.85 }, { x: SX, y: 430, r: 820, a: 0.9 }], '6,4,12');
     if (t > 16) {
       const a = smooth(16, 17.2, t), yb = Math.min(H, keView().bot) - 30;

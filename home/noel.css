@@ -1,0 +1,109 @@
+/* GIÁNG SINH Ở TRANG CHỦ. noel.js bật lớp "noel" (cả trang thành giấy gói quà đỏ, đèn chưa sáng); giải xong câu đố thì thêm "sang" (đèn bật hết). */
+body.noel {
+  --bg: #57112A !important; --surface: #6B1A33 !important; --line: rgba(255, 214, 140, .3) !important; --ink: #FFF4E0 !important; --muted: #F2C9BC !important;
+  --card: #8E1F36 !important; --card-ink: #FFF4E0 !important; --card-muted: #F9D2BF !important; --accent-ink: #FFD98C !important; --pink: #FF9FB4 !important; --chip: rgba(84, 14, 36, .86) !important;
+  --t-music: #E9B351 !important; --t-music-ink: #5C0F22 !important; --t-letter: #A32039 !important; --t-letter-ink: #FFE9D8 !important; --t-album: #1B5A45 !important; --t-album-ink: #D6F5E2 !important; --t-gift: #6B1A33 !important; --t-gift-ink: #FFD98C !important; --t-game: #1B5A45 !important; --t-game-ink: #D6F5E2 !important; --t-old: #7A4A14 !important; --t-old-ink: #FFE7B8 !important;
+  background: #3A0A1A;
+}
+body.noel-nha .scene { height: calc(min(120vw, 74vh, 660px) + 46px); background: #0D1130; }
+body.noel-nha .scene > svg { display: none; }
+body.nb-yen .news, body.nb-yen .tram, body.nb-yen .ask, body.nb-yen .sn19, body.nb-yen .tg { display: none !important; }
+body.nb-dung { overflow: hidden; }
+.nb { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: pointer; }
+
+/* ===== nền giấy gói quà ===== */
+body.noel-nha .sheet-main { margin-top: -30px; padding: 74px 20px calc(var(--safe-bottom) + 28px); padding-bottom: calc(56.5vw + var(--safe-bottom)); border-radius: 0; color: var(--ink); background: none; z-index: 0; overflow-x: clip; }
+@supports not (overflow-x: clip) { body.noel { overflow-x: hidden; } }
+@media (min-width: 560px) { body.noel-nha .sheet-main { padding-bottom: calc(316px + var(--safe-bottom)); } }
+.nb-hai { display: none; position: absolute; left: calc(50% - 50vw); width: 100vw; top: -40px; height: calc(100% + 100px); overflow: hidden; } .nb-ben { position: absolute; top: 40px; width: 560px; aspect-ratio: 390 / 104; background: 50% 0 / 100% 100% no-repeat; }
+@media (min-width: 561px) { /* màn rộng: giấy gói và dây thông chạy hết bề ngang */
+  body.noel-nha { overflow-x: clip; } body.noel-nha .sheet-main { overflow-x: visible; } body.noel-nha .sheet-main > .nb-nen { left: calc(50% - 50vw); right: calc(50% - 50vw); }
+  body.noel-nha .sheet-main > .nb-vong { clip-path: none; } .nb-hai { display: block; }
+  .nb-chan { -webkit-mask: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); mask: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); }
+}
+body.noel-nha .sheet-main > * { position: relative; }
+body.noel-nha .sheet-main > .nb-nen, body.noel-nha .sheet-main > .nb-nap, body.noel-nha .sheet-main > .nb-vong, body.noel-nha .sheet-main > .nb-chan { position: absolute; pointer-events: none; }
+.nb-nen { left: 0; right: 0; top: -60px; bottom: 0; z-index: -1; background: radial-gradient(120% 460px at 50% 40px, rgba(214, 58, 84, .5), rgba(214, 58, 84, 0) 72%), var(--nb-giay, none) 50% 0 / 236px 236px, linear-gradient(180deg, #7A1933 0, #64142C 38%, #4B0E22 100%); }
+body.noel-nha h1 { color: #FFF1D2; text-shadow: 0 2px 12px rgba(48, 0, 20, .5); }
+.nb-vong { left: 0; right: 0; top: -38px; aspect-ratio: 390 / 104; background: 50% 0 / 100% 100% no-repeat; z-index: 2; clip-path: inset(-40px 0 -60px 0); }
+body.noel .nb-vong svg { position: absolute; inset: 0; width: 100%; height: 100%; stroke: none; overflow: visible; }
+.nb-vong .bat { opacity: 0; transition: opacity 1.2s; } .nb-vong .bong.do .bat { opacity: 1; }
+.nb-vong i { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: radial-gradient(circle, var(--m), transparent 64%); opacity: 0; transition: opacity 1.2s; }
+.nb-vong i.do { opacity: .66; animation: nb-nhay 2.9s ease-in-out infinite alternate; }
+@keyframes nb-nhay { 55% { opacity: .74; } to { opacity: .24; } }
+.nb-nap { left: 0; top: 0; width: 100%; z-index: 1; }
+.nb-chan { left: 0; right: 0; bottom: 0; aspect-ratio: 390 / 220; background: 50% 100% / 100% 100% no-repeat; filter: brightness(.5) saturate(.7); transition: filter 3.2s ease .6s; }
+body.sang .nb-chan { filter: none; }
+.nb-chan i { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(255, 236, 180, .95), rgba(255, 200, 110, .34) 34%, transparent 68%); opacity: 0; transition: opacity 2s; } body.sang .nb-chan i { opacity: .8; animation: nb-nhay 2.6s ease-in-out infinite alternate; }
+.nb-tuyet { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+
+/* ===== thẻ: nhung đỏ, nhung xanh thông, chỉ vàng ===== */
+body.noel .story-card, body.noel .game-card, body.noel .song-row, body.noel .tile { border: 0; box-shadow: inset 0 0 0 1px rgba(255, 218, 146, .5), inset 0 0 0 4px rgba(60, 0, 20, .16), inset 0 0 0 5px rgba(255, 218, 146, .16), 0 9px 20px rgba(36, 0, 16, .42); }
+body.noel .story-card { background: radial-gradient(130% 150% at 18% 0, #D23A54 0, #A32039 46%, #74102A 100%); }
+body.noel .story-card .story-thumb { background: linear-gradient(150deg, #FFE9AE, #E0A43C); color: #5C0F22; box-shadow: 0 3px 8px rgba(40, 0, 16, .4); }
+body.noel .story-bar span { background: linear-gradient(90deg, #FFC45E, #FFF0B8); }
+body.noel .game-card { background: radial-gradient(130% 150% at 18% 0, #2F8262 0, #1B5A45 48%, #0E3A2F 100%); }
+body.noel .game-card .eyebrow { color: #C9EBD6; } body.noel .game-card + .game-card { background: radial-gradient(130% 150% at 18% 0, #C2334C 0, #8F1B33 48%, #640D24 100%); } body.noel .game-card + .game-card .eyebrow { color: var(--card-muted); }
+body.noel .go, body.noel .game-card .go { background: linear-gradient(150deg, #FFF0BE, #E7AE48); color: #6A1026; box-shadow: 0 3px 8px rgba(40, 0, 16, .38); }
+body.noel .song-row { background: radial-gradient(130% 170% at 14% 0, #7C2A66 0, #561A4A 50%, #38102F 100%); } body.noel .song-row .eyebrow { color: #EBC3E0; }
+body.noel .round-btn { background: linear-gradient(150deg, #FFF0BE, #E7AE48); color: #6A1026; }
+body.noel .tiles { gap: 15px 10px; }
+body.noel .tile { min-height: 118px; padding: 0 4px 11px; justify-content: flex-end; gap: 7px; font-size: 14px; color: #FFF4DA; text-shadow: 0 1px 4px rgba(30, 0, 14, .5); }
+body.noel .t-music, body.noel .t-game { background: radial-gradient(120% 130% at 22% 0, #2F8262 0, #1B5A45 50%, #0E3A2F 100%); }
+body.noel .t-letter, body.noel .t-gift { background: radial-gradient(120% 130% at 22% 0, #CF3850 0, #9C1E37 50%, #6C0F28 100%); }
+body.noel .t-album, body.noel .t-old { background: radial-gradient(120% 130% at 22% 0, #E2AC4C 0, #A8691E 52%, #704008 100%); }
+/* mỗi biểu tượng quen thuộc nằm trong một quả châu treo dưới mái tuyết, đung đưa nhẹ: dây vàng, khoen, chụp vàng, thuỷ tinh */
+body.noel .tile svg { width: 54px; height: 79px; padding: 39px 14px 14px; stroke-width: 2.1; color: var(--c4); transform-origin: 50% 0; animation: nb-lac 4.4s ease-in-out infinite; filter: drop-shadow(0 5px 5px rgba(28, 0, 14, .5));
+  background: radial-gradient(ellipse 8px 4.6px at 17px 40px, rgba(255, 255, 255, .95) 0 34%, rgba(255, 255, 255, 0) 100%), radial-gradient(ellipse 4px 7px at 43px 63px, rgba(255, 255, 255, .34), rgba(255, 255, 255, 0) 100%),
+    linear-gradient(90deg, #7A4510, #FFF0BA 34%, #E0A43C 58%, #7A4510) 50% 18px / 15px 9px no-repeat, radial-gradient(circle at 50% 14px, transparent 2.6px, #F1C65F 3px 4.2px, transparent 4.7px), linear-gradient(#FFE6A6, #E9B954) 50% 0 / 1.5px 11px no-repeat,
+    radial-gradient(circle at 50% 52px, transparent 24.4px, #6A3A0A 24.8px 25.2px, #F7D27A 25.4px 26.4px, transparent 27px), radial-gradient(circle at 19px 16px, var(--c1) 0, var(--c2) 15px, var(--c3) 33px, var(--c2) 41px) 50% 100% / 100% 53px no-repeat;
+  -webkit-mask: linear-gradient(#000, #000) 50% 0 / 17px 28px no-repeat, radial-gradient(circle at 50% 52px, #000 26.2px, transparent 27px); mask: linear-gradient(#000, #000) 50% 0 / 17px 28px no-repeat, radial-gradient(circle at 50% 52px, #000 26.2px, transparent 27px); }
+body.noel .t-music, body.noel .t-old { --c1: #FF9A96; --c2: #CF2A45; --c3: #6E0820; --c4: #FFF3D2; } body.noel .t-letter, body.noel .t-game { --c1: #FFF4C8; --c2: #EAB24A; --c3: #8C5212; --c4: #5C0F22; } body.noel .t-album, body.noel .t-gift { --c1: #A4EBC6; --c2: #2C8761; --c3: #0A3528; --c4: #FFF3D2; }
+body.noel .tile:nth-child(2n) svg { animation-delay: -1.7s; animation-duration: 5s; } body.noel .tile:nth-child(3n) svg { animation-delay: -3.1s; animation-duration: 4.7s; }
+@keyframes nb-lac { 0%, 100% { transform: rotate(-3.4deg); } 50% { transform: rotate(3.4deg); } }
+body.noel .tile-badge { top: 17px; right: 5px; z-index: 1; }
+/* vệt sáng lướt qua mặt nhung, ngôi sao lấp lánh ở nút vàng */
+body.noel .story-card, body.noel .game-card, body.noel .song-row { position: relative; overflow: hidden; }
+body.noel .story-card::after, body.noel .game-card::after, body.noel .song-row::after { content: ''; position: absolute; inset: -30% -70%; background: linear-gradient(105deg, transparent 45%, rgba(255, 240, 205, .32) 50%, transparent 55%); transform: translateX(-60%); animation: nb-luot 8s ease-in-out infinite; pointer-events: none; }
+body.noel .game-card::after { animation-delay: .9s; } body.noel .game-card + .game-card::after { animation-delay: 1.8s; } body.noel .song-row::after { animation-delay: 2.7s; }
+@keyframes nb-luot { 0%, 70% { transform: translateX(-60%); } 92%, 100% { transform: translateX(60%); } }
+body.noel .go, body.noel .round-btn { position: relative; }
+body.noel .go::after, body.noel .round-btn::after { content: ''; position: absolute; right: -3px; top: -4px; width: 16px; height: 16px; background: #FFFDF0; clip-path: polygon(50% 0, 57% 43%, 100% 50%, 57% 57%, 50% 100%, 43% 57%, 0 50%, 43% 43%); animation: nb-lap 3.6s ease-in-out infinite; } body.noel .game-card .go::after { animation-delay: -1.3s; } body.noel .round-btn::after { animation-delay: -2.4s; }
+@keyframes nb-lap { 0%, 52%, 100% { transform: scale(0) rotate(0); opacity: 0; } 72% { transform: scale(1.1) rotate(40deg); opacity: 1; } }
+body.noel .chip { position: relative; } body.noel .chip::after { content: ''; position: absolute; left: 9px; right: 9px; top: -6px; height: 13px; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 13' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x2='0' y2='1'%3E%3Cstop offset='.3' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23b4bee8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M1 7C8 2 18 4 27 2.6C40 .4 50 3.4 62 1.8C76 0 88 3 100 2.4C110 2 116 4 119 7C117 9 113 8.4 110 9.6C106 12.6 101 11 98 8.8C88 8 80 9.4 73 9C68 12.4 62 12.6 58 9.4C46 8.6 38 9.6 30 9.2C26 12 20 12.2 16 9.2C10 9.4 4 9.6 1 7Z' fill='url(%23a)'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
+body.noel .chip { box-shadow: inset 0 0 0 1px rgba(255, 218, 146, .42), 0 5px 14px rgba(20, 0, 24, .4); }
+/* đèn chưa bật: thẻ trầm hơn một chút, bật rồi thì rực lên */
+body.noel-nha .story-card, body.noel-nha .game-card, body.noel-nha .song-row, body.noel-nha .tile { filter: brightness(.86) saturate(.92); transition: filter 2.6s ease .8s; } body.noel-nha.sang .story-card, body.noel-nha.sang .game-card, body.noel-nha.sang .song-row, body.noel-nha.sang .tile { filter: none; }
+
+/* ===== các bảng mở ra và màn khoá: cùng giấy gói quà, viền chỉ vàng ===== */
+body.noel .panel { background: radial-gradient(120% 300px at 50% 0, rgba(214, 58, 84, .42), rgba(214, 58, 84, 0) 74%), var(--nb-giay, none) 50% 0 / 236px 236px, linear-gradient(180deg, #6E162F, #4B0E22); box-shadow: inset 0 1.5px 0 rgba(255, 218, 146, .7), 0 -12px 34px rgba(20, 0, 14, .5); }
+body.noel .panel .close { background: linear-gradient(150deg, #FFF0BE, #E7AE48); color: #6A1026; border-color: rgba(255, 240, 200, .6); }
+body.noel-nha .lock { background: url(noel/mai.webp?v=5) 50% 0 / min(100vw, 560px) auto no-repeat, var(--nb-giay, none) 50% 0 / 236px 236px, radial-gradient(90% 60% at 50% 46%, #7E1935, #3A0A1E 80%); }
+body.noel-nha .lock-card { background: rgba(84, 14, 36, .9); box-shadow: inset 0 0 0 1px rgba(255, 218, 146, .55), inset 0 0 0 5px rgba(255, 218, 146, .12), 0 16px 40px rgba(20, 0, 14, .5); margin-top: 26vw; }
+body.noel .lock-photo { border-color: #F0C668; } body.noel .pad button { background: radial-gradient(circle at 34% 28%, #E45468, #A81F3A 46%, #6E0A24); box-shadow: 0 0 0 1.5px #E9B954, 0 5px 10px rgba(28, 0, 14, .45); color: #FFF4DA; } body.noel .lock-photo + h2 { color: #FFF1D2; }
+body.noel .dots i { border-color: #F0C668; } body.noel .dots i.on { background: #F0C668; }
+
+/* ===== mẩu giấy lời dẫn ===== */
+.nb-giay { align-self: center; width: min(100%, 400px); min-height: 50px; box-sizing: border-box; padding: 11px 18px 12px; text-align: center; font: 21px/1.3 'Patrick Hand', cursive; color: #4A2C2A; transform: rotate(-.8deg);
+  background: #F9EED4 repeating-linear-gradient(transparent 0 26px, rgba(150, 110, 90, .13) 26px 27px); clip-path: polygon(0 5%, 3% 0, 22% 3%, 47% 0, 71% 4%, 97% 0, 100% 9%, 99% 52%, 100% 94%, 96% 100%, 70% 96%, 44% 100%, 20% 97%, 2% 100%, 0 90%, 1% 48%); transition: opacity .5s; }
+.nb-giay.an { opacity: 0; } .nb-giay small { display: block; margin-top: 2px; font-size: 18px; color: #A8325A; }
+.nb-cho { font: 20px/1.35 'Patrick Hand', cursive; color: #4A2C2A; background: #F9EED4 repeating-linear-gradient(transparent 0 24px, rgba(150, 110, 90, .13) 24px 25px); padding: 14px 18px; transform: rotate(-.7deg); box-shadow: 0 5px 16px rgba(20, 10, 40, .22); position: relative; }
+.nb-cho::before { content: ''; position: absolute; left: 50%; top: -9px; width: 76px; height: 19px; margin-left: -38px; background: rgba(214, 58, 84, .62); transform: rotate(2deg); }
+
+/* ===== màn "chạm vào" ===== */
+.nb-man { position: fixed; inset: 0; z-index: 39; touch-action: none; cursor: pointer; opacity: 0; transition: opacity .9s, background-color .3s; -webkit-user-select: none; user-select: none; }
+.nb-man::before { content: ''; position: absolute; inset: 0; background: radial-gradient(90% 62% at 50% 47%, #6A1737, #2F0A28 62%, #14051A); }
+.nb-man.mo { opacity: 1; } .nb-man.phu::before { display: none; } .nb-man canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* ===== đồng hồ ===== */
+.nb-dh { position: absolute; inset: 0; background: radial-gradient(circle at 50% 46%, rgba(40, 12, 52, .5), rgba(8, 6, 30, .86)); opacity: 0; pointer-events: none; transition: opacity .7s; }
+.nb-dh.mo { opacity: 1; pointer-events: auto; }
+.nb-dh canvas { position: absolute; left: 50%; top: calc(50% - 8px); width: min(86vw, 56vh, 400px); aspect-ratio: 1; transform: translate(-50%, -50%) scale(.7); transition: transform .8s cubic-bezier(.2, 1.3, .4, 1); touch-action: none; } .nb-dh.mo canvas { transform: translate(-50%, -50%); }
+.nb-trang { position: fixed; inset: 0; z-index: 60; background: #FFF4DC; opacity: 0; transition: opacity 1.1s; pointer-events: none; } .nb-trang.mo { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .nb-vong i.do, .nb-chan i, body.noel .tile svg { animation: none !important; } }
+
+/* ===== các trang khác của app (cốt truyện, Tiệm Sâu, lịch, tiện ích): noel-nen.js bật lớp "noel-trang" ===== */
+body.noel-trang { background: radial-gradient(120% 460px at 50% 0, rgba(214, 58, 84, .5), rgba(214, 58, 84, 0) 72%), var(--nb-giay, none) 50% 0 / 236px 236px, linear-gradient(180deg, #7A1933 0, #5C1229 40%, #4B0E22 100%) !important; background-attachment: scroll; }
+.nb-mai { position: absolute; left: 0; right: 0; top: 0; height: 118px; background: url(noel/mai.webp?v=5) 50% -78px / 390px auto repeat-x; pointer-events: none; z-index: 1; opacity: .96; }
+body.noel-trang #trail-all { stroke: rgba(255, 218, 146, .5); } body.noel-trang #trail-done { stroke: #FFD98C; }
+body.noel-trang .stop .node { border-color: rgba(255, 218, 146, .8); box-shadow: 0 5px 12px rgba(28, 0, 14, .4); } body.noel-trang .stop.locked .node { background: radial-gradient(circle at 34% 28%, #A62C48, #6E0F28 60%, #4B0E22); color: #FFE7B8; } body.noel-trang .stop.current .node { background: radial-gradient(circle at 34% 28%, #FFF4C8, #EAB24A 52%, #A8691E); color: #5C0F22; } body.noel-trang .stop.done .node { background: radial-gradient(circle at 34% 28%, #6FD1A0, #1F6A4C 56%, #0E3A2F); color: #FFF3D2; }
+body.noel-trang .chu-logo { background: linear-gradient(90deg, #FFA9C4 0%, #FFE9B0 50%, #D3BFFF 100%); -webkit-background-clip: text; background-clip: text; }

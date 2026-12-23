@@ -208,11 +208,16 @@
       const part = h < 5 ? 'Khuya rồi' : h < 11 ? 'Chào buổi sáng' : h < 13 ? 'Trưa rồi' : h < 18 ? 'Chiều rồi' : h < 22 ? 'Tối rồi' : 'Khuya rồi';
       $('greet').textContent = part + ', ' + NAME;
       const lines = LEDE[sky];
-      $('lede').textContent = lines[now.getDate() % lines.length];
+      // Đêm 23/12/2026: 23:28 đã hẹn em chờ thì đừng chào "ngủ sớm nha".
+      const thuc = now >= Date.parse('2026-12-23T23:28:00+07:00') && now < Date.parse('2026-12-24T04:00:00+07:00');
+      $('lede').textContent = thuc ? 'Khoan ngủ đã nha.' : lines[now.getDate() % lines.length];
       $('today').textContent = now.toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long' });
       const days = Math.floor((now - new Date(ANNIVERSARY)) / 864e5) + 1;
       $('days').hidden = !(days > 0);
       $('days-text').textContent = 'Ngày thứ ' + days + ' bên nhau';
+      // Đang mở sẵn trang mà vừa tròn thêm một ngày thì con số tự nhảy.
+      this.sky = sky; clearTimeout(this.sangNgay);
+      this.sangNgay = setTimeout(() => this.render(this.sky), 864e5 - ((now - new Date(ANNIVERSARY)) % 864e5) + 40);
       this.suggest(sky);
     },
 
@@ -638,6 +643,9 @@
   };
   // Báo một lần trên mỗi máy, sau khi đã qua màn khoá: chương mới có announce (chưa đọc),
   // hoặc hồ sơ vụ án được mở lại (case.announce, đã đọc chương nhưng chưa phá án lượt này).
+  // 23/12/2026, anh Quang dặn: mấy bảng báo cũ (chương, vụ án, bài hát đã lâu) thôi không hiện lại nữa, dịp này chỉ để Giáng sinh.
+  // Báo mới sau này mang khoá khác thì vẫn hiện như thường. Xem lại một bảng cũ: home/?bao=c22.
+  const BAO_CU = new Set(['c13', 'c19', 'c22', 'c23', 'c24', 'c25-mo', 'c26', 'vlts2', 'capnhat1', 'song:co-em-cho', 'song:yeu-duoc-khong']);
   const News = {
     item: null,
     songs: null,
@@ -648,15 +656,15 @@
       const fc = force && list.find((c) => c.id === force && c.announce);
       if (fc) { this.item = { key: fc.id, a: fc.announce, href: '../story/?play=' + encodeURIComponent(fc.id), openAt: fc.openAt, preview: true }; this.show(); return; }
       if (this.item) return;
-      const ch = list.find((c) => c.announce && !done[c.id] && !seen[c.announce.key || c.id]);   // announce.key: báo lại khi chương đổi từ đếm ngược sang đã mở
-      const cs = list.find((c) => c.case && c.case.announce && done[c.id] && !flags[c.case.id + 'Done'] && !seen[c.case.announce.key]);
+      const ch = list.find((c) => c.announce && !done[c.id] && !seen[c.announce.key || c.id] && !BAO_CU.has(c.announce.key || c.id));   // announce.key: báo lại khi chương đổi từ đếm ngược sang đã mở
+      const cs = list.find((c) => c.case && c.case.announce && done[c.id] && !flags[c.case.id + 'Done'] && !seen[c.case.announce.key] && !BAO_CU.has(c.case.announce.key));
       if (ch) this.item = { key: ch.announce.key || ch.id, a: ch.announce, href: '../story/?play=' + encodeURIComponent(ch.id), openAt: ch.openAt }; // chưa tới giờ mở: trang cốt truyện hiện đếm ngược
       else if (cs) this.item = { key: cs.case.announce.key, a: cs.case.announce, href: '../story/' + cs.case.page, isCase: true };
       this.show();
     },
     // Thiệp một lần cho nick Thủy sau khi cập nhật: gộp thông báo bài Sâu Tím mới + các chương mở rồi chưa đọc.
     update(list, done, open) {
-      if (this.item || forceBao() || currentWho() !== 'thuy' || hasCapnhat1()) return;
+      if (BAO_CU.has('capnhat1') || this.item || forceBao() || currentWho() !== 'thuy' || hasCapnhat1()) return;
       const unread = openUnread(list, done, open);
       const extraSeen = ['song:co-em-cho'];
       if (Array.isArray(this.songs)) {
@@ -684,9 +692,9 @@
     song(list) {
       this.songs = list;
       if (this.item || forceBao()) return;
-      if (currentWho() === 'thuy' && !hasCapnhat1()) return;
+      if (currentWho() === 'thuy' && !hasCapnhat1() && !BAO_CU.has('capnhat1')) return;
       const seen = store.get('lpn:news') || {};
-      const s = list.find((x) => x.announce && !x.locked && !seen['song:' + x.id]);
+      const s = list.find((x) => x.announce && !x.locked && !seen['song:' + x.id] && !BAO_CU.has('song:' + x.id));
       if (!s) return;
       this.item = { key: 'song:' + s.id, song: true, href: '../game/?song=' + encodeURIComponent(s.id),
         a: { logo: s.cover, kicker: 'Sâu Tím · Bài hát mới', title: 'Chúc mừng em đã mở khoá bài hát mới', text: s.title + '. Đã thêm vào Sâu Tím rồi nha.', ok: 'Chơi ngay', later: 'Để sau' } };
@@ -767,6 +775,7 @@
   const AskPush = {
     key: 'lpn:askPush',
     ready() {
+      if (Date.now() < Date.parse('2026-12-26T00:00:00+07:00')) return false; // Noel: không hỏi gì chen vào
       const P = window.Push;
       const st = P ? P.state() : 'unsupported';
       if (st !== 'off' && st !== 'install') return false;
@@ -962,6 +971,8 @@
     if (!document.hidden) { Home.gameStars(); Home.story(); Weather.refresh(false); Fresh.diary(); }
   });
 
+  window.LPN_HOME = { story: () => Home.story(), chao: () => Home.render(Home.sky) }; // noel.js gọi lúc 23:28 và 23:38 để câu chào, chương mới tự đổi
+
   // ================= Khởi động =================
   // Màn đầu dùng đúng ngày / đêm đã đoán trong <head>, để nền không đổi màu giữa chừng.
   Weather.current = window.LPN_SKY
@@ -1041,15 +1052,4 @@
     history.replaceState(null, '', location.pathname);
     Panels.show('diary');
   }
-
-  // Thẻ Noel "Đêm dài nhất năm": chữ trên thẻ đổi theo đêm đã mở (đêm 2–4 tự mở 18:00 ngày 22, 23, 24/12, như story/dem-dai/sach.js).
-  (() => {
-    const the = document.querySelector('.noel-card'); if (!the) return;
-    const t = Date.now(), luc = (s) => Date.parse(s + '+07:00');
-    const [mat, phu] = t >= luc('2026-12-25T06:00:00') ? ['Noel · Cả bốn đêm đã mở', 'Cuốn sách đã viết xong.<br />Đọc lại bất cứ lúc nào nhé.']
-      : ['Noel · Cả bốn đêm đã mở', 'Một cuốn sách cũ, bốn đêm đông.<br />Trang cuối, hai ô cửa đang chờ em.']; // 18/12: anh Quang mở hết luôn
-    if (!mat) return;
-    const e = the.querySelector('.eyebrow'), p = the.querySelector('.nc-sub');
-    if (e) e.textContent = mat; if (p) p.innerHTML = phu;
-  })();
 })();

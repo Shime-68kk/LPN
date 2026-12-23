@@ -95,7 +95,7 @@ SC.trang8 = {
   enter() { this.t0 = performance.now(); this.ready = false; this.zoom = 0; paperFlip(1); loadMus('alone-in-the-world'); loadMus('oath-of-the-guardians'); keLoad(['M8-01', 'M8-02', 'M8-03', 'M8-04', 'M8-05', 'M8-06', 'M8-07', 'M8-08', 'M8-09', 'M8-10', 'M8-11']); setTimeout(() => { this.ready = true; hints(['chạm vào trang tranh'], 3); }, FAST ? 300 : 3600); },
   draw(c, now) {
     const t = (now - this.t0) / 1000;
-    c.fillStyle = '#0d0a14'; c.fillRect(-400, -400, W + 800, H + 800);
+    banSach20(c);
     c.save();
     if (this.zoom > 0) { const z = 1 + ease(this.zoom) * 2.4; c.translate(SX + PW / 2, 420); c.scale(z, z); c.translate(-(SX + PW / 2), -420); }
     c.save(); c.translate(SX, 0); c.scale(-1, 1); endPaper(c, 0, PY0 - 14, PW + 16, PY1 - PY0 + 28); c.restore();
@@ -105,6 +105,7 @@ SC.trang8 = {
     text(c, 'Đêm không ai bắn', SX - PW / 2, PY0 + 214, 40, 0.92 * a, 'center', '58,40,34', SERIF);
     inkLine(c, [[SX - PW / 2 - 70, PY0 + 246], [SX - PW / 2 + 70, PY0 + 246]], 1.6, `rgba(58,42,34,${0.6 * a})`);
     text(c, 'nước Bỉ, Giáng sinh năm 1914', SX - PW / 2, PY0 + 294, 26, 0.6 * a, 'center', '58,40,34');
+    if (!tranh20(c, 'trang8', t, now)) {
     // tranh phác: hai bờ đất, một vạch tối giữa, một đốm hồng bên kia
     const k = smooth(0.8, 3.2, t), d = (pts, a0, a1, sz) => { const u = clamp((k - a0) / (a1 - a0), 0, 1); if (u > 0) inkLine(c, pts.slice(0, Math.max(2, Math.floor(pts.length * u))), sz, PAPER_INK, a0 * 9); };
     const x0 = SX + 40, x1 = SX + PW - 40;
@@ -112,6 +113,7 @@ SC.trang8 = {
     d(curve([[x0, 360], [x0 + 160, 366], [x0 + 320, 358], [x1, 364]], false, 6), 0.15, 0.5, 2);
     if (k > 0.4) { c.globalAlpha = 0.35 * smooth(0.4, 0.7, k); paint(c, [[x0, 470], [x1, 466], [x1, 490], [x0, 494]], '#3a2a26'); c.globalAlpha = 1; }
     if (k > 0.6) { const g = smooth(0.6, 1, k); halo(c, SX + 300, 352, 40, P8.pink, 0.6 * g); c.globalAlpha = g; paint(c, curve(oval(SX + 300, 352, 4, 5, 8), true, 2), '#ff9ac0'); smallFir(c, SX + 180, 590, 1, 0); c.globalAlpha = 1; }
+    }
     c.restore();
     darkness(c, 0.7 - this.zoom * 0.2, [{ x: 160, y: 520, r: 620, a: 0.85 }, { x: SX + 60, y: 430, r: 760, a: 0.9 }], '6,4,12');
     if (this.zoom > 0) { c.fillStyle = `rgba(0,0,0,${smooth(0.55, 1, this.zoom)})`; c.fillRect(-400, -400, W + 800, H + 800); }
@@ -144,25 +146,25 @@ SC.hao = {
   enter() {
     if (!BG8) bakeM8(); H8.t0 = performance.now(); H8.phase = 'dat';
     if (!A8.wind) { A8.wind = loopNoise(0.0001, 'bandpass', 500, 0.8, 1); ramp(A8.wind.g.gain, 0.025, 5); }
-    H8.mus = playMus('alone-in-the-world', 0.18, 6);
-    (async () => { await waitMs(1500); await keP('M8-01'); await waitMs(FAST ? 200 : 2500); await keP('M8-02'); hints(['chạm vào năm chỗ trống trên mép hào để cắm cây thông nhỏ'], 3); H8.canDat = 1; })();
+    H8.mus = null; musKhiCo('alone-in-the-world', 0.3, 2.5, () => V.cur === 'hao' && !H8.mus, (m) => { H8.mus = m; });
+    (async () => { await waitMs(1500); await keP('M8-01'); await waitMs(FAST ? 200 : 2500); await keP('M8-02', { khi: { 2: () => { H8.canDat = 1; } } }); if (H8.canDat && !H8.trees.some(Boolean)) hints(['chạm vào năm chỗ trống trên mép hào để cắm cây thông nhỏ'], 3); })();
   },
   draw(c, now, dt) {
     if (!BG8) bakeM8();
     const t = (now - H8.t0) / 1000;
     if (A8.wind) A8.wind.g.gain.setTargetAtTime(0.025 * (1 - H8.cho * 0.7) * (1 - H8.hat * 0.6) * breath(now), ac.currentTime, 0.8);
-    c.drawImage(BG8.nen, 0, 0);
+    const moi = co20('d8'); if (moi) nenHao20(c, now); else c.drawImage(BG8.nen, 0, 0);
     // nến bên kia
-    for (let k = 0; k < 5; k++) { const ft = H8.far[k], lit = ft ? Math.max(H8.hat ? 1 : 0, 1 - (now - ft) / 1300) : H8.hat; if (lit > 0.01) { halo(c, XS8[k], FAR8 - 10, 50, P8.warm, 0.6 * lit); paint(c, curve(oval(XS8[k], FAR8 - 12, 3, 5, 8), true, 2), '#ffd890'); } }
+    for (let k = 0; k < 5; k++) { const ft = H8.far[k], lit = ft ? Math.max(H8.hat ? 1 : 0, 1 - (now - ft) / 1300) : H8.hat; if (lit > 0.01) if (moi) nenXa20(c, XS8[k], FAR8 - 4, 0.6, lit, now); else { halo(c, XS8[k], FAR8 - 10, 50, P8.warm, 0.6 * lit); paint(c, curve(oval(XS8[k], FAR8 - 12, 3, 5, 8), true, 2), '#ffd890'); } }
     // đốm hồng bên kia: người gác đèn giữ đèn chờ
-    if (H8.hong) { const k = smooth(H8.hong, H8.hong + 1500, now), br = 1 + 0.15 * Math.sin(now * 0.0021) * (0.4 + H8.cho); halo(c, 800, FAR8 - 30, 90 * br, P8.pink, 0.7 * k); drawLantern(c, 800, FAR8 - 30, 0.4, P8.pink, 1); if (H8.cho > 0) { c.globalAlpha = 0.25 * H8.cho; paint(c, curve([[160, 600], [800, 380], [1440, 600], [1440, 640], [160, 640]], true, 6), 'rgba(255,190,210,1)'); c.globalAlpha = 1; } } // hơi ấm lan ra mép tuyết
+    if (H8.hong) { const k = smooth(H8.hong, H8.hong + 1500, now), br = 1 + 0.15 * Math.sin(now * 0.0021) * (0.4 + H8.cho); halo(c, 800, FAR8 - 30, 90 * br, P8.pink, 0.7 * k); drawLantern(c, 800, FAR8 - 30, 0.4, P8.pink, 1); if (H8.cho > 0 && moi) mem20(c, 800, 520, 620, '255,170,205', 0.4 * H8.cho, 0.3); else if (H8.cho > 0) { c.globalAlpha = 0.25 * H8.cho; paint(c, curve([[160, 600], [800, 380], [1440, 600], [1440, 640], [160, 640]], true, 6), 'rgba(255,190,210,1)'); c.globalAlpha = 1; } } // hơi ấm lan ra mép tuyết
     // vạch tối giữa bãi tuyết
-    if (H8.line > 0) { c.globalAlpha = 0.55 * H8.line; paint(c, curve([[-40, 486], [400, 478], [900, 490], [1640, 480], [1640, 520], [900, 528], [400, 516], [-40, 524]], true, 6), '#120e18'); c.globalAlpha = 1; }
+    if (H8.line > 0) if (moi) vachToi20(c, now, H8.line); else { c.globalAlpha = 0.55 * H8.line; paint(c, curve([[-40, 486], [400, 478], [900, 490], [1640, 480], [1640, 520], [900, 528], [400, 516], [-40, 524]], true, 6), '#120e18'); c.globalAlpha = 1; }
     // sương
-    if (H8.mist > 0) for (let q = 0; q < 6; q++) { const x = ((q * 340 + now * 0.012 * (q % 2 ? 1 : -1)) % 2000) - 200; c.globalAlpha = 0.18 * H8.mist; paint(c, curve(oval(x, 420 + (q % 3) * 50, 260, 40, 14), true, 5), '#a8b0c8'); } c.globalAlpha = 1;
+    if (H8.mist > 0) for (let q = 0; q < 6; q++) { const x = ((q * 340 + now * 0.012 * (q % 2 ? 1 : -1)) % 2000 + 2000) % 2000 - 200; if (moi) { mem20(c, x, 410 + (q % 3) * 56, 330, '196,206,244', 0.3 * H8.mist, 0.16); continue; } c.globalAlpha = 0.18 * H8.mist; paint(c, curve(oval(x, 420 + (q % 3) * 50, 260, 40, 14), true, 5), '#a8b0c8'); } c.globalAlpha = 1;
     // lính hai bên bước ra bãi giữa (bóng xa)
-    if (H8.ra) { const u = smooth(H8.ra, H8.ra + 7000, now); // lính hai bên bước ra: chỉ thấy những ngọn nến cầm tay đi tới rồi chụm đôi giữa bãi
-      for (let k = 0; k < 5; k++) { const mx = 300 + k * 260 + (k > 1 ? 120 : 0), my = 468 + (k % 2) * 14; [[FAR8 + 4, 0.7, -1], [640, 1, 1]].forEach(([y0, sc, d]) => { const x = mx + d * lerp(70, 10, u), y = lerp(y0, my, u) + Math.sin(now * 0.005 + k + d) * 2 * (1 - u); halo(c, x, y - 20, 50 * sc, P8.warm, 0.6); boxInk(c, x - 3 * sc, y, 6 * sc, 14 * sc, '#efe4c8', 1); paint(c, curve([[x, y - 26 * sc], [x + 4 * sc, y - 18 * sc], [x, y - 13 * sc], [x - 4 * sc, y - 18 * sc]], true, 3), '#ffd890'); }); } }
+    if (H8.ra && moi) linhRa20(c, now); else if (H8.ra) { const u = smooth(H8.ra, H8.ra + 7000, now); // lính hai bên bước ra: chỉ thấy những ngọn nến cầm tay đi tới rồi chụm đôi giữa bãi
+      for (let k = 0; k < 5; k++) { const mx = 300 + k * 260 + (k > 1 ? 120 : 0), my = 468 + (k % 2) * 14; [[FAR8 + 4, 0.7, -1], [640, 1, 1]].forEach(([y0, sc, d]) => { const x = mx + d * lerp(70, 10, u), y = lerp(y0, my, u) + Math.sin(now * 0.005 + k + d) * 2 * (1 - u); if (moi) { nenXa20(c, x, y + 14 * sc, sc, 1, now); return; } halo(c, x, y - 20, 50 * sc, P8.warm, 0.6); boxInk(c, x - 3 * sc, y, 6 * sc, 14 * sc, '#efe4c8', 1); paint(c, curve([[x, y - 26 * sc], [x + 4 * sc, y - 18 * sc], [x, y - 13 * sc], [x - 4 * sc, y - 18 * sc]], true, 3), '#ffd890'); }); } }
     // đèn lồng hồng đứng chờ giữa bãi
     if (H8.denGiua) { const k = smooth(H8.denGiua, H8.denGiua + 2000, now); c.globalAlpha = k; drawGac(c, 880, 470, 0.55, { look: -1, litSide: -1 }); drawLantern(c, 860, 430, 0.55, P8.pink, 1); halo(c, 860, 430, 160, P8.pink, 0.7 * k); c.globalAlpha = 1; }
     // bé tím: trong hào, nửa người khuất sau bao cát; hoặc đang bước ra bãi giữa
@@ -170,7 +172,7 @@ SC.hao = {
     drawEm(c, em.x, em.y, em.s, { look: H8.emRa ? 0.5 : 0, lit: 0.4, step: em.walk ? now * 0.01 : 0, closed: H8.hat && !H8.emRa && Math.sin(now * 0.0016) > 0.3 });
     if (H8.mu) this.cap(c, em, now);
     // mép hào bên này: bao cát, cây thông nhỏ, nến
-    sandbags(c, -40, W + 40, 672, 3, 1);
+    if (moi) lop9(c, 'e8bao'); else sandbags(c, -40, W + 40, 672, 3, 1);
     for (let k = 0; k < 5; k++) { if (H8.trees[k]) { const sc = smooth(H8.trees[k], H8.trees[k] + 400, now); c.save(); c.translate(XS8[k], NEAR8 + 18); c.scale(sc, sc); smallFir(c, 0, 0, 1.15, H8.lit[k], P8.warm, now); c.restore(); } else if (H8.canDat) { halo(c, XS8[k], NEAR8, 36, '255,230,190', 0.25 + 0.1 * Math.sin(now * 0.005 + k)); } }
     H8.smoke = H8.smoke.filter((s) => { const u = (now - s.t) / 1500; if (u > 1) return false; c.globalAlpha = (1 - u) * 0.5; paint(c, curve(oval(s.x + Math.sin(u * 6) * 6, s.y - u * 60, 4 + u * 8, 4 + u * 8, 8), true, 3), '#9a9ab0'); c.globalAlpha = 1; return true; });
     // tuyết rơi, dịu lại khi đèn bên kia đang chờ
@@ -187,7 +189,7 @@ SC.hao = {
   cap(c, em, now) { // mũ len quá khổ: người lính cạnh bé đặt mũ lên đầu (tụt che mắt), rồi cúi xuống xắn vành lên
     const s = em.s, hx = em.x, top = em.y - 108 * s, cy0 = top + 24 * s;
     const t1 = now - H8.mu, u = ease(smooth(500, 1400, t1)), lift = H8.xan ? ease(smooth(H8.xan + 500, H8.xan + 1500, now)) : 0;
-    const cy = cy0 - lift * 18 * s, hatX = hx + (1 - u) * 78 * s, hatY = cy - (1 - u) * 74 * s - Math.sin(u * Math.PI) * 14 * s; // mũ đi từ tay người lính, vòng nhẹ lên rồi chụp xuống
+    const cy = cy0 - lift * 32 * s, hatX = hx + (1 - u) * 78 * s, hatY = cy - (1 - u) * 74 * s - Math.sin(u * Math.PI) * 14 * s; // mũ đi từ tay người lính, vòng nhẹ lên rồi chụp xuống
     // tay với tới đâu: lúc đặt mũ thì cầm mép phải chiếc mũ; lúc xắn thì nắm mép vành
     let r = 0, gx = 0, gy = 0;
     if (!H8.xan || now - H8.xan < 0) { r = 1 - smooth(1500, 2300, t1); gx = hatX + 50 * s; gy = hatY - 18 * s; }
@@ -195,6 +197,7 @@ SC.hao = {
     const ra = smooth(0, 450, t1), lx = em.x + 218 * s + (1 - ra) * 60, ly = em.y + 46 * s, ls = 1.3 * s; // người lớn: cao gấp đôi bé, đứng giữa hai cây thông // người lính bước vào đứng sát bên phải
     if (!H8.emRa || now < H8.emRa + 600) linh8(c, lx, ly, ls, r, gx, gy, now, ra * (H8.emRa ? 1 - smooth(H8.emRa, H8.emRa + 600, now) : 1));
     c.save(); c.translate(hatX, hatY); c.scale(s, s); c.rotate((1 - u) * 0.18);
+    if (co20('d8')) { lop9(c, 'e8mu'); c.save(); c.translate(0, 14); c.scale(1, 1 - lift * 0.3); lop9(c, 'e8vanh'); c.restore(); c.restore(); if (r > 0.02 && !(H8.emRa && now > H8.emRa + 600)) linhTay8(c, gx, gy, 1.3 * s); return; }
     const cap = curve([[-50, 18], [-52, -16], [-36, -52], [0, -64], [36, -52], [52, -16], [50, 18]], false, 6).concat([[50, 18]]);
     paint(c, cap, '#6a6a4a'); within(c, cap, () => { for (let q = -4; q <= 4; q++) inkLine(c, [[q * 12, -70], [q * 12 + 2, 24]], 1.3, '#4e4e36', q, false); }); inkLine(c, cap, 2.4, INK, 1, false);
     const bh = 22 - lift * 8, brim = [[-54, 16], [54, 16], [54, 16 + bh], [-54, 16 + bh]]; paint(c, brim, '#7a7a56'); edges6(c, brim, 2.2); for (let q = -5; q <= 5; q++) inkLine(c, [[q * 10, 18], [q * 10, 14 + bh]], 1.1, '#5a5a3e', q, false);
@@ -203,12 +206,15 @@ SC.hao = {
     if (r > 0.02 && !(H8.emRa && now > H8.emRa + 600)) linhTay8(c, gx, gy, 1.3 * s);
   },
   down(p) {
-    if (H8.canDat) { const k = XS8.findIndex((x) => Math.abs(p[0] - x) < 90 && p[1] > NEAR8 - 120 && p[1] < NEAR8 + 80); if (k >= 0 && !H8.trees[k]) { H8.trees[k] = performance.now(); hintsOff(); const t = ac.currentTime; burst(t, 0.2, 'lowpass', 700, 0.8, 0.12); burst(t + 0.05, 0.25, 'bandpass', 3000, 0.6, 0.03); if (H8.trees.every(Boolean)) { H8.canDat = 0; (async () => { await waitMs(800); await keP('M8-03'); hints(['chạm vào cây thông ở giữa để thắp ngọn nến đầu tiên'], 3); H8.canDau = 1; })(); } } return; }
-    if (H8.canDau && Math.abs(p[0] - 800) < 100 && p[1] > NEAR8 - 140 && p[1] < NEAR8 + 60) { H8.canDau = 0; hintsOff(); this.light(2); (async () => { await waitMs(FAST ? 300 : 2600); H8.hong = performance.now(); glass(ac.currentTime, 88, 0.05, 4, 0.95); await keP('M8-04');
+    if (H8.canDat) { const k = XS8.findIndex((x) => Math.abs(p[0] - x) < 90 && p[1] > NEAR8 - 120 && p[1] < NEAR8 + 80); if (k >= 0 && !H8.trees[k]) { H8.trees[k] = performance.now(); hintsOff(); const t = ac.currentTime; burst(t, 0.2, 'lowpass', 700, 0.8, 0.12); burst(t + 0.05, 0.25, 'bandpass', 3000, 0.6, 0.03); if (H8.trees.every(Boolean)) { H8.canDat = 0; (async () => { await waitMs(800); await keP('M8-03', { ngay: 1, khi: { 1: () => { H8.canDau = 1; } } }); if (H8.canDau) hints(['chạm vào cây thông ở giữa để thắp ngọn nến đầu tiên'], 3); })(); } } return; }
+    if (H8.canDau && Math.abs(p[0] - 800) < 100 && p[1] > NEAR8 - 140 && p[1] < NEAR8 + 60) { H8.canDau = 0; hintsOff(); keQua('M8-03'); this.light(2); (async () => { await waitMs(FAST ? 300 : 2000); await keP('M8-04', { ngay: 1, khi: { 1: () => { H8.hong = performance.now(); glass(ac.currentTime, 88, 0.05, 4, 0.95); } } }); // “một đốm sáng màu hồng vừa bật lên”: đúng lúc ấy đèn mới bật
         const t0 = performance.now(); await new Promise((ok) => { const f = () => { H8.cho = Math.min(1, (performance.now() - t0) / (FAST ? 500 : 4000)); if (performance.now() - t0 < (FAST ? 800 : 10000)) requestAnimationFrame(f); else ok(); }; f(); }); // giữ đèn chờ mười giây
         const t1 = performance.now(); const f2 = () => { H8.cho = Math.max(0, 1 - (performance.now() - t1) / 2000); if (H8.cho > 0) requestAnimationFrame(f2); }; f2();
-        await keP('M8-05'); H8.lit = [0, 0, 0, 0, 0]; H8.luot = 0; hints(['nhìn những ngọn nến bên kia chớp, rồi thắp lại đúng những cây bên này, đúng thứ tự', 'chạm vào đốm hồng bên kia để xem lại'], 8); blinkFar(LUOT8[0]); })(); return; }
-    if (H8.canTap && dist(p, [800, FAR8 - 30]) < 80) { H8.lit = [0, 0, 0, 0, 0]; blinkFar(LUOT8[H8.luot]); return; }
+        await keP('M8-05', { khi: { // “ba ngọn nến chớp sáng chậm rãi”: bên kia chớp thử ba ngọn; tới “bên này thắp một ngọn” thì bắt đầu lượt đầu
+          0: () => LUOT8[1].forEach((k, j) => setTimeout(() => { H8.far[k] = performance.now(); glass(ac.currentTime, NOT8[k] + 12, 0.035, 2, 0.95); }, FAST ? j * 60 : 900 + j * 1150)),
+          1: () => { H8.lit = [0, 0, 0, 0, 0]; H8.luot = 0; blinkFar(LUOT8[0]); },
+        } }); if (H8.luot < 2) hints(['nhìn những ngọn nến bên kia chớp, rồi thắp lại đúng những cây bên này, đúng thứ tự', 'chạm vào đốm hồng bên kia để xem lại'], 8); })(); return; }
+    if (H8.canTap && dist(p, [800, FAR8 - 30]) < 80 * TAY) { H8.lit = [0, 0, 0, 0, 0]; blinkFar(LUOT8[H8.luot]); return; }
     if (H8.canTap) { const k = XS8.findIndex((x) => Math.abs(p[0] - x) < 90 && p[1] > NEAR8 - 140 && p[1] < NEAR8 + 80); if (k < 0) return; const seq = LUOT8[H8.luot];
       if (k === seq[H8.i]) { this.light(k); H8.i++; if (H8.i === seq.length) { H8.canTap = false; const n = H8.luot; H8.luot++; (async () => { await waitMs(1200); if (H8.luot < 3) { H8.lit = [0, 0, 0, 0, 0]; blinkFar(LUOT8[H8.luot]); } else this.sing(); })(); } }
       else { H8.smoke.push({ x: XS8[k], y: NEAR8 - 50, t: performance.now() }); burst(ac.currentTime, 0.3, 'highpass', 2000, 0.6, 0.04); H8.canTap = false; H8.miss = (H8.miss || 0) + 1; if (H8.miss === 2) hints(['thứ tự quan trọng: ngọn nào chớp trước thì thắp trước'], 1); setTimeout(() => { H8.lit = [0, 0, 0, 0, 0]; blinkFar(LUOT8[H8.luot]); }, 1400); } }
@@ -222,10 +228,12 @@ SC.hao = {
       const tS = ac.currentTime + 2.8; let t = tS; for (let s = 0; s < 2; s++) { const [a, b] = SLOT6[s], base = ON6[a]; for (let i = a; i <= b; i++) { const [m, d] = STILLE[i]; hen6(t + (ON6[i] - base) * 0.4, (u) => choir(u, m, d * 0.4, 0.006)); } t += 24 * 0.4; } // giọng xa, rất khẽ
       await waitMs(FAST ? 200 : 4200); await keP('M8-06'); await waitMs(FAST ? 200 : 2500);
       await waitMs(Math.max(0, (t - ac.currentTime - 0.6) * 1000) * (FAST ? 0.05 : 1)); // chờ bên kia hát hết câu, không chồng lên nhau
-      let t2 = Math.max(ac.currentTime + 0.3, t + 0.8); for (let s = 2; s < 6; s++) t2 += phrase6(s, t2, { hat: true, g: 0.03, e8: 0.4 }); const hatXong = t2; // lặng một nhịp rồi bên này hát nối đúng câu tiếp theo, có tiếng ghi-ta
-      const t0 = performance.now(); const tk = () => { const u = Math.min(1, (performance.now() - t0) / 9000); H8.hat = u; H8.mist = 1 - u; H8.line = 1 - u; H8.lit = H8.lit.map(() => 1); if (u < 1) requestAnimationFrame(tk); }; tk();
-      await keP('M8-07'); await waitMs(FAST ? 200 : 2500);
-      H8.mu = performance.now(); bagRustle(); await waitMs(FAST ? 300 : 1800); await keP('M8-08'); H8.xan = performance.now(); await waitMs(FAST ? 300 : 3000);
+      let hatXong = t; // “bên này lặng đi một nhịp… rồi hát nối theo”: lặng thật một nhịp, tới chữ “hát nối theo” thì bên này mới cất tiếng, có ghi-ta
+      await keP('M8-07', { khi: { 1: () => {
+        let t2 = Math.max(ac.currentTime + 0.2, t + 0.6); for (let s = 2; s < 6; s++) t2 += phrase6(s, t2, { hat: true, g: 0.03, e8: 0.4 }); hatXong = t2;
+        const t0 = performance.now(); const tk = () => { const u = Math.min(1, (performance.now() - t0) / 9000); H8.hat = u; H8.mist = 1 - u; H8.line = 1 - u; H8.lit = H8.lit.map(() => 1); if (u < 1) requestAnimationFrame(tk); }; tk();
+      } } }); await waitMs(FAST ? 200 : 2500);
+      H8.mu = performance.now(); bagRustle(); await waitMs(FAST ? 300 : 900); await keP('M8-08', { khi: { 1: () => { H8.xan = performance.now(); } } }); await waitMs(FAST ? 300 : 900); // tới câu “cúi xuống, xắn gọn vành mũ” thì người lính mới xắn
       await waitMs(Math.max(0, (hatXong - ac.currentTime - 1) * 1000) * (FAST ? 0.05 : 1)); // bài hát hai bờ ngân hết rồi nhạc mới vào
       H8.oath = playMus('oath-of-the-guardians', 0.55, 3); H8.ra = performance.now(); H8.emRa = performance.now() + 1500;
       await keP('M8-09'); await waitMs(FAST ? 200 : 2500); H8.denGiua = performance.now(); await keP('M8-10'); await waitMs(FAST ? 300 : 5000);
@@ -239,7 +247,7 @@ SC.het8 = {
   enter() { this.t0 = performance.now(); this.r = []; hushAll(A8, 4); (async () => { await waitMs(2000); ke('M8-11'); })(); LUU.set('m8', Date.now()); },
   draw(c, now) {
     const t = (now - this.t0) / 1000;
-    c.fillStyle = '#0d0a14'; c.fillRect(-400, -400, W + 800, H + 800);
+    banSach20(c);
     c.save(); c.translate(SX, 0); c.scale(-1, 1); endPaper(c, 0, PY0 - 14, PW + 16, PY1 - PY0 + 28); c.restore();
     drawPage(c, -1); drawPage(c, 1);
     const ln = (s, at, y, size, a = 0.85, font = HAND) => text(c, s, SX - PW / 2, y, size, a * smooth(at, at + 1.2, t), 'center', '58,40,34', font);
@@ -251,7 +259,9 @@ SC.het8 = {
     ln('Khi một người thắp sáng trước,', 4.0, PY0 + 370, 27, 0.9);
     ln('bóng tối tự khắc dừng lại.', 4.4, PY0 + 406, 27, 0.9);
     const k = smooth(1, 4.5, t), hx = SX + PW / 2;
+    if (!tranh20(c, 'het8', t, now)) {
     c.globalAlpha = k; for (let q = 0; q < 5; q++) smallFir(c, hx - 200 + q * 100, PY1 - 140, 1.3, 1, q === 2 ? P8.pink : P8.warm, now); inkLine(c, [[hx - 260, PY1 - 136], [hx + 260, PY1 - 140]], 2, PAPER_INK); c.globalAlpha = 1;
+    }
     darkness(c, 0.45, [{ x: 160, y: 520, r: 620, a: 0.85 }, { x: SX, y: 430, r: 820, a: 0.9 }], '6,4,12');
     if (t > 15) {
       const a = smooth(15, 16.2, t), yb = Math.min(H, keView().bot) - 30;

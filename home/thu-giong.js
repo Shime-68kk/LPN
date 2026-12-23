@@ -7,7 +7,7 @@
 // - Ô dưới thẻ Noel luôn có trên cả hai máy, lỡ bỏ qua thư vẫn vào được trang thu.
 // Lời thư: nháp Claude viết theo ý anh Quang.
 (() => {
-  const DEN = Date.parse('2027-01-15T00:00:00+07:00');
+  const DEN = Date.parse('2026-12-23T00:00:00+07:00'); // 23/12: sách đã có giọng kể, thôi rủ thu giọng (thư và ô "Giọng kể của em" không hiện nữa)
   const DS = 'https://yeult-diary-default-rtdb.asia-southeast1.firebasedatabase.app/diary/_giong.json?shallow=true';
   const TONG = 102;
   const qs = (() => { try { return new URLSearchParams(location.search); } catch (e) { return new URLSearchParams(); } })();

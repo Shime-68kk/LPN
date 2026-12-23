@@ -57,7 +57,7 @@
   // Chương có releaseAt thì ẩn hẳn tới giờ đó; early cho máy của một người thấy sớm hơn (máy chọn ở Tiệm Sâu).
   const WHO = (() => { try { return localStorage.getItem('lpn:who'); } catch (e) { return null; } })();
   const released = (ch) => {
-    if (!ch.releaseAt) return true;
+    if (!ch.releaseAt || OPEN_ALL) return true;
     let at = Date.parse(ch.releaseAt);
     if (ch.early && ch.early[WHO]) at = Math.min(at, Date.parse(ch.early[WHO]));
     return Date.now() >= at;
@@ -339,7 +339,7 @@
     near: 1, heart: true, range: null, talkN: 0, talkK: 0, nearLock: false };
   const ALL_CAST = ['quang', 'thuy'];
 
-  // Ai đang có mặt trong cảnh (chương mà Thủy chưa xuất hiện thì chỉ có bé tím).
+  // Ai đang có mặt trong cảnh (chương mà Thủy chưa xuất hiện thì chỉ có bé hồng).
   function setCast(list) {
     P.cast = list || ALL_CAST;
     const scene = $('scene');
@@ -384,7 +384,7 @@
     const left = Math.max(0, toSvg(Math.max(box.left, 0))) + 10;
     const right = Math.min(390, toSvg(Math.min(box.right, window.innerWidth))) - 10;
     const hill = $('scene').querySelector('.near');
-    // Bé tím rộng 26 (x 194–220), bé hồng rộng 24 (x 226–250), đáy đều ở y 290.
+    // Bé hồng (anh) rộng 26 (x 194–220), bé tím (em) rộng 24 (x 226–250), đáy đều ở y 290.
     // Đứng sát nhau là vị trí gốc (dịch 0); xa nhau thì nội suy dần ra hai mép.
     const k = 1 - P.near;
     const ax = (left - 194) * k, bx = (right - 250) * k;
@@ -418,6 +418,7 @@
     P.log = [];
     P.pos = -1;
     P.sky = ch.scene || liveSky;
+    for (const u of (ch.game && ch.game.nap) || []) new Image().src = u; // hình của nơi sắp tới, nạp sẵn trong lúc đọc
     setSky(P.sky, false);
     setCast(ch.cast);
     P.range = ch.near || (ch.apart ? [0, 0] : null);
@@ -574,12 +575,15 @@
       return;
     }
     // Chương mở ra một màn chơi riêng (vd. chương 19 · Sợi chỉ): game: { page, title, text, btn }
+    // sau: { key, page, … } dùng thay khi máy đã có dấu key (vd. chương 25 dẫn về trang chủ; tìm ra cuốn sách rồi thì mở thẳng sách).
     if (ch.game) {
-      $('end-title').textContent = ch.game.title || 'Hết chương';
-      $('end-text').textContent = ch.game.text || '';
+      let g = ch.game;
+      try { if (g.sau && localStorage.getItem(g.sau.key)) g = Object.assign({}, g, g.sau); } catch (e) { /* bỏ qua */ }
+      $('end-title').textContent = g.title || 'Hết chương';
+      $('end-text').textContent = g.text || '';
       nb.hidden = false;
-      nb.textContent = ch.game.btn || 'Vào chơi';
-      nb.dataset.case = ch.game.page;
+      nb.textContent = g.btn || 'Vào chơi';
+      nb.dataset.case = g.page;
       $('end').hidden = false;
       nb.focus({ preventScroll: true });
       return;
@@ -754,6 +758,8 @@
     .then((d) => {
       CHAPTERS = (d.chapters || []).filter(released);
       renderMap();
+      // Đang mở sẵn trang này mà tới giờ có chương mới (releaseAt): đang ở bản đồ thì tải lại cho hiện ra.
+      for (const c of d.chapters || []) { const cho = c.releaseAt && !released(c) ? Date.parse(c.releaseAt) - Date.now() : 0; if (cho > 0 && cho < 6 * 3600e3) setTimeout(() => { if ($('play').hidden) location.reload(); }, cho + 500); }
       // Từ thông báo ở trang chủ: mở thẳng chương được nhắc tới (nếu đọc được).
       const want = new URLSearchParams(location.search).get('play');
       const wi = CHAPTERS.findIndex((c) => c.id === want);

@@ -36,6 +36,10 @@ function drawSheep(c, x, y, s = 1, o = {}) {
 // ---------- nhà trọ Bê-lem: cửa gỗ chữ nhật, dầm đá; chuồng là hang đá có mặt tiền gỗ ----------
 function drawDoor(c, x, y, k, i) { // k: 0 đóng → 1 hé
   const w = 70, h = 110;
+  if (co20('d3')) { // khung cửa đã vẽ sẵn trong nhà: chỉ vẽ lòng nhà và cánh gỗ xoay
+    if (k > 0) { lop9(c, 'e3kin' + i, x, y - h); mem20(c, x + 24, y - 54, 150 * k, '255,180,100', 0.5 * k); } else paint(c, [[x, y - h], [x + w, y - h], [x + w, y], [x, y]], '#1a1030');
+    c.save(); c.translate(x, y - h); c.transform(1 - 0.62 * k, -0.1 * k, 0, 1, 0, 0); lop9(c, 'e3cua', 0, 0); if (k > 0) paint(c, [[0, 0], [70, 0], [70, 110], [0, 110]], `rgba(24,8,30,${0.4 * k})`); c.restore(); return;
+  }
   boxInk(c, x - 8, y, w + 16, h + 6, '#1a1426', 2.4);
   if (k > 0) { // khe cửa hé: ánh ấm và một góc chật kín đồ đạc
     c.save(); c.beginPath(); c.rect(x, y - h, w * 0.55 * k, h); c.clip();
@@ -52,10 +56,12 @@ function drawDoor(c, x, y, k, i) { // k: 0 đóng → 1 hé
   boxInk(c, x - 16, y - h - 2, w + 32, 16, '#5a5276', 2.4); // dầm đá trên cửa
 }
 function drawInn(c, hx, y, i, now) { // nhà trọ hai tầng: tầng dưới cửa lớn, tầng trên cửa sổ, cầu thang ngoài, mái phơi đồ
+  if (co20('d3')) { lop9(c, 'e3tro' + i, hx, y); return; }
   bethHouse(c, hx - 160, y, 320, 236, { win: [[0.1, 0.78], [0.82, 0.78], [0.12, 0.36], [0.8, 0.36]], stair: i === 1 ? -1 : 1, jar: i === 2 ? 0.2 : 0.7, mat: i === 0 ? 0.3 : 0 });
   inkLine(c, [[hx - 160, y - 140], [hx + 160, y - 140]], 2.4, '#2a2440'); // gờ đá giữa hai tầng
 }
 function drawStableOut(c, x, y, lanOn, now) { // hang đá trong sườn đồi, mặt tiền là khung gỗ
+  if (co20('d3')) { lop9(c, 'e3hang', x, y); mem20(c, x + 6, y - 50, 190, '255,190,120', 0.3 + 0.05 * NZ(now * 0.003)); if (lanOn) drawLantern(c, x + 90, y - 84, 0.9, '255,170,205', 0.85 + 0.15 * Math.sin(now * 0.02)); return; }
   const rock = curve([[x - 300, y + 4], [x - 262, y - 70], [x - 200, y - 150], [x - 120, y - 222], [x - 10, y - 262], [x + 140, y - 290], [x + 320, y - 300], [x + 520, y - 286], [x + 760, y - 262], [x + 1000, y - 230], [x + 1300, y - 150], [x + 1600, y - 60], [x + 1800, y + 4]], false, 8); // sườn đồi đá chạy tiếp sang phải, hang khoét vào chân
   paint(c, rock, '#353048'); inkLine(c, rock, 3.2, INK, x, false);
   within(c, rock, () => { // vân đá, mảng sáng trăng phía trên
@@ -90,10 +96,10 @@ const MUC_HONG_2 = ['Bê-lem đêm nay đông lắm…', 'cứ đi chậm thôi,
 const B2 = { t0: 0, open: 0, ready: false, pink: 0, sk: 0, straw: [0, 0, 0], lamp: 0, drag: -1, dp: null, zoom: 0, flips: [] };
 const STRAW_PILE = [[SX + 360, 640], [SX + 400, 660], [SX + 440, 636]], MANGER_P = [SX + 190, 560], HOOK_P = [SX + 300, 470];
 SC.sach2 = {
-  enter() { B2.t0 = performance.now(); moChuong(65); bl3Start(); keLoad(['M3-01', 'M3-02', 'M3-03', 'M3-04', 'M3-05', 'M3-06', 'M3-07', 'M3-08', 'M3-09', 'M3-10', 'M3-11', 'M3-12']); setTimeout(() => { B2.ready = true; hints(['chạm vào cuốn sách'], 3); }, FAST ? 200 : 2600); },
+  enter() { B2.t0 = performance.now(); B2.coTrai = 0; B2.chu = 0; moChuong(65); bl3Start(); keLoad(['M3-01', 'M3-02', 'M3-03', 'M3-04', 'M3-05', 'M3-06', 'M3-07', 'M3-08', 'M3-09', 'M3-10', 'M3-11', 'M3-12']); setTimeout(() => { B2.ready = true; hints(['chạm vào cuốn sách'], 3); }, FAST ? 200 : 2600); },
   draw(c, now, dt) {
-    c.fillStyle = '#0d0a14'; c.fillRect(-400, -400, W + 800, H + 800);
-    paint(c, curve([[-400, 640], [400, 610], [1200, 616], [2000, 640], [2000, 1300], [-400, 1300]], true, 6), '#1c1420');
+    banSach20(c);
+    if (!co20('sach')) paint(c, curve([[-400, 640], [400, 610], [1200, 616], [2000, 640], [2000, 1300], [-400, 1300]], true, 6), '#1c1420');
     const op = ease(B2.open), shift = -270 * (1 - op);
     c.save();
     if (B2.zoom > 0) { const z = 1 + ease(B2.zoom) * 2.4, fx = SX + PW / 2, fy = 520; c.translate(fx, fy); c.scale(z, z); c.translate(-fx, -fy); }
@@ -102,6 +108,8 @@ SC.sach2 = {
     drawPage(c, 1);
     if (op >= 1) {
       c.save(); c.translate(SX, 0); c.scale(-1, 1); endPaper(c, 0, PY0 - 14, PW + 16, PY1 - PY0 + 28); c.restore(); drawPage(c, -1);
+    }
+    if (op >= 1 && B2.chu) {
       text(c, 'Đêm thứ hai', SX - PW / 2, PY0 + 150, 50, 0.9, 'center', '58,40,34', SERIF);
       text(c, 'Máng cỏ', SX - PW / 2, PY0 + 210, 32, 0.75, 'center', '58,40,34');
       inkLine(c, [[SX - PW / 2 - 70, PY0 + 240], [SX - PW / 2 + 70, PY0 + 240]], 1.6, 'rgba(58,42,34,.6)');
@@ -122,7 +130,7 @@ SC.sach2 = {
     B2.flips = B2.flips.filter((F) => F.k < 1);
   },
   page(c, now) { // tranh trang phải: chuồng gia súc phác mực, máng cỏ, đống rơm; người gác đèn nhỏ
-    const k = B2.sk; if (k <= 0) return;
+    const k = B2.sk; if (k <= 0) return; if (trangMang20(c, now, k)) return;
     c.globalAlpha = smooth(0, 0.5, k);
     inkLine(c, curve([[SX + 60, 600], [SX + 60, 440], [SX + 250, 380], [SX + 440, 440], [SX + 440, 600]], false, 8), 2.4, PAPER_INK, 1);
     inkLine(c, [[SX + 40, 600], [SX + 470, 600]], 2.2, PAPER_INK, 2);
@@ -149,8 +157,8 @@ SC.sach2 = {
     if (!B2.open && B2.ready) {
       B2.busy = true; hintsOff(); paperFlip(1);
       const t0 = performance.now(); await new Promise((r) => { const tk = () => { B2.open = Math.min(1, (performance.now() - t0) / 1600); if (B2.open < 1) requestAnimationFrame(tk); else r(); }; tk(); });
-      for (let i = 0; i < 5; i++) { B2.flips.push({ k: 0, d: 0.45, ph: i }); paperFlip(0); await waitMs(240); }
-      await waitMs(500); penScratch(3);
+      setTimeout(() => { B2.coTrai = 1; }, FAST ? 0 : 520); for (let i = 0; i < 4; i++) { B2.flips.push({ k: 0, d: 0.55, ph: i }); paperFlip(0); await waitMs(260); }
+      await waitMs(420); B2.coTrai = 1; await latDay9(() => { B2.flips = []; B2.chu = 1; }); await waitMs(350); penScratch(3); // tờ cuối hạ xuống mang theo trang "Đêm thứ hai"
       const t1 = performance.now(); const tk2 = () => { B2.pink = Math.min(1, (performance.now() - t1) / 3400); if (B2.pink < 1) requestAnimationFrame(tk2); }; tk2();
       await waitMs(3800);
       const t2 = performance.now(); const tk3 = () => { B2.sk = Math.min(1, (performance.now() - t2) / 2000); if (B2.sk < 1) requestAnimationFrame(tk3); }; tk3();
@@ -158,7 +166,7 @@ SC.sach2 = {
       hints(['kéo từng nắm rơm vào máng cỏ', 'rơm ở góc dưới bên phải trang tranh'], 4);
       return;
     }
-    if (B2.play && B2.lamp < 1 && B2.straw.every((v) => v >= 1) && dist(p, HOOK_P) < 90) {
+    if (B2.play && B2.lamp < 1 && B2.straw.every((v) => v >= 1) && dist(p, HOOK_P) < 90 * TAY) {
       B2.busy = true; hintsOff(); glass(ac.currentTime, 84, 0.04, 2.5, 0.9);
       const x0 = B2.gx ?? SX + 420; const t0 = performance.now(); B2.walking = true;
       await new Promise((r) => { const tk = () => { const u = Math.min(1, (performance.now() - t0) / 1400); B2.gx = lerp(x0, HOOK_P[0] + 30, ease(u)); if (u < 1) requestAnimationFrame(tk); else r(); }; tk(); });
@@ -170,12 +178,12 @@ SC.sach2 = {
       setTimeout(() => go('bl', 1400), 1300);
     }
   },
-  down(p) { if (!B2.play || B2.lamp >= 1) return; const i = STRAW_PILE.findIndex(([x, y], j) => B2.straw[j] < 1 && dist(p, [x, y - 8]) < 60); if (i >= 0) { B2.drag = i; B2.dp = p; strawRustle(); } },
+  down(p) { if (!B2.play || B2.lamp >= 1) return; const i = STRAW_PILE.findIndex(([x, y], j) => B2.straw[j] < 1 && dist(p, [x, y - 8]) < 60 * TAY); if (i >= 0) { B2.drag = i; B2.dp = p; strawRustle(); } },
   move(p, b) { if (B2.drag >= 0 && b) B2.dp = p; },
   up(p) {
     if (B2.drag < 0) return false;
     const i = B2.drag; B2.drag = -1;
-    if (p && dist(p, MANGER_P) < 110) { B2.straw[i] = 1; strawRustle(); if (B2.straw.every((v) => v >= 1)) { hints(['treo ngọn đèn lên móc ở cửa chuồng'], 3); } }
+    if (p && dist(p, MANGER_P) < 110 * TAY) { B2.straw[i] = 1; strawRustle(); if (B2.straw.every((v) => v >= 1)) { hints(['treo ngọn đèn lên móc ở cửa chuồng'], 3); } }
     return true;
   },
 };
@@ -208,7 +216,7 @@ function setP3(p) { M3.phase = p; M3.t0 = performance.now(); nudge(); }
 SC.bl = {
   enter() {
     if (!BG3) bakeM3(); bl3Start(); setP3('doi');
-    (async () => { await waitMs(1200); await keP('M3-01'); M3.canWalk = true; hints(['giữ và kéo ngón tay sang phải để đi xuống đồi'], 4); await waitMs(1800); ke('M3-02'); M3.moDau = true; })();
+    (async () => { await waitMs(1200); await keP('M3-01'); M3.canWalk = true; hints(['giữ và kéo ngón tay sang phải để đi xuống đồi'], 4); await waitMs(300); ke('M3-02'); })();
   },
   draw(c, now, dt) {
     if (!BG3) bakeM3();
@@ -220,23 +228,25 @@ SC.bl = {
     M3.wx = Math.max(M3.wx, 260);
     if (walking) { M3.step += dt * 8; if (Math.floor(M3.step / Math.PI) !== M3.lastStep) { M3.lastStep = Math.floor(M3.step / Math.PI); if (M3.wx > 1500) { const t = ac.currentTime; burst(t, 0.05, 'bandpass', 1800, 1.4, 0.1); } else crunch(); } }
     M3.cam = lerp(M3.cam, M3.wx - 560, Math.min(1, dt * 3));
-    if (P === 'doi' && M3.wx > 1500) setP3('pho');
+    if (P === 'doi' && M3.wx > 1500) { setP3('pho'); ke('M3-03', null, { doi: { 1: () => M3.inn[0] } }); hints(['đi tiếp tới nhà trọ đầu tiên, rồi gõ cửa'], 4); } // vào phố: “đèn dầu sáng qua từng khe cửa”; gõ xong nhà đầu mới kể tiếp “bên trong đã kín chỗ”
     const nextInn = M3.inn.indexOf(0);
-    if (nextInn >= 0 && Math.abs(M3.wx - (INNS[nextInn] - 40)) < 30 && !M3.said['h' + nextInn] && keRanh()) { M3.said['h' + nextInn] = 1; hints(['gõ cửa'], 2); }
-    if (M3.inn.every((v) => v) && M3.wx > STABLE - 300 && !M3.said.stable) { M3.said.stable = 1; M3.canWalk = false; ke('M3-05', () => hints(['chạm vào cửa chuồng để vào'], 3)); }
+    if (nextInn >= 0 && Math.abs(M3.wx - (INNS[nextInn] - 40)) < 30 && !M3.said['h' + nextInn]) { M3.said['h' + nextInn] = 1; hints(['gõ cửa'], 2); }
+    if (M3.inn.every((v) => v) && M3.wx > STABLE - 300 && !M3.said.stable) { M3.said.stable = 1; M3.canWalk = false; ke('M3-05', () => { if (!M3.inside) hints(['chạm vào cửa chuồng để vào'], 3); }); }
     if (A3.wind) A3.wind.g.gain.setTargetAtTime(0.035 * breath(now) * (KE.on ? 0.6 : 1), ac.currentTime, 0.5);
     // ---- cảnh ----
     c.drawImage(BG3.sky, 0, 0);
     drawStar(c, 1080, 130, 0.55, now);
-    const o = -((M3.cam * 0.3) % 3200 + 3200) % 3200; c.drawImage(BG3.far, o, 0); c.drawImage(BG3.far, o + 3200, 0);
+    const o = -((M3.cam * 0.3) % 3200 + 3200) % 3200; if (co20('d3')) { for (const dx of [o, o + 3200]) if (dx < W + 60) lop9(c, 'e3xa', dx, 0); } else { c.drawImage(BG3.far, o, 0); c.drawImage(BG3.far, o + 3200, 0); }
     const gp = []; for (let x = -40; x <= W + 40; x += 40) gp.push([x, gY3(x + M3.cam)]);
+    if (co20('d3')) { paint(c, [[-400, 890], [2000, 890], [2000, 1300], [-400, 1300]], '#2c2354'); for (let i = 0; i < 3; i++) { const dx = -M3.cam; if (dx - 340 + i * 1600 < W + 20 && dx - 340 + (i + 1) * 1600 > -20) lop9(c, 'e3dat' + i, dx, 0); } } else {
     paint(c, gp.concat([[W + 40, H + 200], [-40, H + 200]]), M3.wx > 1300 ? '#3a3452' : P3.grass);
     inkLine(c, gp, 3, '#16122a');
     // đá lát phố
     if (M3.cam > 700) for (let k = 0; k < 24; k++) { const wx = Math.floor(M3.cam / 70) * 70 + k * 70; if (wx < 1500) continue; c.globalAlpha = 0.4; inkLine(c, curve(oval(wx - M3.cam, gY3(wx) + 30 + (k % 2) * 30, 26, 8, 8, 0.1, k), true, 3), 1.6, '#2a2440', k, false); c.globalAlpha = 1; }
+    }
     // nhà trọ và nhà đá dọc phố
-    [[1560, 70], [2620, 64], [3190, 60], [4000, 70]].forEach(([x, h], j) => { const hx = x - M3.cam; if (hx > -200 && hx < W + 200) oliveTree(c, hx, gY3(x) - 8, h * 2.4, 1); });
-    [[1700, 220, 160, { door: 0.55, win: [[0.18, 0.62]], stair: -1, jar: 0.3, awning: 0.55, awnCol: '#6a4a5a' }], [2680, 150, 120, { door: 0.35, win: [[0.12, 0.6]], mat: 0.5, awning: 0.35, awnCol: '#4a5a6a' }], [3230, 170, 130, { door: 0.3, win: [[0.7, 0.55]], mat: 0.4 }]].forEach(([x, w, h, op]) => { const hx = x - M3.cam; if (hx > -340 && hx < W + 340) bethHouse(c, hx - w / 2, gY3(x) - 8, w, h, op); });
+    [[1560, 70], [2620, 64], [3190, 60], [4000, 70]].forEach(([x, h], j) => { const hx = x - M3.cam; if (hx > -200 && hx < W + 200) if (co20('d3')) lop9(c, 'e3oliu', hx, gY3(x) + 2, h / 70); else oliveTree(c, hx, gY3(x) - 8, h * 2.4, 1); });
+    [[1700, 220, 160, { door: 0.55, win: [[0.18, 0.62]], stair: -1, jar: 0.3, awning: 0.55, awnCol: '#6a4a5a' }], [2680, 150, 120, { door: 0.35, win: [[0.12, 0.6]], mat: 0.5, awning: 0.35, awnCol: '#4a5a6a' }], [3230, 170, 130, { door: 0.3, win: [[0.7, 0.55]], mat: 0.4 }]].forEach(([x, w, h, op], j) => { const hx = x - M3.cam; if (hx > -340 && hx < W + 340) if (co20('d3')) lop9(c, 'e3nha' + j, hx, gY3(x) - 8); else bethHouse(c, hx - w / 2, gY3(x) - 8, w, h, op); });
     for (let i = 0; i < 3; i++) { const hx = INNS[i] - M3.cam; if (hx < -400 || hx > W + 400) continue; drawInn(c, hx, gY3(INNS[i]) - 4, i, now); const k = M3.innOpen === i ? clamp(1 - Math.abs((now - M3.innAt) / 1000 - 1.6) / 1.6, 0, 1) * 1.4 : 0; drawDoor(c, hx - 35, gY3(INNS[i]) + 4, Math.min(1, k), i); }
     const shx = STABLE - M3.cam; if (shx > -300 && shx < W + 300) drawStableOut(c, shx, gY3(STABLE) + 4, true, now);
     // đàn cừu đi theo (người chăn ngoài khung)
@@ -263,11 +273,10 @@ SC.bl = {
   tap(p) {
     const i = M3.inn.indexOf(0);
     if (i >= 0 && Math.abs(p[0] - (INNS[i] - M3.cam)) < 90 && p[1] > gY3(INNS[i]) - 140 && Math.abs(M3.wx - (INNS[i] - 40)) < 120 && M3.innOpen !== i && !M3.knock) {
-      if (!keRanh() || !M3.moDau) { hints(['chờ nghe kể xong rồi gõ nhé'], 2); return; }
-      M3.knock = true; hintsOff(); knockDoor(); M3.canWalk = false;
+      M3.knock = true; hintsOff(); if (i < 2) keQua(i ? 'M3-03' : 'M3-02'); knockDoor(); M3.canWalk = false;
       setTimeout(() => { creak(); M3.innOpen = i; M3.innAt = performance.now(); }, 900);
-      setTimeout(() => say('Chỗ này kín rồi.', 2400), 1700);
-      setTimeout(() => { M3.inn[i] = 1; M3.knock = false; M3.canWalk = true; if (i === 0) ke('M3-03'); if (i === 2) ke('M3-04'); hints([i < 2 ? 'đi tiếp, gõ cửa nhà sau' : 'đi tiếp xuống cuối dốc'], 3); }, 3600);
+      setTimeout(() => say('Chỗ này kín rồi.', i === 2 ? 1500 : 2200), i === 2 ? 1300 : 1700); if (i === 2) setTimeout(() => ke('M3-04', null, { ngay: 1 }), 3200);
+      setTimeout(() => { M3.inn[i] = 1; M3.knock = false; M3.canWalk = true; hints([i < 2 ? 'đi tiếp, gõ cửa nhà sau' : 'đi tiếp xuống cuối dốc'], 3); }, 3600);
       return;
     }
     if (M3.said.stable && Math.abs(p[0] - (STABLE - M3.cam)) < 110 && !M3.inside) { M3.inside = true; hintsOff(); creak(); go('chuong', 1800); }
@@ -280,36 +289,43 @@ const MANGER = [800, 640], PILE = [1250, 700], GAP = [[260, 330], [260, 560]];
 SC.chuong = {
   enter() {
     CH.t0 = performance.now(); if (A3.wind) ramp(A3.wind.g.gain, 0.02, 2);
-    (async () => { await waitMs(1600); await keP('M3-06'); hints(['kéo rơm từ đống bên phải vào máng cỏ', 'kéo thêm vài lần nữa'], 4); CH.ready = true; })();
+    (async () => { await waitMs(1600); await keP('M3-06', { khi: { 1: () => { CH.ready = true; } } }); if (CH.step === 'rom' && !CH.strawDrag) hints(['kéo rơm từ đống bên phải vào máng cỏ', 'kéo thêm vài lần nữa'], 4); })();
   },
   draw(c, now, dt) {
     const t = (now - CH.t0) / 1000;
     // tường gỗ, nền đất, ánh đèn ấm
+    const moi = co20('d3'); if (moi) { c.fillStyle = '#231a3c'; c.fillRect(-400, -400, W + 800, H + 800); lop9(c, 'e3chuong', 0, 0); } else {
     c.fillStyle = '#21182a'; c.fillRect(-400, -400, W + 800, H + 800);
     for (let q = 0; q < 22; q++) { const x = -60 + q * 80; paint(c, [[x, -100], [x + 76, -100], [x + 74, 720], [x + 2, 720]], q % 2 ? '#2e2232' : '#2a1e2e'); inkLine(c, [[x, -100], [x + 2, 720]], 2, '#140e1a', q); }
     inkLine(c, [[-100, 160], [1700, 150]], 10, '#3a2a26'); inkLine(c, [[-100, 160], [1700, 150]], 3, INK);
     paint(c, curve([[-100, 700], [600, 690], [1100, 700], [1700, 692], [1700, 1200], [-100, 1200]], true, 5), '#3a2c2a');
     for (let i = 0; i < 40; i++) inkLine(c, [[(i * 97) % 1600, 720 + (i % 5) * 30], [(i * 97) % 1600 + 16, 716 + (i % 5) * 30]], 1.6, '#8a6a40', i); // rơm vương trên nền
+    }
     // khe hở gió lùa bên trái + tấm vải
     const gw = 1 - CH.cloth;
-    paint(c, [[GAP[0][0] - 20, GAP[0][1]], [GAP[0][0] + 20, GAP[0][1]], [GAP[1][0] + 20, GAP[1][1]], [GAP[1][0] - 20, GAP[1][1]]], `rgba(40,50,90,${0.9 * gw})`);
+    if (moi) heDa20(c, now); else paint(c, [[GAP[0][0] - 20, GAP[0][1]], [GAP[0][0] + 20, GAP[0][1]], [GAP[1][0] + 20, GAP[1][1]], [GAP[1][0] - 20, GAP[1][1]]], `rgba(40,50,90,${0.9 * gw})`);
     if (gw > 0.05) for (let i = 0; i < 5; i++) { const ph = ((now * 0.6 + i * 200) % 900) / 900; c.globalAlpha = 0.5 * gw * Math.sin(ph * Math.PI); inkLine(c, curve([[GAP[0][0], 360 + i * 40], [GAP[0][0] + 200 * ph, 350 + i * 40 + Math.sin(ph * 6) * 10], [GAP[0][0] + 420 * ph, 360 + i * 44]], false, 6), 2.4, '#c8c4ec', i); c.globalAlpha = 1; }
     const cx = lerp(560, GAP[0][0], ease(CH.cloth));
+    if (moi) { c.save(); c.translate(cx, 0); c.transform(1, 0, 0.012 * Math.sin(now * 0.0022) * (1 + gw), 1, -3.6 * Math.sin(now * 0.0022) * (1 + gw), 0); lop9(c, 'e3vai', 0, 0); c.restore(); } else {
     const cl = blob(c, curve([[cx - 40, 300], [cx + 40, 296], [cx + 44 + Math.sin(now * 0.003) * 4, 470], [cx + 36, 590], [cx - 36, 592], [cx - 44, 460]], true, 5), '#7a4a5a', 3, INK, 3, 5);
     within(c, cl, () => { for (let i = 0; i < 4; i++) inkLine(c, [[cx - 40, 340 + i * 70], [cx + 40, 336 + i * 70]], 3, '#a8606a', i); });
     inkLine(c, [[cx - 40, 300], [cx + 40, 296]], 4, '#2a1c14');
+    }
     // máng cỏ + quầng sáng hiền (không vẽ người)
     const mx = MANGER[0], my = MANGER[1];
+    if (moi) lop9(c, 'e3mang', mx, my); else {
     inkLine(c, [[mx - 110, my + 60], [mx - 86, my]], 7, P3.wood); inkLine(c, [[mx + 110, my + 60], [mx + 86, my]], 7, P3.wood);
     inkLine(c, [[mx - 110, my + 60], [mx - 86, my]], 2.4, INK); inkLine(c, [[mx + 110, my + 60], [mx + 86, my]], 2.4, INK);
     const mg = blob(c, [[mx - 120, my - 40], [mx + 120, my - 42], [mx + 96, my + 10], [mx - 96, my + 12]], P3.wood, 3.4, INK, 2, 2);
     within(c, mg, () => { paint(c, [[mx - 130, my - 10], [mx + 130, my - 12], [mx + 130, my + 30], [mx - 130, my + 30]], P3.woodSh); for (let q = 0; q < 4; q++) inkLine(c, [[mx - 120, my - 30 + q * 12], [mx + 120, my - 32 + q * 12]], 1.4, '#2e1c16', q); });
+    }
     const sl = 0.3 + CH.straw * 0.7; // lớp rơm dày dần
+    if (moi) { c.save(); c.translate(mx, my - 40); c.scale(0.86 + CH.straw * 0.14, 0.4 + CH.straw * 1.1); lop9(c, 'e3rom', 0, 0); c.restore(); if (CH.warm > 0 || CH.straw >= 1) { const w9 = 0.94 + 0.06 * Math.sin(now * 0.0016); mem20(c, mx, my - 66, (150 + CH.warm * 420) * w9, '255,206,140', 0.34 + CH.warm * 0.3); mem20(c, mx, my - 58, 70 + CH.warm * 40, '255,240,200', 0.4 + CH.warm * 0.25, 0.5); } } else
     for (let i = 0; i < 26 + CH.straw * 40; i++) { const x = mx - 110 + ((i * 37) % 220), y = my - 40 - ((i * 13) % 10) * sl * 2.2; inkLine(c, [[x, y], [x + 14 - (i % 5) * 6, y - 8 - (i % 4) * 4 * sl]], 2, i % 3 ? P3.straw : P3.strawSh, i); }
-    if (CH.warm > 0 || CH.straw >= 1) halo(c, mx, my - 60, 140 + CH.warm * 260, '255,214,160', 0.35 + CH.warm * 0.4);
+    if (!moi && (CH.warm > 0 || CH.straw >= 1)) halo(c, mx, my - 60, 140 + CH.warm * 260, '255,214,160', 0.35 + CH.warm * 0.4);
     // đống rơm
-    for (let i = 0; i < 50; i++) { const x = PILE[0] - 80 + ((i * 29) % 160), y = PILE[1] - ((i * 7) % 50); inkLine(c, [[x, y], [x + 12 - (i % 4) * 6, y - 10]], 2.2, i % 3 ? P3.straw : P3.strawSh, i); }
-    if (CH.strawDrag) for (let i = 0; i < 12; i++) inkLine(c, [[CH.strawDrag[0] - 30 + ((i * 11) % 60), CH.strawDrag[1] - (i % 4) * 5], [CH.strawDrag[0] - 20 + ((i * 11) % 60), CH.strawDrag[1] - 12 - (i % 4) * 5]], 2, P3.straw, i);
+    if (moi) lop9(c, 'e3dong', PILE[0], PILE[1] + 6); else for (let i = 0; i < 50; i++) { const x = PILE[0] - 80 + ((i * 29) % 160), y = PILE[1] - ((i * 7) % 50); inkLine(c, [[x, y], [x + 12 - (i % 4) * 6, y - 10]], 2.2, i % 3 ? P3.straw : P3.strawSh, i); }
+    if (moi && CH.strawDrag) lop9(c, 'e3nam', CH.strawDrag[0], CH.strawDrag[1]); else if (CH.strawDrag) for (let i = 0; i < 12; i++) inkLine(c, [[CH.strawDrag[0] - 30 + ((i * 11) % 60), CH.strawDrag[1] - (i % 4) * 5], [CH.strawDrag[0] - 20 + ((i * 11) % 60), CH.strawDrag[1] - 12 - (i % 4) * 5]], 2, P3.straw, i);
     // đèn hồng treo ở cột
     drawLantern(c, 1060, 300, 1, '255,170,205', 0.85 + 0.15 * Math.sin(now * 0.02)); inkLine(c, [[1060, 160], [1060, 276]], 2);
     // cừu: ba con đứng ở cửa, kéo lại gần máng
@@ -325,8 +341,8 @@ SC.chuong = {
   },
   down(p) {
     if (!CH.ready) return;
-    if (CH.step === 'rom' && dist(p, PILE) < 140) { CH.strawDrag = p; strawRustle(); }
-    if (CH.step === 'vai' && dist(p, [560, 440]) < 140) CH.clothDrag = true;
+    if (CH.step === 'rom' && dist(p, PILE) < 140 * TAY) { CH.strawDrag = p; strawRustle(); }
+    if (CH.step === 'vai' && dist(p, [560, 440]) < 140 * TAY) CH.clothDrag = true;
     if (CH.step === 'cuu') { const st = [[1380, 690], [1460, 720], [1520, 700]]; const i = st.findIndex((s, j) => CH.sheepIn[j] < 1 && dist(p, [s[0], s[1] - 40]) < 80); if (i >= 0) { CH.sheepDrag = i; CH.sp = p; baa(false); } }
   },
   move(p, b) {
@@ -336,22 +352,23 @@ SC.chuong = {
     if (CH.sheepDrag >= 0) CH.sp = p;
   },
   up(p) {
-    if (CH.strawDrag) { const ok = p && dist(p, [MANGER[0], MANGER[1] - 30]) < 170; CH.strawDrag = null; if (ok) { strawRustle(); CH.straw = Math.min(1, CH.straw + 0.34); if (CH.straw >= 1) { CH.step = 'vai_wait'; hintsOff(); (async () => { await keP('M3-07'); await waitMs(600); CH.step = 'vai'; ke('M3-08'); hints(['kéo tấm vải sang trái che khe hở'], 3); })(); } } return true; }
+    if (CH.strawDrag) { const ok = p && dist(p, [MANGER[0], MANGER[1] - 30]) < 170; CH.strawDrag = null; if (ok) { strawRustle(); CH.straw = Math.min(1, CH.straw + 0.34); if (CH.straw >= 1) { CH.step = 'vai_wait'; hintsOff(); (async () => { await keP('M3-07', { ngay: 1, khi: { 3: () => { if (CH.step === 'vai_wait') CH.step = 'vai'; } } }); await waitMs(300); ke('M3-08'); if (CH.step === 'vai') hints(['kéo tấm vải sang trái che khe hở'], 3); })(); } } return true; }
     if (CH.clothDrag) { CH.clothDrag = false; if (CH.cloth < 0.98) { const c0 = CH.cloth; const t0 = performance.now(); const tk = () => { CH.cloth = c0 * (1 - Math.min(1, (performance.now() - t0) / 500)); if (CH.cloth > 0 && CH.step === 'vai') requestAnimationFrame(tk); }; tk(); } return true; }
     if (CH.sheepDrag >= 0) { const i = CH.sheepDrag; CH.sheepDrag = -1; if (p && dist(p, MANGER) < 380) { CH.sheepIn[i] = 1; baa(false); CH.warm = CH.sheepIn.reduce((a, b) => a + b, 0) / 3 * 0.6; if (CH.sheepIn.every((v) => v)) this.allIn(); } return true; }
     return false;
   },
   clothDone() {
-    if (CH.step !== 'vai') return; CH.clothDrag = false; CH.cloth = 1; CH.step = 'cuu'; hintsOff(); creak();
+    if (CH.step !== 'vai') return; CH.clothDrag = false; CH.cloth = 1; CH.step = 'cuu'; hintsOff(); creak(); keQua('M3-08', 1);
     hints(['dẫn từng chú cừu lại gần máng cỏ'], 4);
   },
   allIn() {
     CH.step = 'xong'; hintsOff();
     (async () => {
-      await keP('M3-09');
-      const t0 = performance.now(); const tk = () => { CH.warm = 0.6 + 0.4 * Math.min(1, (performance.now() - t0) / 4000); if (CH.warm < 1) requestAnimationFrame(tk); }; tk();
-      musicBox(ac.currentTime + 0.6);
-      await waitMs(3000); await keP('M3-10');
+      await keP('M3-09', { ngay: 1, khi: { 1: () => { // “hơi thở của chúng làm cả gian chuồng ấm dần lên”: đúng lúc ấy ánh ấm mới lan ra
+        const t0 = performance.now(); const tk = () => { CH.warm = 0.6 + 0.4 * Math.min(1, (performance.now() - t0) / 4000); if (CH.warm < 1) requestAnimationFrame(tk); }; tk();
+        musicBox(ac.currentTime + 0.6);
+      } } });
+      await waitMs(1600); await keP('M3-10');
       CH.done = true; CH.doneAt = (performance.now() - CH.t0) / 1000;
     })();
   },
@@ -362,7 +379,7 @@ SC.het3 = {
   enter() { this.t0 = performance.now(); this.r = []; hushAll(A3, 4); (async () => { await waitMs(1600); await keP('M3-11'); await waitMs(400); ke('M3-12'); })(); LUU.set('m3', Date.now()); },
   draw(c, now, dt) {
     const t = (now - this.t0) / 1000;
-    c.fillStyle = '#0d0a14'; c.fillRect(-400, -400, W + 800, H + 800);
+    banSach20(c);
     c.save(); c.translate(SX, 0); c.scale(-1, 1); endPaper(c, 0, PY0 - 14, PW + 16, PY1 - PY0 + 28); c.restore();
     drawPage(c, -1); drawPage(c, 1);
     const ln = (s, at, y, size, a = 0.85, font = HAND) => text(c, s, SX - PW / 2, y, size, a * smooth(at, at + 1.2, t), 'center', '58,40,34', font);
@@ -375,6 +392,7 @@ SC.het3 = {
     ln('hang đá Giáng sinh đầu tiên.', 4.2, PY0 + 402, 26);
     // trang phải: hang đá phác mực, màu nước
     const k = smooth(1, 4.5, t), hx = SX + PW / 2, hy = PY1 - 170;
+    if (!tranh20(c, 'het3', t, now)) {
     c.globalAlpha = k;
     blob(c, curve([[hx - 190, hy + 60], [hx - 170, hy - 90], [hx - 60, hy - 170], [hx + 60, hy - 176], [hx + 170, hy - 96], [hx + 194, hy + 60]], true, 6), '#b8a48a', 2.6, PAPER_INK, 1, 5);
     blob(c, curve([[hx - 110, hy + 60], [hx - 100, hy - 50], [hx, hy - 100], [hx + 100, hy - 50], [hx + 110, hy + 60]], true, 6), '#6a5a4c', 2.4, PAPER_INK, 2, 5);
@@ -383,6 +401,7 @@ SC.het3 = {
     halo(c, hx, hy + 30, 70, '255,214,160', 0.5);
     drawStar(c, hx, hy - 220, 0.35, now);
     c.globalAlpha = 1;
+    }
     // cừu con chạy ra mép giấy ngó theo
     const lk = smooth(6, 8, t), lx = lerp(SX + PW + 80, SX + PW - 40, ease(lk));
     if (lk > 0) { c.save(); c.beginPath(); c.rect(SX, PY0 - 40, PW + 60, PY1 - PY0 + 80); c.clip(); drawSheep(c, lx, PY1 - 30 + Math.abs(Math.sin(now * 0.008)) * (lk < 1 ? -6 : 0), 0.6, { dir: -1, ph: 4 }); c.restore(); }

@@ -102,6 +102,14 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
   transition: background-color 1.2s;
 }
 .scene svg { display: block; width: 100%; height: 100%; stroke: none; }
+.scene .rong { display: none; }
+/* Màn rộng: lấy theo chiều cao để thấy trọn cảnh (trước đây kéo theo bề ngang nên hai bé bị cắt mất), hai bên vẽ nối thêm */
+@media (min-width: 561px) {
+  .scene { height: clamp(300px, 48vh, 500px); }
+  .scene svg { width: auto; aspect-ratio: 390 / 360; margin: 0 auto; overflow: visible; }
+  .scene .rong { display: inline; }
+}
+@media (min-width: 561px) and (max-height: 480px) { .scene { height: 280px; } }
 .scene .sky { fill: var(--sky); transition: fill 1.2s; }
 .scene .far { fill: var(--far); transition: fill 1.2s; }
 .scene .near { fill: var(--near); transition: fill 1.2s; }
@@ -117,8 +125,9 @@ body[data-weather="binhminh"] .scene .sun-halo { fill: #FFF3D6; }
 .scene .l-clouds { fill: var(--cloud); transition: fill 1.2s; }
 .scene .l-cloud3 { fill: var(--cloud2); transition: fill 1.2s; }
 .scene .l-rain path { stroke: #E4ECF8; stroke-width: 2; stroke-linecap: round; fill: none; }
-.scene .bean-a rect { fill: #B79CF0; }
-.scene .bean-b rect { fill: #FFB0C0; }
+/* Hai bé: bé hồng là anh Quang (bean-a), bé tím là em Thủy (bean-b) */
+.scene .bean-a rect { fill: #FFB0C0; }
+.scene .bean-b rect { fill: #B79CF0; }
 .scene .eye { fill: #2A1E3D; }
 .scene .blush { fill: #FF7FA0; opacity: .6; }
 .scene .l-heart { fill: #FF6F8E; }
@@ -234,23 +243,6 @@ h1 {
 .tr-sub { font-size: 12px; color: rgba(246, 238, 223, .65); }
 .trailer-card .go { background: #E9C77B; color: #1B1520; }
 .trailer-card .go svg { fill: currentColor; stroke: none; width: 16px; height: 16px; }
-/* Thẻ sự kiện Noel: tranh đêm tuyết vẽ tay, cuốn sách mở, đèn hồng bay lên */
-.noel-card { position: relative; display: flex; align-items: center; gap: 12px; min-height: 132px; padding: 16px 16px 16px 18px; border-radius: 22px; overflow: hidden; text-decoration: none; color: #F6EEDF; box-shadow: inset 0 0 0 1px rgba(255, 184, 210, .28), 0 10px 26px rgba(14, 18, 48, .35); isolation: isolate; }
-.noel-card:active { transform: scale(.985); }
-.noel-card .nc-art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; stroke: none; }
-.noel-card .nc-text { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; flex: 1; min-width: 0; max-width: 70%; text-shadow: 0 1px 8px rgba(8, 8, 26, .7); }
-.noel-card .eyebrow { color: #FFB8D2; letter-spacing: .08em; }
-.noel-card .nc-title { font-family: 'Fraunces', Georgia, serif; font-size: 21px; font-weight: 600; line-height: 1.15; color: #FFF3DA; }
-.noel-card .nc-sub { font-size: 12px; line-height: 1.4; color: rgba(246, 238, 223, .8); white-space: nowrap; }
-.noel-card .nc-btn { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 6px 12px 6px 14px; border-radius: 999px; background: #FFB8D2; color: #1B1530; font-size: 13px; font-weight: 600; text-shadow: none; box-shadow: 0 0 16px rgba(255, 184, 210, .35); }
-.noel-card .nc-btn svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 2.4; }
-.noel-card .nc-lantern { transform-box: fill-box; transform-origin: 50% 0; animation: nc-float 4.2s ease-in-out infinite; }
-.noel-card .nc-snow circle { animation: nc-snow 9s linear infinite; }
-.noel-card .nc-snow circle:nth-child(2n) { animation-duration: 12s; animation-delay: -4s; }
-.noel-card .nc-snow circle:nth-child(3n) { animation-duration: 15s; animation-delay: -8s; }
-@keyframes nc-float { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-4px) rotate(2deg); } }
-@keyframes nc-snow { from { transform: translate(0, 0); } to { transform: translate(-14px, 210px); } }
-@media (prefers-reduced-motion: reduce) { .noel-card .nc-lantern, .noel-card .nc-snow circle { animation: none; } }
 .game-card, .story-card {
   display: flex;
   align-items: center;
@@ -689,8 +681,8 @@ button.d-av:active { transform: scale(.94); }
 .d-av.sm { width: 30px; height: 30px; font-size: 13px; box-shadow: none; }
 .d-av svg { width: 18px; height: 18px; fill: #FF8FA3; stroke: none; }
 .d-av.sm svg { width: 14px; height: 14px; }
-.av-quang { background: linear-gradient(135deg, #7DA7F0, #8C6BC8); --av-ring: #A9B8F2; }
-.av-thuy { background: linear-gradient(135deg, #FF9FB2, #FFB98A); --av-ring: #FFB0C0; }
+.av-quang { background: linear-gradient(135deg, #FF9FB2, #FFB98A); --av-ring: #FFB0C0; }
+.av-thuy { background: linear-gradient(135deg, #C9B2F7, #8C6BC8); --av-ring: #B79CF0; }
 .av-both { background: var(--t-letter); --av-ring: #FFD0D9; }
 
 /* Ô viết bài */

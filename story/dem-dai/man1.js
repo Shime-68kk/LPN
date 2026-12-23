@@ -247,7 +247,7 @@ SC.mo = {
   draw(c, now, dt) {
     c.fillStyle = '#0b0915'; c.fillRect(-400, -400, W + 800, H + 800);
     if (!MO.started) { const a = 0.4 + 0.25 * Math.sin(now * 0.003); text(c, 'chạm để bắt đầu', W / 2, H / 2 + 10, 30, a); text(c, 'nên đeo tai nghe', W / 2, H / 2 + 52, 22, 0.35); return; }
-    const t = (now - MO.t0) / 1000;
+    const t = (now - MO.t0) / 1000; nenMo20(c, now, t);
     drawSnow(c, flakes, dt, now, 0.4, 0, smooth(1, 6, t) * 0.5);
     const line = (s, a0, a1, y, size, font = HAND) => { const a = smooth(a0, a0 + 1.4, t) * (1 - smooth(a1, a1 + 1.4, t)); if (a > 0) text(c, s, W / 2, y, size, a, 'center', '240,234,222', font); };
     line('21 tháng 12', 1.2, 5.2, 430, 30);
@@ -301,13 +301,11 @@ SC.yule = {
     const rot = M1.night * 0.9;
     c.save(); c.translate(1260, 120); c.rotate(rot); c.globalAlpha = 1 - M1.dawn * 0.9; c.drawImage(BG.stars, -1200, -1200); c.restore();
     if (M1.dawn > 0) { // bình minh: các dải màu phẳng nối nhau từ chân trời
-      [['#2e2a5c', 0, 0.7], ['#6a4a7a', 180, 0.8], ['#c4707a', 320, 0.85], ['#f2a07a', 420, 0.9], ['#ffd2a0', 500, 0.95]].forEach(([col, y, a]) => {
-        c.globalAlpha = M1.dawn * a; paint(c, curve([[-40, y + 40], [400, y + 10], [800, y + 30], [1200, y], [1640, y + 24]], false, 6).concat([[1640, 700], [-40, 700]]), col);
-      });
+      binhMinh20(c, M1.dawn);
       c.globalAlpha = 1;
     }
     const aur = P === 'tan' ? 0.5 : P === 'tim' || P === 'go' ? 0.6 : P === 'chay' ? 0.85 : 1 - M1.dawn;
-    if (M1.dawn > 0.25) { const sy = lerp(470, 300, smooth(0.25, 1, M1.dawn)); halo(c, 1180, sy, 260, '255,200,140', M1.dawn * 0.8); c.globalAlpha = M1.dawn; blob(c, oval(1180, sy, 38, 38, 16), '#fff0d0', 3, '#c4706a', 1); c.globalAlpha = 1; }
+    if (M1.dawn > 0.25) { const sy = lerp(470, 300, smooth(0.25, 1, M1.dawn)); halo(c, 1180, sy, 260, '255,200,140', M1.dawn * 0.42); c.globalAlpha = M1.dawn; mem20(c, 1180, sy, 120, '255,226,170', 0.4); paint(c, curve(oval(1180, sy, 40, 40, 24), true, 3), '#fff6dc'); c.globalAlpha = 1; }
     c.drawImage(BG.mt, 0, 0);
     // cửa sổ làng sáng dần
     VILLAGE.forEach(([x, y, w, h], i) => { const k = M1.windows[i]; if (k <= 0) return; for (const dx of [-w * 0.25, w * 0.15]) { c.globalAlpha = k; c.fillStyle = PAL.fire2; c.fillRect(x + dx, y - h * 0.4, 10, 12); c.globalAlpha = 1; halo(c, x + dx + 5, y - h * 0.34, 34, '255,170,90', 0.6 * k); } });
@@ -319,7 +317,7 @@ SC.yule = {
     // khúc gỗ Yule trên xe trượt
     const sk = ease(M1.sled), lx = lerp(LOG0[0], HEARTH[0] - 40, sk), ly = lerp(LOG0[1], HEARTH[1] - 6, sk) - Math.sin(sk * Math.PI) * 18;
     if (M1.sled < 1) drawSled(c, lx, ly, 0.06 - sk * 0.06);
-    if (!M1.wedgeOut) { const s = blob(c, [[WEDGE[0] - 16, WEDGE[1] + 8], [WEDGE[0] + 2, WEDGE[1] - 14], [WEDGE[0] + 18, WEDGE[1] + 8]], PAL.stone, 2.8, INK, 2, 4); within(c, s, () => paint(c, [[WEDGE[0] - 20, WEDGE[1] - 16], [WEDGE[0] + 20, WEDGE[1] - 16], [WEDGE[0] + 20, WEDGE[1] - 6], [WEDGE[0] - 20, WEDGE[1] - 6]], '#d6cff0')); }
+    if (!M1.wedgeOut) daChen20(c, WEDGE[0], WEDGE[1]);
     // củi chưa nhặt: chỉ lấp lánh khi đèn rọi tới
     for (const it of ITEMS) {
       if (M1.got[it.id]) continue;
@@ -394,13 +392,13 @@ SC.yule = {
     } else if (P === 'dem') {
       M1.night = Math.min(1, M1.night + dt / 16);
       if (!M1.hymn1 && t > 1.5) { M1.hymn1 = true; if (!M1.mus) windHymn(8, 0.028); }
-      if (!M1.saidNight && t > 3) { M1.saidNight = true; ke('M1-11'); }
+      if (!M1.saidNight && t > 3) { M1.saidNight = true; ke('M1-11', null, { doi: { 1: () => M1.phase === 'sang' && M1.dawn > 0.18 } }); } // “đường chân trời ửng hồng” đợi trời hửng thật rồi mới đọc
       if (t > 15) setPhase('sang');
     } else if (P === 'sang') {
       M1.dawn = Math.min(1, M1.dawn + dt / 9);
       if (!M1.hymn2 && t > 2) { M1.hymn2 = true; if (!M1.mus) windHymn(8, 0.04, 0.5); ramp(A1.wind.g.gain, 0.02, 6); }
       
-      if (t > 13 && V.cur === 'yule') { LUU.set('m1', Date.now()); go('het1', 2400); }
+      if (t > 13 && V.cur === 'yule' && keRanh()) { LUU.set('m1', Date.now()); go('het1', 2400); }
     }
   },
   down(p) {
@@ -414,22 +412,22 @@ SC.yule = {
     const P = M1.phase, L = M1.lantern;
     if (P === 'tim') {
       for (const it of ITEMS) {
-        if (M1.got[it.id] || dist(p, [it.x, it.y]) > 80) continue;
+        if (M1.got[it.id] || dist(p, [it.x, it.y]) > 80 * TAY) continue;
         if (dist(L, [it.x, it.y]) > 210) { say('Tối quá, lại gần hơn chút.', 2200); return; }
         M1.got[it.id] = 1; knock(); setTimeout(() => { whoosh(0); spark(14, 0); }, 500); say(it.label[0].toUpperCase() + it.label.slice(1) + '.', 2200);
-        if (ITEMS.every((x) => M1.got[x.id])) setTimeout(() => { ke('M1-07'); hints(['khúc gỗ lớn trên gò bên trái', 'rọi đèn lên gò bên trái'], 10); }, 1400);
+        if (ITEMS.every((x) => M1.got[x.id])) keQua('M1-06'), setTimeout(() => { ke('M1-07', null, { ngay: 1 }); hints(['khúc gỗ lớn trên gò bên trái', 'rọi đèn lên gò bên trái'], 10); }, 1400);
         return;
       }
-      if (dist(p, LOG0) < 110 && ITEMS.every((x) => M1.got[x.id])) {
+      if (dist(p, LOG0) < 110 * TAY && ITEMS.every((x) => M1.got[x.id])) {
         if (dist(L, LOG0) > 260) { say('Tối quá, lại gần hơn chút.', 2200); return; }
         knock(); say('Nặng quá. Xe trượt bị kẹt lại.', 3000);
-        if (!M1.logStuck) { M1.logStuck = true; setTimeout(() => { M1.pinkAt = performance.now(); bellPink(); ke('M1-08'); }, 1600); setTimeout(() => { setPhase('go'); hints(['có một hòn đá chèn dưới xe trượt', 'chạm vào hòn đá chèn'], 9); }, 3200); }
+        if (!M1.logStuck) { M1.logStuck = true; keQua('M1-07'); setTimeout(() => { M1.pinkAt = performance.now(); bellPink(); ke('M1-08', null, { ngay: 1 }); }, 1600); setTimeout(() => { setPhase('go'); hints(['có một hòn đá chèn dưới xe trượt', 'chạm vào hòn đá chèn'], 9); }, 3200); }
         return;
       }
     }
-    if (P === 'go' && dist(p, WEDGE) < 70) {
+    if (P === 'go' && dist(p, WEDGE) < 70 * TAY) {
       if (dist(L, WEDGE) > 260) { say('Tối quá, lại gần hơn chút.', 2200); return; }
-      M1.wedgeOut = true; knock(); hintsOff();
+      M1.wedgeOut = true; knock(); hintsOff(); keQua('M1-08');
       const slide = loopNoise(0.0001, 'bandpass', 650, 1.2, 0.9); ramp(slide.g.gain, 0.2, 0.4);
       const t0 = performance.now(); const tick = () => { M1.sled = Math.min(1, (performance.now() - t0) / 2600); if (M1.sled < 1) requestAnimationFrame(tick); else { ramp(slide.g.gain, 0, 0.3); setTimeout(() => slide.src.stop(), 500); ignite(); } }; tick();
     }
@@ -445,7 +443,7 @@ function ignite() {
   whoosh(1); spark(90, 1);
   M1.mus = playMus('wind-take-me-home', 0.62, 1.2);
   const t0 = performance.now(); const tick = () => { M1.fireBig = smooth(0, 2600, performance.now() - t0); if (M1.fireBig < 1) requestAnimationFrame(tick); }; tick();
-  setTimeout(() => ke('M1-09'), 1200);
+  setTimeout(() => ke('M1-09', null, { ngay: 1 }), 1200);
 }
 
 // ---------- thẻ cuối: chuyện có thật ----------
@@ -453,7 +451,7 @@ SC.het1 = {
   enter() { this.t0 = performance.now(); this.r = []; if (A1.wind) { ramp(A1.wind.g.gain, 0.012, 4); ramp(A1.whistle.g.gain, 0, 4); ramp(A1.roar.g.gain, 0, 4); } setTimeout(() => ke('M1-12'), 1500); },
   draw(c, now, dt) {
     const t = (now - this.t0) / 1000;
-    c.fillStyle = PAL.sky; c.fillRect(-400, -400, W + 800, H + 800);
+    c.fillStyle = PAL.sky; c.fillRect(-400, -400, W + 800, H + 800); nenHet20(c, now);
     aurora(c, now, 0.7); drawSnow(c, flakes, dt, now, 0.1, 0, 0.35);
     const ln = (s, at, y, size, a = 0.88, font = HAND) => text(c, s, W / 2, y, size, a * smooth(at, at + 1.2, t), 'center', '240,234,222', font);
     ln('Mùa đông thứ nhất', 0.4, 250, 30, 0.55);

@@ -6,8 +6,12 @@
 // Thử với một địa chỉ nhận lưu trong file: thêm --sub file.json thay cho tên người.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
+
+// Máy chủ của Apple ở xa: mặc định Node chỉ chờ nối 0,25 giây rồi bỏ, iPhone không nhận được gì. Cho chờ lâu hơn.
+if (net.setDefaultAutoSelectFamilyAttemptTimeout) net.setDefaultAutoSelectFamilyAttemptTimeout(6000);
 
 const DB = 'https://yeult-diary-default-rtdb.asia-southeast1.firebasedatabase.app/';
 const SUBJECT = 'https://lpn.luongquang060804.workers.dev';
@@ -44,8 +48,22 @@ function encrypt(sub, text) {
   return Buffer.concat([salt, rs, Buffer.from([asPublic.length]), asPublic, body]);
 }
 
+// Mạng chập chờn thì thử lại vài lần (mỗi lần tối đa 20 giây), hỏng một máy vẫn gửi tiếp máy khác.
 async function send(sub, payload) {
+  for (let lan = 1; ; lan++) {
+    try {
+      const res = await send1(sub, payload);
+      if (res.status < 500 && res.status !== 429) return res;
+      if (lan >= 5) return res;
+    } catch (e) {
+      if (lan >= 5) return { status: 0, ok: false, text: async () => 'không nối được: ' + ((e.cause && e.cause.code) || e.message) };
+    }
+    await new Promise((ok) => setTimeout(ok, 1500 * lan));
+  }
+}
+async function send1(sub, payload) {
   const res = await fetch(sub.endpoint, {
+    signal: AbortSignal.timeout(20000),
     method: 'POST',
     headers: {
       Authorization: vapidHeader(sub.endpoint),

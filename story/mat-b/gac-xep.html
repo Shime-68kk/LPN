@@ -137,7 +137,7 @@
   #kv .b.k::after { mix-blend-mode: screen; }
   #kv .k.dn { transform: perspective(500px) rotateX(-4deg) translateY(2px); }
   #kv .k.dn::after { opacity: .9; transition: opacity .04s; }
-  #kv .k.hint::before { content: ''; position: absolute; left: 2px; right: 2px; bottom: 6px; height: 34%; border-radius: 4px; background: #FF7FA3; box-shadow: 0 0 16px 4px rgba(255,127,163,.8); animation: hintp .7s ease-in-out infinite alternate; z-index: 1; }
+  #kv .k.hint::before { content: ''; position: absolute; left: 2px; right: 2px; bottom: 6px; height: 34%; border-radius: 4px; background: #B58CFF; box-shadow: 0 0 16px 4px rgba(181,140,255,.8); animation: hintp .7s ease-in-out infinite alternate; z-index: 1; }
   #kv .b.k.hint::before { height: 40%; }
   @keyframes hintp { from { opacity: .45; } to { opacity: 1; } }
   #kv::before { content: ''; position: absolute; inset: 0; z-index: 8; pointer-events: none; background: rgba(30,60,120,.34); mix-blend-mode: multiply; opacity: 0; transition: opacity 3s; }
@@ -203,12 +203,12 @@
     text-shadow: 0 0 26px rgba(255,180,100,.65), 0 2px 10px rgba(0,0,0,.7); animation: daysIn 2.6s cubic-bezier(.2,.7,.2,1) both; }
   .days.big b { display: inline-block; margin: 0 6px; font-size: 68px; font-weight: 600; line-height: 1; vertical-align: -10px; color: #FFE3B0; }
   @keyframes daysIn { from { opacity: 0; transform: translateY(10px) scale(.94); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
-  /* phụ đề cảnh hai cái bóng: dòng nghiêng là điều đang diễn ra, dòng có gạch đầu là lời nói (hồng: em, vàng: anh) */
+  /* phụ đề cảnh hai cái bóng: dòng nghiêng là điều đang diễn ra, dòng có gạch đầu là lời nói (tím: em, vàng: anh) */
   .sub { position: absolute; left: 0; right: 0; top: 452px; z-index: 71; padding: 0 90px; text-align: center; pointer-events: none; opacity: 0; transition: opacity .7s; text-shadow: 0 2px 8px #000, 0 0 3px #000; }
   .sub.on { opacity: 1; }
   .sub .act { font-family: 'Lora', serif; font-style: italic; font-size: 19px; color: rgba(246,236,218,.9); }
   .sub .e, .sub .a { font-size: 19px; font-weight: 500; }
-  .sub .e { color: #FFC7D6; } .sub .a { color: #FFE2AE; }
+  .sub .e { color: #D9C9FF; } .sub .a { color: #FFE2AE; }
   .black { position: absolute; inset: 0; z-index: 85; background: #000; opacity: 0; transition: opacity 3s; pointer-events: none; display: grid; place-items: center; text-align: center; color: #F3EBDA; }
   .black.on { opacity: 1; pointer-events: auto; }
   .black p { margin: 10px 0; opacity: 0; transition: opacity 2.5s; }
@@ -442,7 +442,7 @@
   //    băng khựng, cái bóng cúi đầu. Điện thoại trên giá sáng: tin /im lặng chưa từng reo.
   // 2) Em hỏi: mở điện thoại của em, bấm phím nào cũng ra đúng câu hỏi ấy, bấm gửi. Lần này chuông reo.
   // 3) Băng tua ngược. Anh đánh lại đúng đoạn ấy, rồi dừng tay chờ (cái bóng quay sang chỗ trống bên cạnh).
-  //    "Bấm theo anh nhé": phím hồng sáng, em bấm 6 nốt; bấm phím nào cũng ra đúng nốt. Mỗi nốt, bóng em hiện rõ thêm.
+  //    "Bấm theo anh nhé": phím tím sáng, em bấm 6 nốt; bấm phím nào cũng ra đúng nốt. Mỗi nốt, bóng em hiện rõ thêm.
   // 4) Nốt cuối: tiếng đàn chạy tiếp, bài gốc hoà vào đúng chỗ (bản B): màn biểu diễn, hai cái bóng cùng đánh.
   // 5) Tăng tone 2:34.2: hai cái bóng sáng lên, quay sang nhìn nhau, rồi tan vào ánh sáng; Ngày thứ 0 chạy lên Ngày thứ N.
   // 6) Đoạn kết lắng (3:33): màn đen, các câu cuối. Lời dẫn là bản nháp soạn từ chính lời anh Quang kể; chờ anh duyệt.
@@ -465,7 +465,7 @@
     clearTimeout(pressT[m]); pressT[m] = setTimeout(() => { k.classList.remove('dn'); delete down[m]; }, ms);
   }
   // nghe một nguồn, tìm đỉnh phổ, gập về C3–C6, nốt nào vừa vang lên thì phím ấy lún xuống (mỗi khung tối đa `cap` phím)
-  // pick(m) → [màu, ai]; bài gốc thì bè trầm là anh (vàng), giai điệu là em (hồng)
+  // pick(m) → [màu, ai]; bài gốc thì bè trầm là anh (vàng), giai điệu là em (tím)
   function listen(h, pick, cap, lim) {
     const a = MB.AC(), an = a.createAnalyser(); an.fftSize = 8192; an.smoothingTimeConstant = 0; h.gain.connect(an);
     const bin = a.sampleRate / an.fftSize, d = new Float32Array(an.frequencyBinCount), prev = {};
@@ -512,7 +512,7 @@
     el.setAttribute('viewBox', '0 0 300 260'); el.setAttribute('class', 'fig ' + kind + ' ' + who);
     el.innerHTML = '<g class="sw"><g class="ps"><path d="' + S.body + '"/><g class="hw"><g class="hd"><path class="hb" d="' + S.back + '"/><path class="hs" d="' + S.side + '"/></g></g></g></g>';
     el.style.left = (FIG[who].cx - 150) + 'px';
-    if (kind === 'lt') el.style.color = who === 'a' ? 'rgba(255,214,150,.95)' : 'rgba(255,186,206,.95)';
+    if (kind === 'lt') el.style.color = who === 'a' ? 'rgba(255,214,150,.95)' : 'rgba(205,186,255,.95)';
     $('figs').appendChild(el); FIG[who].els.push(el);
   }
   const figs = (who) => FIG[who].els;
@@ -565,16 +565,16 @@
   $('kb').addEventListener('pointerdown', (e) => { const k = e.target.closest('.k'); if (k) hitKey(k); });
   function hitKey(k) {
     if (mode === 'guide') {
-      const m = GUIDE[gi]; pno(m, 1); press(m, '#FF7FA3', 700, 'e');
+      const m = GUIDE[gi]; pno(m, 1); press(m, '#B58CFF', 700, 'e');
       if (BASS[gi] != null) { pno(BASS[gi], 0.7); press(BASS[gi], '#FFC978', 900, 'a'); }
       gi++; herNotes++; clearTimeout(guideT);
       figShow('e', Math.min(1, 0.12 + gi * 0.15));
       if (gi === 2) say('Bóng ai đó, ngồi xuống bên cạnh.', 4000);
       if (gi >= GUIDE.length) { mode = ''; showHint(); onGuideDone && onGuideDone(); }
-      else { showHint(); guideT = setTimeout(() => say(DESK ? 'Bấm phím đang sáng hồng, hoặc gõ phím bất kỳ.' : 'Chạm vào phím đang sáng hồng.', 4000), 9000); }
+      else { showHint(); guideT = setTimeout(() => say(DESK ? 'Bấm phím đang sáng tím, hoặc gõ phím bất kỳ.' : 'Chạm vào phím đang sáng tím.', 4000), 9000); }
       return;
     }
-    if (mode === 'free') { const m = snap(+k.dataset.m); pno(m, 0.8); press(m, '#FF7FA3', 600, 'e'); herNotes++; }
+    if (mode === 'free') { const m = snap(+k.dataset.m); pno(m, 0.8); press(m, '#B58CFF', 600, 'e'); herNotes++; }
   }
   // ===== Chơi bằng bàn phím máy tính =====
   // Phím đàn: hàng dưới Z S X D C V G B H N J M , L . ; / là C3 → E4, hàng trên Q 2 W 3 E 4 R T 6 Y 7 U I 9 O 0 P - [ ] là F4 → C6
@@ -798,10 +798,10 @@
     await wait(900);
     say('Bấm theo anh nhé.', 60000);
     gi = 0; mode = 'guide'; showHint();
-    guideT = setTimeout(() => say('Chạm vào phím đang sáng hồng.', 4000), 9000);
+    guideT = setTimeout(() => say('Chạm vào phím đang sáng tím.', 4000), 9000);
     onGuideDone = () => perform();
   }
-  // phụ đề cảnh hai cái bóng (lời em có gạch đầu dòng, màu hồng; lời anh màu vàng)
+  // phụ đề cảnh hai cái bóng (lời em có gạch đầu dòng, màu tím; lời anh màu vàng)
   function subtitle(cls, text) {
     const el = $('sub'); el.innerHTML = '<span class="' + cls + '">' + (cls === 'act' ? '' : '— ') + text + '</span>'; el.classList.add('on');
   }
@@ -816,13 +816,13 @@
     let t0;
     if (from) { // chỉ để thử (?cuoi): vào thẳng bài gốc từ giây `from`
       const song = await MB.play(SONG_URL, { offset: from - CUT, gain: 0.78, fade: 0.5 });
-      ears = [listen(song, (m) => (m < 63 ? ['#FFC978', 'a'] : ['#FF9DB4', 'e']), 3, 13)]; t0 = song.t0 - CUT;
+      ears = [listen(song, (m) => (m < 63 ? ['#FFC978', 'a'] : ['#C2A6FF', 'e']), 3, 13)]; t0 = song.t0 - CUT;
     } else {
       const piano = await MB.play('tieng-dan.mp3', { offset: HOLD + 0.02, gain: 1, wet: 0.35, fade: 0.03 });
       const at = piano.t0 + MIX - PRE;
       const song = await MB.play(SONG_URL, { offset: SONG - PRE - CUT, gain: 0.78, fade: PRE + 0.3, when: Math.max(0, at - a.currentTime) });
       const pg = piano.gain.gain; pg.setValueAtTime(1, at + PRE + 0.2); pg.linearRampToValueAtTime(0.0001, at + PRE + 2.2); piano.src.stop(at + PRE + 2.3);
-      const lsong = listen(song, (m) => (m < 63 ? ['#FFC978', 'a'] : ['#FF9DB4', 'e']), 3, 13);
+      const lsong = listen(song, (m) => (m < 63 ? ['#FFC978', 'a'] : ['#C2A6FF', 'e']), 3, 13);
       ears = [listen(piano, () => ['#FFC978', 'a'], 4, 18), () => { if (a.currentTime > at) lsong(); }];
       t0 = at + PRE - SONG; // giây 0 của bài gốc, theo đồng hồ âm thanh
     }

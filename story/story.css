@@ -205,8 +205,8 @@ html, body { touch-action: manipulation; }
   background: var(--t-music);
   color: var(--t-music-ink);
 }
-.who.quang { background: #5B3E8F; color: #FFF8EF; }
-.who.thuy { background: #FF8FA3; color: #2B2140; }
+.who.quang { background: #FF8FA3; color: #2B2140; } /* anh là hồng, em là tím */
+.who.thuy { background: #7A58C8; color: #FFF8EF; }
 .who.ke { background: var(--line); color: var(--muted); }
 .step { font-size: 12px; font-weight: 500; color: var(--muted); }
 .line { margin: 0; min-height: 84px; font-size: 18px; line-height: 1.55; }

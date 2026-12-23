@@ -202,7 +202,7 @@ SC.trang4 = {
   enter() { this.t0 = performance.now(); this.ready = false; this.zoom = 0; paperFlip(1); hushAll(A3, 3); moChuong(60); myraStart(); loadMus('dreamsand'); keLoad(['M4-01', 'M4-02', 'M4-03', 'M4-04', 'M4-05', 'M4-06', 'M4-07', 'M4-08', 'M4-09', 'M4-10', 'M4-11', 'M4-12']); setTimeout(() => { this.ready = true; hints(['chạm vào trang tranh'], 3); }, FAST ? 300 : 2600); },
   draw(c, now, dt) {
     const t = (now - this.t0) / 1000;
-    c.fillStyle = '#0d0a14'; c.fillRect(-400, -400, W + 800, H + 800);
+    banSach20(c);
     c.save();
     if (this.zoom > 0) { const z = 1 + ease(this.zoom) * 2.4; c.translate(SX + PW / 2, 420); c.scale(z, z); c.translate(-(SX + PW / 2), -420); }
     c.save(); c.translate(SX, 0); c.scale(-1, 1); endPaper(c, 0, PY0 - 14, PW + 16, PY1 - PY0 + 28); c.restore();
@@ -212,6 +212,7 @@ SC.trang4 = {
     text(c, 'Chiếc tất bên cửa sổ', SX - PW / 2, PY0 + 214, 50, 0.92 * a, 'center', '58,40,34', SERIF);
     inkLine(c, [[SX - PW / 2 - 70, PY0 + 246], [SX - PW / 2 + 70, PY0 + 246]], 1.6, `rgba(58,42,34,${0.6 * a})`);
     text(c, 'thị trấn Myra ven biển, thế kỷ thứ tư', SX - PW / 2, PY0 + 294, 26, 0.6 * a, 'center', '58,40,34');
+    if (!tranh20(c, 'trang4', t, now)) {
     // tranh phác: dãy mái ngói, một bóng nhỏ trùm mũ trên mái
     const k = smooth(0.8, 3.2, t), d = (pts, a0, a1, sz) => { const u = clamp((k - a0) / (a1 - a0), 0, 1); if (u > 0) inkLine(c, pts.slice(0, Math.max(2, Math.floor(pts.length * u))), sz, PAPER_INK, a0 * 9); };
     d([[SX + 40, 560], [SX + 90, 520], [SX + 210, 520], [SX + 250, 556], [SX + 290, 500], [SX + 430, 500], [SX + 480, 548]], 0, 0.45, 2.4);
@@ -219,6 +220,7 @@ SC.trang4 = {
     d([[SX + 120, 590], [SX + 180, 590], [SX + 180, 636], [SX + 120, 636], [SX + 120, 590]], 0.45, 0.7, 1.8); d([[SX + 320, 580], [SX + 390, 580], [SX + 390, 630], [SX + 320, 630], [SX + 320, 580]], 0.5, 0.75, 1.8);
     for (let i = 0; i < 8; i++) d([[SX + 60 + i * 55, 420 + (i % 3) * 20], [SX + 50 + i * 55, 444 + (i % 3) * 20]], 0.55 + i * 0.02, 0.7 + i * 0.02, 1.2);
     if (k > 0.6) { c.globalAlpha = smooth(0.6, 1, k); drawGac(c, SX + 360, 500, 0.3, { litSide: 1 }); halo(c, SX + 376, 478, 46, '255,170,205', 0.5); c.globalAlpha = 1; }
+    }
     c.restore();
     darkness(c, 0.7 - this.zoom * 0.2, [{ x: 160, y: 520, r: 620, a: 0.85 }, { x: SX + 60, y: 430, r: 760, a: 0.9 }], '6,4,12');
     if (this.zoom > 0) { c.fillStyle = `rgba(0,0,0,${smooth(0.55, 1, this.zoom)})`; c.fillRect(-400, -400, W + 800, H + 800); }
@@ -267,7 +269,7 @@ function canDrop(i, now) {
 SC.myra = {
   enter() {
     if (!BG4) bakeM4(); myraStart(); setP4('vao'); M4.gust.next = performance.now() + 4000;
-    (async () => { await waitMs(1200); await keP('M4-01'); await keP('M4-02'); M4.canWalk = true; hints(['giữ và kéo ngón tay sang phải để đi trên mái'], 4); await waitMs(1200); ke('M4-03'); })();
+    (async () => { await waitMs(1200); await keP('M4-01'); await keP('M4-02', { khi: { 1: () => { M4.canWalk = true; } } }); if (M4.at < 0) hints(['giữ và kéo ngón tay sang phải để đi trên mái'], 4); ke('M4-03'); })();
   },
   draw(c, now, dt) {
     if (!BG4) bakeM4();
@@ -279,11 +281,11 @@ SC.myra = {
     if (walking) { M4.step += dt * 8; if (Math.floor(M4.step / Math.PI) !== M4.lastStep) { M4.lastStep = Math.floor(M4.step / Math.PI); const t = ac.currentTime; burst(t, 0.04, 'bandpass', 2200, 2, 0.06); tone(t, 900, 700, 0.01, 0.04, 'triangle'); } } // bước trên ngói: lách cách khẽ
     M4.cam = clamp(lerp(M4.cam, M4.wx - 620, Math.min(1, dt * 3)), 0, W4 - W);
     // tới trên một ngôi nhà
-    if (at >= 0 && Math.abs(M4.wx - H4[at].x) < 60 && !M4.said['n' + at] && keRanh()) {
+    if (at >= 0 && Math.abs(M4.wx - H4[at].x) < 60 && !M4.said['n' + at]) {
       M4.said['n' + at] = 1; M4.at = at;
-      if (at === 0) ke('M4-04', () => hints(['nhìn bụng chú chó: lúc bụng nằm yên hẳn thì kéo quả cam từ túi thả vào ô cửa'], 6));
-      if (at === 1) ke('M4-06', () => hints(['chờ gió biển làm ngọn nến lụi xuống rồi thả quả cam'], 6));
-      if (at === 2) ke('M4-08', () => { hints(['chạm vào then cửa'], 3); M4.canTapLatch = true; });
+      if (at === 0) ke('M4-04', () => M4.inside[0] || hints(['nhìn bụng chú chó: lúc bụng nằm yên hẳn thì kéo quả cam từ túi thả vào ô cửa'], 6));
+      if (at === 1) ke('M4-06', () => M4.inside[1] || hints(['chờ gió biển làm ngọn nến lụi xuống rồi thả quả cam'], 6));
+      if (at === 2) { M4.canTapLatch = true; ke('M4-08', () => { if (M4.canTapLatch) hints(['chạm vào then cửa'], 3); }); }
     }
     // gió biển
     if (now > M4.gust.next) { M4.gust.t0 = now; M4.gust.next = now + (FAST ? 3000 : R(5200, 7800)); gustSnd(); }
@@ -298,17 +300,17 @@ SC.myra = {
     if (LP && LP.walk < 1) M4.wx = lerp(M4.peek0, H4[0].x - 10, ease(LP.walk));
     c.save();
     if (LP && LP.zoom > 0) { const w0 = winOf(0), zx = w0.x + w0.w / 2 - M4.cam, zy = w0.y - w0.h - 30, z = 1 + 0.5 * ease(LP.zoom); c.translate(zx, zy); c.scale(z, z); c.translate(-zx, -zy); }
-    c.drawImage(BG4.sky, 0, 0);
+    if (!nenMyra20(c)) { c.drawImage(BG4.sky, 0, 0);
     const of = -((M4.cam * 0.2) % 3400 + 3400) % 3400; c.drawImage(BG4.far, of, 0); c.drawImage(BG4.far, of + 3400, 0);
-    const om = -((M4.cam * 0.5) % 3400 + 3400) % 3400; c.drawImage(BG4.mid, om, 0); c.drawImage(BG4.mid, om + 3400, 0);
+    const om = -((M4.cam * 0.5) % 3400 + 3400) % 3400; c.drawImage(BG4.mid, om, 0); c.drawImage(BG4.mid, om + 3400, 0); }
     // người gác đèn lướt qua dãy mái bên kia
     if (M4.gac >= 0) { const u = (now - M4.gac) / 2200; if (u < 1) { const gx = lerp(1500, 200, ease(u)), gy = 352; for (let k = 0; k < 6; k++) { c.globalAlpha = (1 - k / 6) * 0.5 * (1 - smooth(0.85, 1, u)); inkLine(c, [[gx - 20 + k * 40, gy - 40], [gx + 20 + k * 40, gy - 40]], 6 - k * 0.8, '#ffc0d8', k); } c.globalAlpha = 1; drawGac(c, gx, gy, 0.45, { look: -1, litSide: -1, step: now * 0.02, wind: 0.6, lean: -0.2 }); drawLantern(c, gx - 22, gy - 40, 0.45, '255,170,205', 1); halo(c, gx - 22, gy - 40, 80, '255,170,205', 0.7); } }
     // nhà hàng xóm hai đầu (mái thấp hơn)
-    [[150, 300, 470], [2550, 320, 450]].forEach(([x, w, e]) => { const hx = x - M4.cam; boxInk(c, hx, 1000, w, 1000 - e, P4.wallSh, 3); const rp = [[hx - 16, e], [hx + 24, e - 56], [hx + w - 24, e - 56], [hx + w + 16, e]]; paint(c, rp, P4.tileSh); for (let k = 0; k < 4; k++) inkLine(c, [rp[k], rp[(k + 1) % 4]], 3, INK, k, false); });
+    [[150, 300, 470], [2550, 320, 450]].forEach(([x, w, e], q9) => { const hx = x - M4.cam; if (co20('d4')) { if (hx > -500 && hx < W + 60) lop9(c, 'e4ben' + q9, hx, 0); return; } boxInk(c, hx, 1000, w, 1000 - e, P4.wallSh, 3); const rp = [[hx - 16, e], [hx + 24, e - 56], [hx + w - 24, e - 56], [hx + w + 16, e]]; paint(c, rp, P4.tileSh); for (let k = 0; k < 4; k++) inkLine(c, [rp[k], rp[(k + 1) % 4]], 3, INK, k, false); });
     H4.forEach((h, i) => { const hx = h.x - M4.cam; if (hx > -500 && hx < W + 500) drawHouse4(c, i, hx, now); });
     { const x0 = H4[1].x + 200 - M4.cam, x1 = H4[2].x - 200 - M4.cam, y0 = H4[1].eave + 40; if (x1 > -100 && x0 < W + 100) { // dây phơi vải vắt giữa hai nhà
       const sag = (u) => y0 + Math.sin(u * Math.PI) * 26; inkLine(c, Array.from({ length: 12 }, (_, q) => [lerp(x0, x1, q / 11), sag(q / 11)]), 1.4, '#2a2238');
-      [[0.3, '#7a5a8a', 46], [0.58, '#8a6a4a', 38], [0.8, '#5a6a8a', 30]].forEach(([u, col, hh], q) => { const cx = lerp(x0, x1, u), cy = sag(u), sw = Math.sin(now * 0.002 + q) * 4 + gk * 10; blob(c, [[cx - 16, cy], [cx + 16, cy], [cx + 16 + sw, cy + hh], [cx - 16 + sw, cy + hh]], col, 1.8, INK, q, 1); }); } }
+      [[0.3, '#7a5a8a', 46], [0.58, '#8a6a4a', 38], [0.8, '#5a6a8a', 30]].forEach(([u, col, hh], q) => { const cx = lerp(x0, x1, u), cy = sag(u), sw = Math.sin(now * 0.002 + q) * 4 + gk * 10; if (co20('d4')) { c.save(); c.translate(cx, cy); c.transform(1, 0, sw / hh, 1, 0, 0); lop9(c, 'e4vai' + q); c.restore(); return; } blob(c, [[cx - 16, cy], [cx + 16, cy], [cx + 16 + sw, cy + hh], [cx - 16 + sw, cy + hh]], col, 1.8, INK, q, 1); }); } }
     if (!M4.drip) M4.drip = []; if (Math.random() < dt * 5) { const h = H4[Math.floor(Math.random() * 3)]; M4.drip.push({ x: h.x - h.w / 2 - 20 + Math.floor(Math.random() * 30) * 24 + 12, y: h.eave + 6, v: 0 }); }
     c.fillStyle = 'rgba(200,210,245,.55)'; M4.drip = M4.drip.filter((d) => { d.v += 1400 * dt; d.y += d.v * dt; const sx = d.x - M4.cam; c.beginPath(); c.ellipse(sx, d.y, 1.6, 3.6, 0, 0, 6.283); c.fill(); return d.y < 1000; }); // giọt mưa rơi từ đầu ngói
     // bé tím trên mái (cúi xuống mép mái khi thả quà)
@@ -334,14 +336,15 @@ SC.myra = {
     // túi cam vắt bên hông (khi nằm thì đặt cạnh trên mái)
     {
     const bx = fl < 0.3 ? ex - 40 : ex - 70, by = fl < 0.3 ? ey - 30 : eave0 - 26;
-    blob(c, curve([[bx - 22, by - 10], [bx + 20, by - 12], [bx + 26, by + 20], [bx, by + 30], [bx - 26, by + 18]], true, 4), '#6a4a3a', 2.4, INK, 1, 4);
-    for (let k = 0; k < M4.bag - (M4.drag || M4.fly ? 1 : 0); k++) orangeAt(c, bx - 10 + k * 11, by - 12 - (k % 2) * 4, 0.6);
+    const veTui = () => co20('d4') ? lop9(c, 'e4tui', bx, by) : blob(c, curve([[bx - 22, by - 10], [bx + 20, by - 12], [bx + 26, by + 20], [bx, by + 30], [bx - 26, by + 18]], true, 4), '#6a4a3a', 2.4, INK, 1, 4); if (!co20('d4')) veTui();
+    for (let k = 0; k < M4.bag - (M4.drag || M4.fly ? 1 : 0); k++) orangeAt(c, bx - 10 + k * 11, by - 12 - (k % 2) * 4, 0.6); if (co20('d4')) veTui();
     }
     // quả cam đang kéo / đang bay
     if (M4.drag) orangeAt(c, M4.drag[0], M4.drag[1], 1);
     if (M4.fly) { const f = M4.fly, u = clamp((now - f.t0) / f.ms, 0, 1), fx = lerp(f.a[0], f.b[0], u), fy = lerp(f.a[1], f.b[1], u) - Math.sin(u * Math.PI) * f.arc; orangeAt(c, fx - M4.cam * f.world, fy, 1 - u * 0.3); if (u >= 1) { const cb = f.cb; M4.fly = null; cb(); } }
     if (LP && LP.tongue > 0.05 && M4.tongueAt) { const [tx, ty] = M4.tongueAt, L = 26 * LP.tongue; blob(c, curve([[tx - 6, ty + 2], [tx - 7, ty - L * 0.6], [tx - 2, ty - L], [tx + 5, ty - L * 0.9], [tx + 6, ty + 2]], true, 4), '#e87a90', 1.6, INK, 2, 4); }
 
+    mua20(c, now);
     // mưa xiên theo gió
     c.strokeStyle = 'rgba(190,200,240,.32)'; c.lineWidth = 1.4; c.beginPath();
     const sl = 0.18 + gk * 0.55;
@@ -356,7 +359,7 @@ SC.myra = {
   },
   down(p) {
     const ex = M4.wx - M4.cam, ey = roofY(M4.wx), i = M4.at;
-    if (i >= 0 && !M4.done[i] && !M4.fly && M4.bag > 0 && Math.abs(M4.wx - H4[i].x) < 120 && dist(p, [ex - 40, ey - 30]) < 110 && keRanh() && (i < 2 || M4.shut > 0.9)) { M4.drag = p; hintsOff(); return; }
+    if (i >= 0 && !M4.done[i] && !M4.fly && M4.bag > 0 && Math.abs(M4.wx - H4[i].x) < 120 && dist(p, [ex - 40, ey - 30]) < 110 * TAY && !M4.inside[i] && (i < 2 || M4.shut > 0.9)) { M4.drag = p; hintsOff(); return; }
     M4.hold = p;
   },
   move(p, b) { if (M4.drag && b) M4.drag = p; else if (b) M4.hold = p; },
@@ -380,29 +383,29 @@ SC.myra = {
   landed(i) {
     thud();
     if (i === 0) {
-      M4.inside[0] = 1;
+      M4.inside[0] = 1; hintsOff(); keQua('M4-04');
       (async () => {
         await waitMs(500); M4.peek0 = M4.wx; M4.lk = performance.now(); M4.licked = 0;
-        setTimeout(() => ke('M4-05'), 300);
+        setTimeout(() => ke('M4-05', null, { ngay: 1 }), 300);
         const tk = () => { const t = (performance.now() - M4.lk) / 1000; if (t > 2.05 && !M4.sn) { M4.sn = 1; burst(ac.currentTime, 0.12, 'bandpass', 900, 3, 0.04); burst(ac.currentTime + 0.18, 0.12, 'bandpass', 900, 3, 0.04); } if (t > 3.3 && !M4.licked) { M4.licked = 1; lick(); const a = ac.currentTime + 0.15; glass(a, 86, 0.03, 1.2, 0.7); glass(a + 0.12, 90, 0.025, 1.2, 0.7); } if (t < 7) requestAnimationFrame(tk); else { M4.lk = 0; M4.done[0] = 1; M4.canWalk = true; hints(['đi tiếp sang mái nhà bên cạnh'], 3); } }; tk();
       })();
     } else if (i === 1) {
       M4.inside[1] = 1; M4.done[1] = 1;
-      ke('M4-07', () => { M4.canWalk = true; hints(['đi tiếp sang mái nhà cuối'], 3); });
+      hintsOff(); ke('M4-07', () => { if (M4.at < 2) hints(['đi tiếp sang mái nhà cuối'], 3); }, { ngay: 1, khi: { 1: () => { M4.canWalk = true; } } });
     } else {
       M4.inside[2] = 1; M4.done[2] = 1; hintsOff();
       M4.mus = playMus('dreamsand', 0.6, 3, 62);
-      (async () => { await keP('M4-10'); await waitMs(2400); const t0 = performance.now(); const tk = () => { M4.end = Math.min(1, (performance.now() - t0) / 2600); if (M4.end < 1) requestAnimationFrame(tk); }; tk(); await waitMs(2400); go('het4', 1600); })();
+      (async () => { await keP('M4-10', { ngay: 1 }); await waitMs(2400); const t0 = performance.now(); const tk = () => { M4.end = Math.min(1, (performance.now() - t0) / 2600); if (M4.end < 1) requestAnimationFrame(tk); }; tk(); await waitMs(2400); go('het4', 1600); })();
     }
   },
   tap(p) {
     if (M4.at === 2 && M4.canTapLatch && M4.shut < 0.5 && M4.gac < 0) {
       const w = winOf(2); if (!inR(p, { x: w.x - M4.cam - 30, y: w.y - w.h - 20, w: w.w + 60, h: w.h + 40 })) return;
-      rattle(); hintsOff(); M4.canTapLatch = false;
+      rattle(); hintsOff(); M4.canTapLatch = false; keQua('M4-08');
       (async () => {
         await waitMs(900); M4.gac = performance.now(); whoosh(0);
         await waitMs(1600); latchOpen(); const t0 = performance.now(); const tk = () => { const u = (performance.now() - t0) / 1200; M4.latch = Math.min(1, u); M4.latchGlint = Math.max(0, 1 - Math.abs(u - 0.5) * 2); M4.shut = smooth(0.8, 2.2, u); if (u < 2.2) requestAnimationFrame(tk); }; tk();
-        await keP('M4-09'); hints(['kéo quả cam cuối cùng thả vào ô cửa'], 4);
+        await keP('M4-09', { ngay: 1 }); if (!M4.inside[2] && !M4.drag) hints(['kéo quả cam cuối cùng thả vào ô cửa'], 4);
       })();
     }
   },
@@ -414,7 +417,7 @@ SC.het4 = {
   enter() { this.t0 = performance.now(); this.r = []; hushAll(A4, 4); (async () => { await waitMs(1400); await keP('M4-11'); await waitMs(400); ke('M4-12'); })(); LUU.set('m4', Date.now()); LUU.set('dem2', Date.now()); },
   draw(c, now, dt) {
     const t = (now - this.t0) / 1000;
-    c.fillStyle = '#0d0a14'; c.fillRect(-400, -400, W + 800, H + 800);
+    banSach20(c);
     c.save(); c.translate(SX, 0); c.scale(-1, 1); endPaper(c, 0, PY0 - 14, PW + 16, PY1 - PY0 + 28); c.restore();
     drawPage(c, -1); drawPage(c, 1);
     const ln = (s, at, y, size, a = 0.85, font = HAND) => text(c, s, SX - PW / 2, y, size, a * smooth(at, at + 1.2, t), 'center', '58,40,34', font);
@@ -427,6 +430,7 @@ SC.het4 = {
     ln('Ông Già Noel.', 4.2, PY0 + 402, 28, 0.95);
     // trang phải: bức tường nắng sớm, ba chiếc tất căng tròn, bóng mũ và túi quà thoáng rồi tan
     const k = smooth(1, 4.5, t), hx = SX + PW / 2, hy = PY1 - 160;
+    if (!tranh20(c, 'het4', t, now)) {
     c.globalAlpha = k;
     const sq = (pts, col, sz) => { paint(c, pts, col); for (let q = 0; q < 4; q++) inkLine(c, [pts[q], pts[(q + 1) % 4]], sz, PAPER_INK, q, false); };
     sq([[hx - 200, hy + 70], [hx - 200, hy - 250], [hx + 200, hy - 250], [hx + 200, hy + 70]], '#e8d8b8', 2);
@@ -435,6 +439,7 @@ SC.het4 = {
     inkLine(c, [[hx, hy - 200], [hx, hy - 90]], 1.6, PAPER_INK); inkLine(c, [[hx - 60, hy - 145], [hx + 60, hy - 145]], 1.6, PAPER_INK);
     inkLine(c, [[hx - 150, hy - 40], [hx + 150, hy - 42]], 1.6, PAPER_INK);
     [[hx - 90, '#b85a5a'], [hx, '#6a7aa0'], [hx + 90, '#a08a5a']].forEach(([sx, col], j) => { blob(c, curve([[sx - 12, hy - 40], [sx + 12, hy - 40], [sx + 16, hy + 4], [sx + 30, hy + 18], [sx + 24, hy + 30], [sx - 8, hy + 26], [sx - 16, hy - 6]], true, 4), col, 2, PAPER_INK, j, 4); orangeAt(c, sx, hy - 46, 0.7); });
+    }
     const sh = smooth(6, 8, t) * (1 - smooth(12, 15, t));
     if (sh > 0) { // bóng ông Già Noel trên tường nắng: mũ chóp gập có quả bông, túi quà trên vai
       if (!SC.het4.bong) { const [lc, l] = layer(); SC.het4.bong = lc; const c = l; const sx = hx + 130, sy = hy - 196, col = '#4a3a4a';
@@ -445,13 +450,13 @@ SC.het4 = {
       paint(c, curve([[sx - 14, sy + 8], [sx + 16, sy + 8], [sx + 10, sy + 34], [sx, sy + 40], [sx - 10, sy + 32]], true, 4), col); // râu
       paint(c, curve([[sx - 22, sy - 8], [sx + 22, sy - 10], [sx + 12, sy - 40], [sx + 30, sy - 54], [sx + 44, sy - 44], [sx + 28, sy - 38], [sx + 4, sy - 34]], true, 6), col); // mũ chóp gập
       paint(c, curve(oval(sx + 46, sy - 42, 7, 7, 10), true, 3), col); } // quả bông
-      c.globalAlpha = k * sh * 0.38; c.drawImage(SC.het4.bong, 0, 0);
+      if (co20('tr-het4')) bongMu20(c, 985, 545, k * sh, now); else { c.globalAlpha = k * sh * 0.38; c.drawImage(SC.het4.bong, 0, 0); }
     }
     c.globalAlpha = 1;
     darkness(c, 0.45, [{ x: 160, y: 520, r: 620, a: 0.85 }, { x: SX, y: 430, r: 820, a: 0.9 }], '6,4,12');
     if (t > 17) { // hết đêm thứ hai: dòng mực hồng hẹn đêm sau
       const a = smooth(17, 18.5, t);
-      text(c, 'Hết đêm thứ hai', SX + PW / 2, PY0 + 70, 30, 0.8 * a, 'center', '58,40,34', SERIF);
+      text(c, 'Hết đêm thứ hai', SX + PW / 2, Math.max(PY0 + 70, 34 - OY / S), 28, 0.8 * a, 'center', '58,40,34', SERIF);
       text(c, MUC_HONG_3[0], SX - PW / 2, PY1 - 110, 24, 0.9 * smooth(18.5, 20, t), 'center', '200,90,130');
       text(c, MUC_HONG_3[1], SX - PW / 2, PY1 - 76, 24, 0.9 * smooth(19.2, 20.7, t), 'center', '200,90,130');
     }

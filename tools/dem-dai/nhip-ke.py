@@ -1,10 +1,10 @@
 # Tính nhịp phụ đề cho giọng kể: chia mỗi câu kể thành từng cụm (ngắt ở "…", dấu chấm, dấu hỏi),
-# dò khoảng lặng trong file am/ke/<mã>.mp3 rồi gán mỗi chỗ ngắt vào khoảng lặng hợp nhất.
-# Ghi ra story/dem-dai/am/ke/nhip.json: { mã: { d: độ dài, c: [[giây bắt đầu, "cụm chữ"], ...] } }
+# dò khoảng lặng trong file am/ke2/<mã>.mp3 rồi gán mỗi chỗ ngắt vào khoảng lặng hợp nhất.
+# Ghi ra story/dem-dai/am/ke2/nhip.json: { mã: { d: độ dài, c: [[giây bắt đầu, "cụm chữ"], ...] } }
 # Chạy lại mỗi khi thu lại giọng: python3 tools/dem-dai/nhip-ke.py
 import json, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-KE = os.path.join(ROOT, 'story/dem-dai/am/ke')
+KE = os.path.join(ROOT, 'story/dem-dai/am/ke2')
 src = open(os.path.join(ROOT, '_loi-ke-dem-dai.md'), encoding='utf8').read().split('\n')
 chu = {}
 for i, l in enumerate(src):

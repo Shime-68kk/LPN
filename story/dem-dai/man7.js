@@ -65,7 +65,7 @@ SC.trang7 = {
   enter() { this.t0 = performance.now(); this.ready = false; this.zoom = 0; paperFlip(1); if (typeof A6 !== 'undefined') hushAll(A6, 3); moChuong(57); loadMus('wind-take-me-home'); keLoad(['M7-01', 'M7-02', 'M7-03', 'M7-04', 'M7-05', 'M7-06', 'M7-07', 'M7-08', 'M7-09', 'M7-10', 'M7-11']); setTimeout(() => { this.ready = true; hints(['chạm vào trang tranh'], 3); }, FAST ? 300 : 3600); },
   draw(c, now) {
     const t = (now - this.t0) / 1000;
-    c.fillStyle = '#0d0a14'; c.fillRect(-400, -400, W + 800, H + 800);
+    banSach20(c);
     c.save();
     if (this.zoom > 0) { const z = 1 + ease(this.zoom) * 2.4; c.translate(SX + PW / 2, 420); c.scale(z, z); c.translate(-(SX + PW / 2), -420); }
     c.save(); c.translate(SX, 0); c.scale(-1, 1); endPaper(c, 0, PY0 - 14, PW + 16, PY1 - PY0 + 28); c.restore();
@@ -76,6 +76,7 @@ SC.trang7 = {
     inkLine(c, [[SX - PW / 2 - 70, PY0 + 246], [SX - PW / 2 + 70, PY0 + 246]], 1.6, `rgba(58,42,34,${0.6 * a})`);
     text(c, 'London 1843 · New York 1897', SX - PW / 2, PY0 + 294, 26, 0.6 * a, 'center', '58,40,34');
     text(c, MUC_HONG_7[0], SX - PW / 2, PY1 - 120, 24, 0.9 * smooth(1.6, 2.8, t), 'center', '200,90,130'); text(c, MUC_HONG_7[1], SX - PW / 2, PY1 - 86, 24, 0.9 * smooth(2.2, 3.4, t), 'center', '200,90,130');
+    if (!tranh20(c, 'trang7', t, now)) {
     // tranh phác: bậu cửa sổ, tấm thiệp, bóng đèn hồng đi xa
     const k = smooth(0.8, 3.2, t), d = (pts, a0, a1, sz) => { const u = clamp((k - a0) / (a1 - a0), 0, 1); if (u > 0) inkLine(c, pts.slice(0, Math.max(2, Math.floor(pts.length * u))), sz, PAPER_INK, a0 * 9); };
     const bx = SX + 220, by = 560;
@@ -84,6 +85,7 @@ SC.trang7 = {
     d([[bx - 190, by + 14], [bx + 190, by + 14]], 0.3, 0.55, 2.4);
     if (k > 0.5) { c.globalAlpha = smooth(0.5, 0.8, k); cardArt(c, bx + 40, by - 6, 1.2, -0.08); c.globalAlpha = 1; }
     if (k > 0.7) { const g = smooth(0.7, 1, k); halo(c, bx - 90, by - 210, 40, '255,170,205', 0.6 * g); c.globalAlpha = g; drawLantern(c, bx - 90, by - 210, 0.4, '255,170,205', 1); c.globalAlpha = 1; drawTuft(c, bx - 96, by - 252, 0.36, smooth(4.6, 4.9, t) * (1 - smooth(5.7, 6.1, t))); }
+    }
     c.restore();
     darkness(c, 0.7 - this.zoom * 0.2, [{ x: 160, y: 520, r: 620, a: 0.85 }, { x: SX + 60, y: 430, r: 760, a: 0.9 }], '6,4,12');
     if (this.zoom > 0) { c.fillStyle = `rgba(0,0,0,${smooth(0.55, 1, this.zoom)})`; c.fillRect(-400, -400, W + 800, H + 800); }
@@ -114,7 +116,7 @@ SC.london = {
   enter() {
     if (!BG7) bakeM7();
     if (!A7.fog) { A7.fog = loopNoise(0.0001, 'lowpass', 500, 0.7, 1); ramp(A7.fog.g.gain, 0.03, 4); }
-    (async () => { await waitMs(900); await keP('M7-01'); hints(['chạm vào chồng thiệp để xếp vào túi'], 3); M7.canThe = 1; })();
+    (async () => { await waitMs(900); await keP('M7-01', { khi: { 1: () => { M7.canThe = 1; } } }); if (M7.canThe) hints(['chạm vào chồng thiệp để xếp vào túi'], 3); })();
   },
   draw(c, now, dt) {
     if (!BG7) bakeM7();
@@ -126,17 +128,19 @@ SC.london = {
     M7.cam = clamp(lerp(M7.cam, M7.wx - 640, Math.min(1, dt * 3)), 0, W7 - W);
     // người đưa thư đi trước bé một quãng
     const pmT = M7.tui ? M7.pmX : M7.wx - 190; M7.pmX = lerp(M7.pmX, pmT, Math.min(1, dt * 1.6));
+    const moi = nenPho20(c, now); if (!moi) {
     c.drawImage(BG7.sky, 0, 0);
     const o = -((M7.cam * 0.3) % 3200); c.drawImage(BG7.xa, o, 120); c.drawImage(BG7.xa, o + 3200, 120);
     c.fillStyle = 'rgba(120,120,150,.35)'; c.fillRect(-400, 0, W + 800, H); // sương
     paint(c, [[-400, 700], [W + 400, 700], [W + 400, H + 400], [-400, H + 400]], '#8a8a9e'); for (let q = 0; q < 20; q++) { const x = q * 90 - (M7.cam % 90); inkLine(c, [[x, 704], [x - 40, H + 10]], 1.2, '#6a6a80', q); } inkLine(c, [[-60, 700], [W + 60, 700]], 3, INK); // vỉa hè lát đá
     paint(c, [[-400, 800], [W + 400, 800], [W + 400, H + 400], [-400, H + 400]], '#5a5a70'); inkLine(c, [[-60, 800], [W + 60, 800]], 2, INK); // lòng đường
     c.drawImage(BG7.gan, -M7.cam, 0);
-    BG7.nha.forEach((r, i) => { if (i < 4 && lit7[i] > 0) r.win.forEach(([x, y]) => { const sx = x - M7.cam; c.globalAlpha = lit7[i]; paint(c, [[sx - 33, y + 53], [sx - 33, y - 53], [sx + 33, y - 53], [sx + 33, y + 53]], '#ffc87a'); inkLine(c, [[sx, y - 53], [sx, y + 53]], 2, P7.sash); inkLine(c, [[sx - 33, y], [sx + 33, y]], 3, P7.sash); cardArt(c, sx - 12, y + 40, 0.5, -0.1); c.globalAlpha = 1; halo(c, sx, y, 120, P7.warm, 0.4 * lit7[i]); }); });
+    }
+    BG7.nha.forEach((r, i) => { if (i < 4 && lit7[i] > 0) r.win.forEach(([x, y], q9) => { const sx = x - M7.cam; if (moi) { cuaSang20(c, sx, y, lit7[i], now, i * 2 + q9); return; } c.globalAlpha = lit7[i]; paint(c, [[sx - 33, y + 53], [sx - 33, y - 53], [sx + 33, y - 53], [sx + 33, y + 53]], '#ffc87a'); inkLine(c, [[sx, y - 53], [sx, y + 53]], 2, P7.sash); inkLine(c, [[sx - 33, y], [sx + 33, y]], 3, P7.sash); cardArt(c, sx - 12, y + 40, 0.5, -0.1); c.globalAlpha = 1; halo(c, sx, y, 120, P7.warm, 0.4 * lit7[i]); }); });
     BG7.nha.slice(0, 4).forEach((r, i) => { const sx = r.door - M7.cam; if (M7.the && !M7.gui[i] && Math.abs(M7.wx - r.door) < 260) { halo(c, sx, 616, 40, '255,220,150', 0.5 + 0.2 * Math.sin(now * 0.006)); } });
-    [700, 1260, 1820, 2380].forEach((x) => gasLamp(c, x - M7.cam + 140, 700, now));
+    [700, 1260, 1820, 2380].forEach((x) => gasLamp(c, x - M7.cam + (moi ? 300 : 140), 700, now));
     // chồng thiệp trên thùng gỗ ở đầu phố
-    const kx = 470 - M7.cam; if (kx > -100 && kx < W + 100) { boxInk(c, kx - 40, 702, 80, 56, '#7a5236', 2); for (let q = 0; q < 4 - Math.min(4, M7.the * 2); q++) cardArt(c, kx + (q % 2) * 6 - 3, 636 - q * 6, 0.8, (q - 1.5) * 0.06); }
+    const kx = 470 - M7.cam; if (kx > -100 && kx < W + 100) { if (moi) lop9(c, 'e7thung', kx, 702); else boxInk(c, kx - 40, 702, 80, 56, '#7a5236', 2); for (let q = 0; q < 4 - Math.min(4, M7.the * 2); q++) cardArt(c, kx + (q % 2) * 6 - 3, 636 - q * 6, 0.8, (q - 1.5) * 0.06); }
     // người đưa thư (bóng)
     const bagAt = postman(c, M7.pmX - M7.cam, 700, now, { walk: Math.abs(pmT - M7.pmX) > 4 });
     // thiệp đang bay vào khe cửa
@@ -146,20 +150,20 @@ SC.london = {
     if (M7.tui === 0) drawEm(c, ex, ey + bob, 1, { look: M7.tx < M7.wx ? -0.5 : 0.5, step: walking ? M7.step : 0, wind: 0.1, lit: 0.4 });
     else if (M7.tui === 1) { const [bx, by] = bagAt, wig = M7.no ? Math.sin((now - M7.no) * 0.03) * 0.4 * Math.max(0, 1 - (now - M7.no) / 600) : Math.sin(now * 0.008) * 0.12; c.save(); c.translate(bx, by - 46); c.rotate(wig); [-1, 1].forEach((d) => blob(c, curve([[0, 0], [d * 18, -10], [d * 22, 4], [d * 16, 10]], true, 4), '#ff9ac0', 2, INK, d + 2, 4)); paint(c, curve(oval(0, 0, 5, 5, 8), true, 2), '#e8709a'); c.restore(); }
     else if (M7.tui === 2) { const u = Math.min(1, (now - M7.ra) / 900), [bx, by] = bagAt; const x = lerp(bx, bx + 120, u), y = lerp(by - 50, ey, u) - Math.sin(u * Math.PI) * 120; drawEm(c, x, y, 1, { look: 0.5, lit: 0.4, closed: u < 1 }); if (u >= 1) { M7.tui = 0; M7.wx = M7.tx = x + M7.cam; } }
-    darkness(c, 0.45, [{ x: ex, y: ey - 50, r: 220, a: 0.6 }, ...[700, 1260, 1820, 2380].map((x) => ({ x: x - M7.cam + 140, y: 470, r: 300, a: 0.7 })), ...BG7.nha.slice(0, 4).flatMap((r, i) => r.win.map(([x, y]) => ({ x: x - M7.cam, y, r: 160 * lit7[i], a: 0.7 })))], '10,10,26');
-    c.fillStyle = 'rgba(140,140,170,.12)'; c.fillRect(-400, 0, W + 800, H);
+    darkness(c, 0.45, [{ x: ex, y: ey - 50, r: 220, a: 0.6 }, ...[700, 1260, 1820, 2380].map((x) => ({ x: x - M7.cam + (moi ? 300 : 140), y: 470, r: 300, a: 0.7 })), ...BG7.nha.slice(0, 4).flatMap((r, i) => r.win.map(([x, y]) => ({ x: x - M7.cam, y, r: 160 * lit7[i], a: 0.7 })))], '10,10,26');
+    if (moi) suongTuyet20(c, now, M7.cam); else { c.fillStyle = 'rgba(140,140,170,.12)'; c.fillRect(-400, 0, W + 800, H); }
     vignette(c, 0.6); grain(c, 0.45);
   },
   down(p) {
-    if (M7.canThe && !M7.the && Math.abs(p[0] - (470 - M7.cam)) < 90 && p[1] > 560 && p[1] < 780) { M7.canThe = 0; hintsOff(); bagRustle(); M7.the = 1; (async () => { await keP('M7-02'); M7.canWalk = true; hints(['đi tới từng cửa, chạm khe thư để gửi thiệp'], 3); })(); return; }
-    if (M7.tui === 1) { const [bx, by] = [M7.pmX - M7.cam + 34, 700 - 96]; if (dist(p, [bx, by - 46]) < 110) { M7.no = performance.now(); bagRustle(); M7.cnt = (M7.cnt || 0) + 1; if (M7.cnt >= 3) { M7.tui = 2; M7.ra = performance.now(); const t = ac.currentTime; tone(t, 400, 900, 0.03, 0.25, 'sine'); (async () => { await waitMs(1400); if (keRanh()) {} await new Promise((ok) => { const f = () => (keRanh() ? ok() : setTimeout(f, 100)); f(); }); this.gust(); })(); } } return; }
+    if (M7.canThe && !M7.the && Math.abs(p[0] - (470 - M7.cam)) < 90 && p[1] > 560 && p[1] < 780) { M7.canThe = 0; hintsOff(); bagRustle(); M7.the = 1; (async () => { await keP('M7-02', { ngay: 1, khi: { 1: () => { M7.canWalk = true; } } }); if (!M7.gui.some(Boolean)) hints(['đi tới từng cửa, chạm khe thư để gửi thiệp'], 3); })(); return; }
+    if (M7.tui === 1) { const [bx, by] = [M7.pmX - M7.cam + 34, 700 - 96]; if (dist(p, [bx, by - 46]) < 110 * TAY) { M7.no = performance.now(); bagRustle(); M7.cnt = (M7.cnt || 0) + 1; if (M7.cnt >= 3) { M7.tui = 2; M7.ra = performance.now(); const t = ac.currentTime; tone(t, 400, 900, 0.03, 0.25, 'sine'); (async () => { await waitMs(1400); await keDoiRanh(); this.gust(); })(); } } return; }
     const i = BG7.nha.slice(0, 4).findIndex((r) => Math.abs(p[0] - (r.door - M7.cam)) < 70 && p[1] > 520 && p[1] < 720);
     if (M7.the && i >= 0 && !M7.gui[i] && Math.abs(M7.wx - BG7.nha[i].door) < 300) {
       M7.gui[i] = 1; hintsOff(); const r = BG7.nha[i]; M7.fly = { t: performance.now(), x0: M7.wx, y0: 640, x1: r.door, y1: 618 }; setTimeout(postSlot, 520);
       setTimeout(() => { const t0 = performance.now(); const tk = () => { lit7[i] = Math.min(1, (performance.now() - t0) / 1500); if (lit7[i] < 1) requestAnimationFrame(tk); }; tk(); glass(ac.currentTime, [72, 76, 79, 84][i], 0.04, 2.4, 0.8); }, 900);
       const n = M7.gui.filter(Boolean).length;
       if (n === 1) setTimeout(() => ke('M7-03'), 1400);
-      if (n === 4) { M7.canWalk = false; (async () => { await waitMs(1800); await new Promise((ok) => { const f = () => (keRanh() ? ok() : setTimeout(f, 100)); f(); }); M7.pmX = M7.wx - 120; M7.tui = 1; M7.cnt = 0; bagRustle(); await keP('M7-04'); hints(['chạm vào chiếc nơ để trèo ra'], 2); })(); }
+      if (n === 4) { M7.canWalk = false; (async () => { await waitMs(1800); await keDoiRanh(); M7.pmX = M7.wx - 120; M7.tui = 1; M7.cnt = 0; bagRustle(); await keP('M7-04'); if (M7.tui === 1) hints(['chạm vào chiếc nơ để trèo ra'], 2); })(); }
       return;
     }
     M7.hold = p;
@@ -172,9 +176,10 @@ const A7 = { fog: null };
 
 // ---------- CẢNH: phong bì bay qua đại dương ----------
 SC.bay = {
-  enter() { this.t0 = performance.now(); hushAll(A7, 2); this.mus = playMus('wind-take-me-home', 0.5, 2, 30); (async () => { await waitMs(800); await keP('M7-05'); await waitMs(FAST ? 200 : 2500); if (this.mus) stopMus(this.mus, 3); go('ny', 2000); })(); },
+  enter() { this.t0 = performance.now(); hushAll(A7, 2); this.mus = playMus('wind-take-me-home', 0.5, 2, 30); if (!this.mus) musKhiCo('wind-take-me-home', 0.5, 2, () => V.cur === 'bay' && !this.mus, (m) => { this.mus = m; }); (async () => { await waitMs(800); await keP('M7-05'); await waitMs(FAST ? 200 : 2500); if (this.mus) stopMus(this.mus, 3); go('ny', 2000); })(); },
   draw(c, now) {
     const t = (now - this.t0) / 1000, cx = t * 120;
+    if (bien20(c, now, t)) { vignette(c, 0.55); grain(c, 0.35); return; }
     const gr = c.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#0e1430'); gr.addColorStop(0.62, '#24305a'); gr.addColorStop(0.63, '#141c3a'); gr.addColorStop(1, '#0a1026'); c.fillStyle = gr; c.fillRect(-400, -400, W + 800, H + 800);
     for (let q = 0; q < 120; q++) { const x = ((q * 131 - cx * 0.1) % (W + 40) + W + 40) % (W + 40), y = (q * 37) % 480; c.globalAlpha = 0.4 + (q % 3) * 0.2; paint(c, curve(oval(x, y, 1.2, 1.2, 5), true, 2), '#e8e6ff'); } c.globalAlpha = 1;
     halo(c, 1240, 170, 140, '230,230,255', 0.3); paint(c, curve(oval(1240, 170, 42, 42, 16), true, 3), '#f0eeff');
@@ -193,15 +198,15 @@ const NY = { t0: 0, step: 0, seal: 0, open: 0, frost: [], fc: [], wiped: [0, 0, 
 const PANE = (i) => ({ x: 300 + i * 340, y: 110, w: 320, h: 400 });
 SC.ny = {
   enter() {
-    NY.t0 = performance.now(); NY.step = 0; NY.seal = 0; NY.open = 0; NY.wiped = [0, 0, 0]; NY.said = {}; NY.card = 0;
+    NY.t0 = performance.now(); NY.step = 0; NY.seal = 0; NY.open = 0; NY.wiped = [0, 0, 0]; NY.said = {}; NY.card = 0; NY.suong = 0;
     NY.frost = []; NY.fc = []; for (let i = 0; i < 3; i++) { const r = PANE(i), [cv, c] = layer(r.w, r.h); c.fillStyle = 'rgba(214,224,246,0.94)'; c.fillRect(0, 0, r.w, r.h); c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 1.2; for (let q = 0; q < 50; q++) { const x = Math.random() * r.w, y = Math.random() * r.h; c.beginPath(); for (let k = 0; k < 6; k++) { const a = (k / 6) * 6.283; c.moveTo(x, y); c.lineTo(x + Math.cos(a) * 10, y + Math.sin(a) * 10); } c.stroke(); } NY.frost.push(cv); NY.fc.push(c); }
     (async () => { await waitMs(1500); hints(['chạm vào dấu sáp để mở thư'], 3); NY.ready = 1; })();
   },
   draw(c, now, dt) {
     const t = (now - NY.t0) / 1000;
     // tường đá nâu ngoài cửa sổ
-    c.fillStyle = '#4a3430'; c.fillRect(-400, -400, W + 800, H + 800);
-    for (let r = 0; r < 22; r++) inkLine(c, [[-60, r * 44], [W + 60, r * 44 + 2]], 1.2, '#3a2622', r);
+    const moi = co20('d7'); if (moi && !NY.suong) { NY.suong = 1; suongKinh20(); } c.fillStyle = moi ? '#4c3450' : '#4a3430'; c.fillRect(-400, -400, W + 800, H + 800);
+    if (!moi) for (let r = 0; r < 22; r++) inkLine(c, [[-60, r * 44], [W + 60, r * 44 + 2]], 1.2, '#3a2622', r);
     // ba ô kính
     for (let i = 0; i < 3; i++) {
       const r = PANE(i); c.save(); c.beginPath(); c.rect(r.x, r.y, r.w, r.h); c.clip();
@@ -210,17 +215,17 @@ SC.ny = {
       if (NY.card && i === 2) { const u = (now - NY.card) / 3000; if (u < 1) { const gx = lerp(r.x + r.w + 40, r.x - 60, u); halo(c, gx, r.y + 260, 80, '255,170,205', 0.5 * (1 - u)); drawLantern(c, gx, r.y + 260, 0.5, '255,170,205', 1); drawTuft(c, gx - 30, r.y + 210, 0.4, smooth(0.35, 0.4, u) * (1 - smooth(0.52, 0.57, u))); } }
       if (NY.wipe && NY.wipe.i === i) { const g = NY.fc[i]; g.globalCompositeOperation = 'destination-out'; const gr = g.createRadialGradient(NY.wipe.p[0] - r.x, NY.wipe.p[1] - r.y, 0, NY.wipe.p[0] - r.x, NY.wipe.p[1] - r.y, 90); gr.addColorStop(0, 'rgba(0,0,0,.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, r.w, r.h); g.globalCompositeOperation = 'source-over'; }
       c.drawImage(NY.frost[i], r.x, r.y);
-      c.restore();
+      c.restore(); if (moi) continue;
       boxInk(c, r.x - 8, r.y + r.h + 8, r.w + 16, r.h + 16, 'rgba(0,0,0,0)', 4); boxInk(c, r.x - 8, r.y + r.h + 8, r.w + 16, 14, '#e8e2d4', 2); boxInk(c, r.x - 8, r.y + 6, r.w + 16, 14, '#e8e2d4', 2); boxInk(c, r.x - 8, r.y + r.h + 8, 14, r.h + 16, '#e8e2d4', 2); boxInk(c, r.x + r.w - 6, r.y + r.h + 8, 14, r.h + 16, '#e8e2d4', 2);
       inkLine(c, [[r.x, r.y + r.h / 2], [r.x + r.w, r.y + r.h / 2]], 5, '#e8e2d4');
     }
     // độ lau được: đếm phần sương đã mất
     if (NY.wipe && Math.random() < 0.2) { const i = NY.wipe.i, r = PANE(i), d = NY.fc[i].getImageData(0, 0, r.w, r.h).data; let a = 0; for (let q = 3; q < d.length; q += 64) a += d[q]; const k = 1 - a / (d.length / 64) / 240; if (k > 0.45 && !NY.wiped[i]) { NY.wiped[i] = performance.now(); this.done(i); } }
     // bậu cửa phủ tuyết
-    boxInk(c, 240, 560, 1120, 30, '#d8d2c4', 2.6); paint(c, curve([[236, 532], [500, 522], [800, 528], [1100, 520], [1364, 532], [1364, 540], [236, 540]], true, 5), '#f0f3ff');
+    if (moi) khungCua20(c, now); else { boxInk(c, 240, 560, 1120, 30, '#d8d2c4', 2.6); paint(c, curve([[236, 532], [500, 522], [800, 528], [1100, 520], [1364, 532], [1364, 540], [236, 540]], true, 5), '#f0f3ff'); }
     // phong bì với dấu sáp, bé tím đứng bên
     drawEm(c, 330, 540, 0.95, { look: 0.6, lit: 0.4, closed: NY.open && !NY.step }); // đứng trên bậu tuyết
-    if (!NY.open) { const ex = 800, ey = 500; const p = [[ex - 80, ey + 28], [ex - 80, ey - 28], [ex + 80, ey - 28], [ex + 80, ey + 28]]; paint(c, p, P7.paper); edges6(c, p, 2); inkLine(c, [[ex - 80, ey - 28], [ex, ey + 6], [ex + 80, ey - 28]], 1.6, '#8a7a60', 1, false); const cr = NY.seal; paint(c, curve(oval(ex, ey + 6, 16, 15, 12, 0.08), true, 3), P7.wax); if (cr > 0) inkLine(c, [[ex - 10, ey - 4], [ex + 2, ey + 6], [ex - 4, ey + 16]], 1.6, '#5a1a1e'); if (cr > 1) inkLine(c, [[ex + 2, ey + 6], [ex + 12, ey + 2]], 1.6, '#5a1a1e'); halo(c, ex, ey, 90, '255,220,170', NY.ready ? 0.25 + 0.1 * Math.sin(now * 0.005) : 0); }
+    if (!NY.open && moi) phongBi20(c, 800, 498, 1.6, -0.03, NY.seal, NY.ready, now); else if (!NY.open) { const ex = 800, ey = 500; const p = [[ex - 80, ey + 28], [ex - 80, ey - 28], [ex + 80, ey - 28], [ex + 80, ey + 28]]; paint(c, p, P7.paper); edges6(c, p, 2); inkLine(c, [[ex - 80, ey - 28], [ex, ey + 6], [ex + 80, ey - 28]], 1.6, '#8a7a60', 1, false); const cr = NY.seal; paint(c, curve(oval(ex, ey + 6, 16, 15, 12, 0.08), true, 3), P7.wax); if (cr > 0) inkLine(c, [[ex - 10, ey - 4], [ex + 2, ey + 6], [ex - 4, ey + 16]], 1.6, '#5a1a1e'); if (cr > 1) inkLine(c, [[ex + 2, ey + 6], [ex + 12, ey + 2]], 1.6, '#5a1a1e'); halo(c, ex, ey, 90, '255,220,170', NY.ready ? 0.25 + 0.1 * Math.sin(now * 0.005) : 0); }
     // tấm thiệp không đề tên
     if (NY.card) { const k = smooth(NY.card, NY.card + 900, now); c.globalAlpha = k; cardArt(c, 1180, 510, 1.5, -0.06, { trang: false }); halo(c, 1180, 510, 90, '255,190,215', 0.3 * k); c.globalAlpha = 1; }
     darkness(c, 0.4 - (NY.wiped[2] ? 0.2 * smooth(NY.wiped[2], NY.wiped[2] + 3000, now) : 0), [{ x: 800, y: 320, r: 720, a: 0.6 }, { x: 800, y: 500, r: 300, a: 0.6 }], '10,10,26');
@@ -231,8 +236,8 @@ SC.ny = {
   letter(c, k, now) {
     c.fillStyle = `rgba(6,4,12,${0.55 * k})`; c.fillRect(-400, -400, W + 800, H + 800);
     c.save(); c.globalAlpha = k; c.translate(800, 380 + (1 - k) * 60); c.rotate(-0.02);
-    const p = [[-300, 260], [-296, -260], [300, -256], [296, 260]]; paint(c, p, '#f6eed8'); edges6(c, p, 2.4);
-    for (let q = 0; q < 12; q++) inkLine(c, [[-260, -190 + q * 38], [260, -190 + q * 38]], 0.8, 'rgba(120,140,180,.35)', q, false);
+    const p = [[-300, 260], [-296, -260], [300, -256], [296, 260]]; if (co20('d7')) lop9(c, 'e7thu'); else { paint(c, p, '#f6eed8'); edges6(c, p, 2.4); }
+    if (!co20('d7')) for (let q = 0; q < 12; q++) inkLine(c, [[-260, -190 + q * 38], [260, -190 + q * 38]], 0.8, 'rgba(120,140,180,.35)', q, false);
     const L = ['Thưa ngài biên tập,', 'cháu tám tuổi.', 'Vài bạn của cháu nói', 'ông Già Noel không có thật.', 'Bố cháu bảo: cứ hỏi tờ báo,', 'báo nói thì đúng.', 'Xin hãy nói thật cho cháu…', 'Ông Già Noel có thật không?'];
     L.forEach((s, i) => text(c, s, -230 + (i % 2) * 6, -196 + i * 46, i === 7 ? 34 : 29, smooth(NY.open + 400 + i * 350, NY.open + 900 + i * 350, now), 'left', '40,40,90'));
     text(c, 'Virginia', 210, 220, 30, smooth(NY.open + 3600, NY.open + 4200, now), 'right', '40,40,90');
@@ -240,19 +245,20 @@ SC.ny = {
   },
   done(i) {
     const t = ac.currentTime; glass(t, [79, 84, 88][i], 0.05, 3, 0.85);
-    if (i === 0 && !NY.said.a) { NY.said.a = 1; ke('M7-08'); }
-    if (NY.wiped.every(Boolean)) { NY.wipe = null; (async () => { await new Promise((ok) => { const f = () => (keRanh() ? ok() : setTimeout(f, 100)); f(); }); await keP('M7-09'); await waitMs(800); NY.card = performance.now(); await keP('M7-10'); NY.cardOk = 1; hints(['chạm vào tấm thiệp'], 3); })(); }
+    if (!NY.said.a) { NY.said.a = 1; ke('M7-08'); } // lau xong ô nào đầu tiên cũng kể
+    if (NY.wiped.every(Boolean)) { NY.wipe = null; (async () => { await keDoiRanh(); await keP('M7-09'); await waitMs(800); NY.card = performance.now(); await keP('M7-10', { khi: { 1: () => { NY.cardOk = 1; } } }); if (NY.cardOk) hints(['chạm vào tấm thiệp'], 3); })(); }
   },
   down(p) {
-    if (NY.ready && !NY.open && dist(p, [800, 506]) < 110) { NY.seal++; sealCrack(); hintsOff(); if (NY.seal >= 2) { NY.open = performance.now(); paperRustle(); (async () => { await waitMs(600); await keP('M7-06'); await waitMs(FAST ? 200 : 2200); hints(['chạm để gấp thư lại'], 1); NY.canFold = 1; })(); } return; }
-    if (NY.canFold && NY.open && !NY.step) { NY.canFold = 0; NY.step = performance.now(); hintsOff(); paperRustle(); (async () => { await waitMs(900); await keP('M7-07'); NY.canWipe = 1; hints(['giữ tay và di trên từng ô kính để lau sương'], 3); })(); return; }
-    if (NY.cardOk && dist(p, [1180, 510]) < 100) { NY.cardOk = 0; hintsOff(); paperRustle(); go('het7', 2200); return; }
+    if (NY.ready && !NY.open && dist(p, [800, 506]) < 110 * TAY) { NY.seal++; sealCrack(); hintsOff(); if (NY.seal >= 2) { NY.open = performance.now(); paperRustle(); (async () => { await waitMs(600); await keP('M7-06', { khi: { 1: () => { if (!NY.step) NY.canFold = 1; } } }); if (NY.canFold) hints(['chạm để gấp thư lại'], 1); })(); } return; }
+    if (NY.canFold && NY.open && !NY.step) { NY.canFold = 0; NY.step = performance.now(); hintsOff(); keQua('M7-06'); paperRustle(); (async () => { await waitMs(900); await keP('M7-07', { ngay: 1, khi: { 1: () => { NY.canWipe = 1; } } }); if (!NY.wiped.some(Boolean) && !NY.wipe) hints(['giữ tay và di trên từng ô kính để lau sương'], 3); })(); return; }
+    if (NY.cardOk && dist(p, [1180, 510]) < 100 * TAY) { NY.cardOk = 0; hintsOff(); paperRustle(); go('het7', 2200); return; }
     if (NY.canWipe) for (let i = 0; i < 3; i++) if (!NY.wiped[i] && inR(p, PANE(i))) { NY.wipe = { i, p }; hintsOff(); return; }
   },
   move(p, b) { if (b && NY.wipe) { const r = PANE(NY.wipe.i); if (inR(p, r)) NY.wipe.p = p; } },
   up() { NY.wipe = null; return true; },
 };
 function drawPane7(c, i, r, now, w) { // ba điều mắt thường không thấy
+  if (oKinh20(c, i, r, now, w)) return;
   const gr = c.createLinearGradient(0, r.y, 0, r.y + r.h); gr.addColorStop(0, '#1a2244'); gr.addColorStop(1, '#2a3460'); c.fillStyle = gr; c.fillRect(r.x, r.y, r.w, r.h);
   for (let q = 0; q < 14; q++) paint(c, curve(oval(r.x + ((q * 53) % r.w), r.y + ((q * 71 + now * 0.03) % r.h), 2, 2, 6), true, 2), '#e8ecff');
   const cx = r.x + r.w / 2, by = r.y + r.h - 50;
@@ -291,7 +297,7 @@ SC.het7 = {
   enter() { this.t0 = performance.now(); this.r = []; (async () => { await waitMs(1600); ke('M7-11'); })(); LUU.set('m7', Date.now()); },
   draw(c, now) {
     const t = (now - this.t0) / 1000;
-    c.fillStyle = '#0d0a14'; c.fillRect(-400, -400, W + 800, H + 800);
+    banSach20(c);
     c.save(); c.translate(SX, 0); c.scale(-1, 1); endPaper(c, 0, PY0 - 14, PW + 16, PY1 - PY0 + 28); c.restore();
     drawPage(c, -1); drawPage(c, 1);
     const ln = (s, at, y, size, a = 0.85, font = HAND) => text(c, s, SX - PW / 2, y, size, a * smooth(at, at + 1.2, t), 'center', '58,40,34', font);
@@ -304,7 +310,9 @@ SC.het7 = {
     ln('Những điều thật nhất,', 4.4, PY0 + 404, 27, 0.9);
     ln('mắt không nhìn thấy.', 4.8, PY0 + 440, 27, 0.9);
     const k = smooth(1, 4.5, t), hx = SX + PW / 2;
-    c.globalAlpha = k; cardArt(c, hx - 60, PY0 + 300, 3, -0.08); const p = [[hx + 30, PY0 + 520], [hx + 30, PY0 + 440], [hx + 170, PY0 + 440], [hx + 170, PY0 + 520]]; paint(c, p, '#f6eed8'); edges6(c, p, 1.6); inkLine(c, [[hx + 30, PY0 + 440], [hx + 100, PY0 + 486], [hx + 170, PY0 + 440]], 1.4, PAPER_INK, 1, false); paint(c, curve(oval(hx + 100, PY0 + 486, 10, 10, 10), true, 3), P7.wax); c.globalAlpha = 1;
+    if (!tranh20(c, 'het7', t, now)) {
+    c.globalAlpha = k; cardArt(c, hx - 60, PY0 + 300, 3, -0.08); if (co20('d7')) phongBi20(c, hx + 100, PY0 + 480, 1.5, 0.05, 0, 0, now); else { const p = [[hx + 30, PY0 + 520], [hx + 30, PY0 + 440], [hx + 170, PY0 + 440], [hx + 170, PY0 + 520]]; paint(c, p, '#f6eed8'); edges6(c, p, 1.6); inkLine(c, [[hx + 30, PY0 + 440], [hx + 100, PY0 + 486], [hx + 170, PY0 + 440]], 1.4, PAPER_INK, 1, false); paint(c, curve(oval(hx + 100, PY0 + 486, 10, 10, 10), true, 3), P7.wax); } c.globalAlpha = 1;
+    }
     darkness(c, 0.45, [{ x: 160, y: 520, r: 620, a: 0.85 }, { x: SX, y: 430, r: 820, a: 0.9 }], '6,4,12');
     if (t > 15) {
       const a = smooth(15, 16.2, t), yb = Math.min(H, keView().bot) - 30;

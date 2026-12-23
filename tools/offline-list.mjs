@@ -41,8 +41,8 @@ for (const f of files.filter((f) => TOP.some((t) => f === t || f.startsWith(t + 
   out[group][f] = [h, buf.length];
   bytes[group] += buf.length;
 }
-// Băng số 1 / Mặt B tải trước (mạng yếu thì phần đó xong trước), rồi tới ảnh
-const FIRST = [/^story\/mat-b\//, /^assets\/sound\/bang1\.mp3$/, /^story\//];
+// Hình Giáng sinh ở trang chủ, Băng số 1 / Mặt B tải trước (mạng yếu thì phần đó xong trước), rồi tới ảnh
+const FIRST = [/^home\/noel\//, /^story\/mat-b\//, /^assets\/sound\/bang1\.mp3$/, /^story\//];
 const rank = (f) => { const i = FIRST.findIndex((r) => r.test(f)); return i < 0 ? FIRST.length : i; };
 out.warm = Object.fromEntries(Object.entries(out.warm).sort((a, b) => rank(a[0]) - rank(b[0])));
 // Google Fonts: gom mọi link css2 trong các trang

@@ -437,7 +437,7 @@
     V.rr(c, x, y, W, H, 10); c.fillStyle = 'rgba(16,14,28,.84)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = 1; c.stroke();
     // thanh trên: ba chấm thay cho tên (không lộ là ai), pin bên phải
     c.fillStyle = 'rgba(255,255,255,.28)'; for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(x + 11 + i * 5, y + 10, 1.6, 0, 7); c.fill(); }
-    // Pin: máy anh màu tím, máy em màu hồng. Sang cảnh mới, số pin đếm lùi từ lần trước xuống (loé sáng lúc đang tụt):
+    // Pin: máy anh màu hồng, máy em màu tím. Sang cảnh mới, số pin đếm lùi từ lần trước xuống (loé sáng lúc đang tụt):
     // "trả lời ngay" mà pin tụt cả chục phần trăm, đó là manh mối.
     const own = st.room === 'A' || st.room === 'P' ? 'q' : 't', OC = V.COL[own];
     const tgt = ph.bat == null ? 80 : ph.bat;
@@ -556,11 +556,11 @@
   function noteOff(reset) { noteEl.classList.remove('on'); noteD.classList.remove('on'); noteDescId++; if (reset) noteMin = null; }
 
   // ================= Mở đầu · Hành lang (cái kết, bị cắt dở) =================
-  // Sợi chỉ hồng căng từ điện thoại vào bóng tối. Hai nhịp: dế ở đây (hạt hồng chạy ra), tích tắc xa ở đầu kia (hạt tím chạy về).
+  // Sợi chỉ tím căng từ điện thoại vào bóng tối. Hai nhịp: dế ở đây (hạt tím chạy ra), tích tắc xa ở đầu kia (hạt hồng chạy về).
   // Mỗi cú chạm gảy sợi chỉ, hai nhịp xích lại gần nhau. Đúng lúc hai hạt sắp gặp nhau giữa sợi chỉ thì cắt phụt.
   const TAUT_B = { x: 1215, y: 196 };
   // Sợi chỉ căng của cuộc gọi. Đầu a là điện thoại ở cảnh hiện tại (nhịp "gần" xuất phát từ đây), đầu b là phía bên kia (nhịp "xa").
-  // Cảnh mở đầu (hành lang): gần = dế, hạt hồng; xa = tích tắc, hạt tím. Cao trào (phòng anh): gần = tích tắc, xa = dế qua điện thoại.
+  // Cảnh mở đầu (hành lang): gần = dế, hạt tím; xa = tích tắc, hạt hồng. Cao trào (phòng anh): gần = tích tắc, xa = dế qua điện thoại.
   const taut = { vib: 0, vt: 0, pulses: [], grow: 1,
     a: () => anchorOf(phones.H), b: () => TAUT_B,
     near: { col: 't', play: () => A.cricketAt(0.2, 0.022) }, far: { col: 'q', play: () => A.clockTick(0.8, 0.035, true) } };
@@ -777,7 +777,7 @@
     c.font = '500 8px "Be Vietnam Pro", sans-serif'; c.textBaseline = 'middle';
     const tw = c.measureText(msg).width, bw = tw + 34, x0 = x - bw / 2;
     V.rr(c, x0, y - 11, bw, 22, 7); c.fillStyle = 'rgba(28,24,42,.8)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = 0.6; c.stroke();
-    V.rr(c, x0 + 7, y - 5, 10, 10, 3); c.fillStyle = 'rgba(255,150,182,.85)'; c.fill();
+    V.rr(c, x0 + 7, y - 5, 10, 10, 3); c.fillStyle = 'rgba(190,160,255,.85)'; c.fill();
     c.fillStyle = 'rgba(255,255,255,.8)';
     c.fillText(msg, x0 + 24, y + 0.5);
     c.restore();
@@ -886,7 +886,7 @@
     noteOff();
     under.B = [drawBlanket];
     const ph = phones.B; ph.glow = 0; ph.hidden = false; Object.assign(ph, { card: 1, bat: 100, status: 'Đã xem' });
-    // Sợi chỉ tím từ nhà anh đã luồn qua khe cửa, búi lại một chút (mới chờ nửa tiếng)
+    // Sợi chỉ hồng từ nhà anh đã luồn qua khe cửa, búi lại một chút (mới chờ nửa tiếng)
     const coilPt = { x: 208, y: laneY('B', 208, BASE.B) };
     const a0 = anchorOf(ph);
     const rope = new Rope({ col: 'q', room: 'B', base: BASE.B, a: () => coilPt, b: () => anchorOf(ph) }).line(coilPt.x, coilPt.y, a0.x, a0.y, 1.25);
@@ -949,8 +949,8 @@
   }
 
   // ================= Lần 3 · Phòng anh · 8 giờ 30 sáng =================
-  // "Phòng này mình đi rồi mà." Nắng đã vào. Sợi chỉ hồng của em chờ ba tiếng rưỡi: búi to, cuộn mãi mới hết.
-  // Trả lời 2 tin (người chơi tưởng là trả lời ngay). Mở tủ: một nửa trống, một móc áo không (màu hồng, của em). Cầm chìa khoá, đi.
+  // "Phòng này mình đi rồi mà." Nắng đã vào. Sợi chỉ tím của em chờ ba tiếng rưỡi: búi to, cuộn mãi mới hết.
+  // Trả lời 2 tin (người chơi tưởng là trả lời ngay). Mở tủ: một nửa trống, một móc áo không (màu tím, của em). Cầm chìa khoá, đi.
   function afterLan1() {
     const ph = phones.A; Object.assign(ph, { mode: 'down', x: 424, y: 297, ang: 0, glow: 0, hidden: false });
     if (!ropes.A.length) {
@@ -1001,7 +1001,7 @@
   }
 
   // ================= Lần 4 · Phòng em · giờ nghỉ trưa =================
-  // Giường đã gọn. Chỉ có vài phút. Điện thoại đang nằm trong ngăn tủ, sợi chỉ tím (chờ 3 tiếng) luồn vào ngăn tủ.
+  // Giường đã gọn. Chỉ có vài phút. Điện thoại đang nằm trong ngăn tủ, sợi chỉ hồng (chờ 3 tiếng) luồn vào ngăn tủ.
   // Lấy máy, cuộn chỉ, gửi vội 4 tin, tiếng còi thổi ngắn ngoài sân, cất máy. "Ting" vọng từ cửa.
   function afterLan2() {
     const ph = phones.B; Object.assign(ph, { hidden: true, s: 1, glow: 0, mode: 'up', ang: -0.32 });
@@ -1071,7 +1071,7 @@
   }
 
   // ================= Lần 5 · Phố · 5 giờ chiều =================
-  // Lần đầu ra khỏi phòng. Điện thoại để trên yên xe. Sợi chỉ hồng chờ năm tiếng: búi to nhất, cuộn mãi chưa hết (người chơi bắt đầu nghi).
+  // Lần đầu ra khỏi phòng. Điện thoại để trên yên xe. Sợi chỉ tím chờ năm tiếng: búi to nhất, cuộn mãi chưa hết (người chơi bắt đầu nghi).
   async function lan5() {
     enter('P', 'chieu', 'r'); st.day = true; st.doorGlow.P = 0; st.vign = 0.55;
     noteOff();
@@ -1092,7 +1092,7 @@
 
   // ================= Lần 6 · Phòng học · 7 giờ tối =================
   // Trông như ngồi làm bài ở nhà. Nhận tin xong, định trả lời thì chiếc giỏ sáng lên: phải bỏ điện thoại vào giỏ (trong giỏ có nhiều điện thoại).
-  // Làm bài: lật trang, gạch chân. Rồi "ting" nghẹt trong giỏ, một sợi chỉ tím bò vào quấn quanh giỏ. Lần đầu có tin mà không trả lời được.
+  // Làm bài: lật trang, gạch chân. Rồi "ting" nghẹt trong giỏ, một sợi chỉ hồng bò vào quấn quanh giỏ. Lần đầu có tin mà không trả lời được.
   const nb = { flip: 0, line: 0 }, bk = { inside: false, glow: 0 };
   const drawL = (c, t) => { V.notebook(c, nb.flip, nb.line); V.basket(c, t, bk.inside, bk.glow); };
   function underline() {
@@ -1134,7 +1134,7 @@
     await sleep(900);
     await camTo(500, 240, 1.12, 1.6);
     await sleep(1600);
-    // "Ting" nghẹt trong giỏ. Một sợi chỉ tím bò từ khe cửa vào, quấn quanh giỏ.
+    // "Ting" nghẹt trong giỏ. Một sợi chỉ hồng bò từ khe cửa vào, quấn quanh giỏ.
     A.toi(-0.6, 'q', 1.0); setTimeout(() => A.notify('t', -0.2, 0.85), 1050);
     tween(2.6, (k) => { bk.glow = Math.sin(k * Math.PI); });
     const D = DOOR.L, tip = { x: D.x, y: D.gy };
@@ -1147,7 +1147,7 @@
   }
 
   // ================= Lần 7 · Phố · 8 giờ tối =================
-  // Gửi 8 tin tím. Không có tiếng "ting" nào đáp lại, chỉ có xe máy. Sợi chỉ nằm chùng, không ai cuộn.
+  // Gửi 8 tin hồng. Không có tiếng "ting" nào đáp lại, chỉ có xe máy. Sợi chỉ nằm chùng, không ai cuộn.
   async function lan7() {
     enter('P', 'toi', 'r'); st.day = false; st.doorGlow.P = 0.2; st.vign = 0.6;
     noteOff();
@@ -1778,7 +1778,7 @@
       saw: 'Một hành lang tối, một sợi chỉ căng, tiếng ai đó sụt sịt. Câu "Thật ra đi…" bị cắt ngang.',
       truth: 'Đây là <b>cảnh cuối cùng của ngày</b>, được chiếu trước. Em ra hành lang gọi cho anh, đứng sát cột, khóc vì nhớ. Chữ bị cắt mất là <b>"quân sự"</b>.' },
     { t: '04:30', tag: 'Lần 1', where: 'Phòng anh', room: 'A', v: 'on',
-      saw: 'Vẫn căn phòng ấy, vẫn ngọn đèn ấy, như đêm vẫn còn tiếp. Anh gửi 7 tin tím. Lần này không có tiếng "ting" nào. Úp máy, tắt đèn.',
+      saw: 'Vẫn căn phòng ấy, vẫn ngọn đèn ấy, như đêm vẫn còn tiếp. Anh gửi 7 tin hồng. Lần này không có tiếng "ting" nào. Úp máy, tắt đèn.',
       truth: 'Anh thức gần trọn đêm, như "đơn vị gác đêm" ở chương 18, để <b>5 giờ còi thổi, em mở máy là có tin</b>. Dòng "nhớ ngủ sớm, bớt thức khuya" là lời em dặn sáng hôm 26, lúc sắp đi.',
       clue: 'Đồng hồ treo tường chỉ 4 giờ 30. Pin 92%, trong khi cảnh nhắn liền tay ngay trước đó chỉ còn 18%: cảnh này xảy ra trước.' },
     { t: '05:00', tag: 'Lần 2', where: 'Chỗ ngủ ở doanh trại', room: 'B', v: 'tube', wait: 'tin anh chờ nửa tiếng',
@@ -1806,7 +1806,7 @@
       truth: 'Máy em <b>đang nằm trong giỏ</b>. Sợi chỉ chùng xuống, không ai cuộn.',
       clue: 'Pin 30%.' },
     { t: '21:00', tag: 'Lần 8', where: 'Phòng học · trả máy', room: 'L', v: 'toi', wait: 'tin anh chờ năm mươi phút',
-      saw: 'Lấy máy khỏi giỏ, một búi chỉ tím quấn quanh.',
+      saw: 'Lấy máy khỏi giỏ, một búi chỉ hồng quấn quanh.',
       truth: 'Được trả máy, <b>cả tràng tin anh đổ về cùng lúc</b>. Em nhắn lại.' },
     { t: '21:40', tag: 'Lần 9', where: 'Phòng anh', room: 'A', v: 'toi', wait: 'tin em chờ bốn mươi phút, rồi không ai phải chờ',
       saw: 'Ngay sau hành lang, ở đầu game: nhắn qua lại thật nhanh, có "đang nhập…". Gần cuối, bạn quay lại đúng căn phòng ấy.',
@@ -1823,7 +1823,7 @@
       saw: 'Bảy búi chỉ, gỡ theo lời hát.',
       truth: 'Bảy lần chờ, <b>lúc thì em chờ anh, lúc thì anh chờ em</b>: nửa tiếng · ba tiếng rưỡi · ba tiếng · năm tiếng · hai tiếng · năm mươi phút · bốn mươi phút. Cả ngày, chỉ một lần không phải chờ: <b>cuộc gọi</b>, sợi chỉ thẳng tắp, sáng nhất.' },
     { t: '05:00', tag: 'Kết', where: 'Doanh trại · sáng hôm sau', room: 'B', v: 'tube',
-      saw: 'Còi lại thổi, lại có 7 tin tím. Số 92.',
+      saw: 'Còi lại thổi, lại có 7 tin hồng. Số 92.',
       truth: 'Còi thổi, 7 tin gửi lúc 4 giờ 30 đã nằm sẵn đó. Một ngày <b>thay nhau chờ nhau</b> lại bắt đầu.' },
   ];
   function thumb(room, v, wpx) {
@@ -1841,7 +1841,7 @@
       + '<div class="gi-box"><h3>Cú lừa thứ nhất</h3><p>Ngay đầu game, bạn thấy hai người <b>nhắn qua lại liền tay</b>: gửi đi là có "ting" đáp lại, có "đang nhập…". Bạn tin rằng họ vẫn nhắn với nhau như thế.</p></div>'
       + '<div class="gi-box"><h3>Cú lừa thứ hai</h3><p>Rồi mỗi lần gửi, tiếng "ting" tới <b>muộn hơn một chút</b>. Có lần không tới. Bạn tưởng chỉ chậm vài giây. Thật ra <b>vài giây ấy là mấy tiếng đồng hồ</b>.</p>'
       + '<p>Cảnh nhắn liền tay ở đầu game là <b>21 giờ 40</b>, lần duy nhất trong ngày. Còn lại, không phải một người chờ một người: <b>lúc em rảnh thì anh bận, lúc anh rảnh thì em không được cầm máy</b> (em đang đi quân sự, điện thoại cất trong tủ, nộp vào giỏ). Hai người thay nhau chờ nhau.</p></div>'
-      + '<div class="gi-box"><h3>Cách đọc sợi chỉ</h3><ul class="gi-legend"><li><i style="background:#BEA0FF"></i>Chỉ tím: tin anh</li><li><i style="background:#FF96B6"></i>Chỉ hồng: tin em</li>'
+      + '<div class="gi-box"><h3>Cách đọc sợi chỉ</h3><ul class="gi-legend"><li><i style="background:#FF96B6"></i>Chỉ hồng: tin anh</li><li><i style="background:#BEA0FF"></i>Chỉ tím: tin em</li>'
       + '<li>Búi chỉ càng to, cuộn càng lâu: tin càng phải chờ lâu</li><li>"Ting": lúc người kia cầm máy lên, không phải lúc gửi</li><li>Pin tụt: thời gian đã trôi</li></ul></div>';
     for (const g of GIAI) {
       const d = document.createElement('div'); d.className = 'gi-step';
@@ -1859,7 +1859,7 @@
       ['Đồng hồ treo tường không có số', 'Để bạn khó đoán giờ mà tưởng hai nơi đang cùng một lúc. Nhưng kim vẫn đọc được nếu chịu nhìn: 4 giờ 30, rồi 8 giờ 30, rồi 9 giờ 40 tối.'],
       ['Hai mặt đồng hồ ở bản đồ', 'Lần đầu tiên có số. Đồng hồ bên em <b>lệch đi</b> so với bên anh rồi mới từ từ <b>xoay khớp</b>. Cả ngày hai người sống lệch nhau: người này rảnh thì người kia bận. Chỉ tới cuộc gọi cuối ngày, hai mặt đồng hồ mới chỉ cùng một giờ.'],
       ['Hai nhịp đập lệch nhau', 'Tiếng tích tắc bên anh và tiếng dế bên em, hai nhịp sống khác nhau. Ở cảnh mở đầu, hai nhịp sắp trùng thì bị cắt. Ở cuộc gọi, chúng trùng làm một, đúng phách bài hát lên một cung.'],
-      ['Pin tụt', 'Cảnh nhắn liền tay ở đầu game pin chỉ còn 18%, cảnh ngay sau lại là 92%: cảnh đầu không phải buổi sáng. Trong lúc chờ "ting", pin tụt dần: thời gian đang trôi. Pin tím là máy anh, pin hồng là máy em.'],
+      ['Pin tụt', 'Cảnh nhắn liền tay ở đầu game pin chỉ còn 18%, cảnh ngay sau lại là 92%: cảnh đầu không phải buổi sáng. Trong lúc chờ "ting", pin tụt dần: thời gian đang trôi. Pin hồng là máy anh, pin tím là máy em.'],
       ['Tiếng "ting" sau cánh cửa', 'Đeo tai nghe sẽ nghe tiếng máy của người kia vọng ra từ phía cánh cửa. Nó vang lúc người kia <b>cầm máy lên</b>, không phải lúc gửi, và mỗi lần một muộn hơn. Chỉ ở cảnh nhắn liền tay (21 giờ 40), gửi xong là nghe ngay.'],
       ['Căn phòng của em', 'Giường lúc nào cũng gọn, các giường giống hệt nhau, giỏ có rất nhiều điện thoại, đèn tắt cùng lúc, tiếng "chuông" thật ra là còi: không phải nhà, mà là <b>doanh trại</b>.'],
       ['"Nhớ ngủ sớm, bớt thức khuya"', 'Lời em dặn sáng hôm 26, lúc sắp đi. Dòng chữ hiện mờ trên máy anh lúc 4 giờ 30, khi anh vẫn còn thức.'],

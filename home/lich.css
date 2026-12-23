@@ -1,11 +1,11 @@
-/* Lịch Quang Thủy: lịch của anh (xanh), lịch của Thủy (hồng), và những lúc cả hai cùng rảnh (vàng). */
+/* Lịch Quang Thủy: lịch của anh (hồng, --x), lịch của Thủy (tím, --h), và những lúc cả hai cùng rảnh (vàng). */
 @view-transition { navigation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
 :root {
   --bg: #FFF8EF; --surface: #FFFFFF; --line: #EFE4D6; --ink: #2B2140; --muted: #6E6280;
-  --x: #7EBDF2; --x-dam: #2F6FB0; --x-nen: #E4F1FD; --x-khoi: #CFE6FB;
-  --h: #FF9FBB; --h-dam: #C2476F; --h-nen: #FFE8EF; --h-khoi: #FFD3E0;
+  --x: #FF9FBB; --x-dam: #C2476F; --x-nen: #FFE8EF; --x-khoi: #FFD3E0;
+  --h: #B79CF0; --h-dam: #6847B5; --h-nen: #F0E9FF; --h-khoi: #DCCDF8;
   --g: #FFD36B; --g-dam: #855C00; --g-nen: #FFF5D6; --g-khoi: #FFE7A3;
   --scrim: rgba(29, 24, 50, .42);
   --safe-top: env(safe-area-inset-top, 0px);
@@ -14,8 +14,8 @@
 }
 body.night {
   --bg: #1D1832; --surface: #272143; --line: #352D57; --ink: #F6EEDF; --muted: #B4A8C8;
-  --x-dam: #A9D3FA; --x-nen: #1E2E4C; --x-khoi: #2B4A78;
-  --h-dam: #FFB3C8; --h-nen: #3A2340; --h-khoi: #6A3354;
+  --x-dam: #FFB3C8; --x-nen: #3A2340; --x-khoi: #6A3354;
+  --h-dam: #CDB8FB; --h-nen: #2B2352; --h-khoi: #4A3A86;
   --g-dam: #FFD879; --g-nen: #3A3220; --g-khoi: #6B5420;
 }
 
@@ -50,7 +50,7 @@ svg { display: block; }
 .logo { width: 196px; height: 150px; margin: 0 auto; }
 .logo svg { width: 100%; height: 100%; overflow: visible; }
 .chu-logo { margin: 2px 0 0; font-family: 'Dancing Script', cursive; font-weight: 700; font-size: 44px; line-height: 1.05; letter-spacing: .01em; }
-.chu-logo { background: linear-gradient(90deg, var(--x-dam) 0%, #8E6BD6 50%, var(--h-dam) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.chu-logo { background: linear-gradient(90deg, var(--x-dam) 0%, #C77FC9 50%, var(--h-dam) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .phu { margin: 6px 0 22px; color: var(--muted); font-size: 14px; }
 
 .hai-sau { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }

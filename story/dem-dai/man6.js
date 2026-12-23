@@ -133,7 +133,7 @@ SC.trang6 = {
   enter() { this.t0 = performance.now(); this.ready = false; this.zoom = 0; paperFlip(1); if (typeof A5 !== 'undefined') hushAll(A5, 3); keLoad(['M6-01', 'M6-02', 'M6-03', 'M6-04', 'M6-05', 'M6-06', 'M6-07', 'M6-08', 'M6-09', 'M6-10', 'M6-11']); setTimeout(() => { this.ready = true; hints(['chạm vào trang tranh'], 3); }, FAST ? 300 : 3600); },
   draw(c, now) {
     const t = (now - this.t0) / 1000;
-    c.fillStyle = '#0d0a14'; c.fillRect(-400, -400, W + 800, H + 800);
+    banSach20(c);
     c.save();
     if (this.zoom > 0) { const z = 1 + ease(this.zoom) * 2.4; c.translate(SX + PW / 2, 420); c.scale(z, z); c.translate(-(SX + PW / 2), -420); }
     c.save(); c.translate(SX, 0); c.scale(-1, 1); endPaper(c, 0, PY0 - 14, PW + 16, PY1 - PY0 + 28); c.restore();
@@ -144,6 +144,7 @@ SC.trang6 = {
     inkLine(c, [[SX - PW / 2 - 70, PY0 + 246], [SX - PW / 2 + 70, PY0 + 246]], 1.6, `rgba(58,42,34,${0.6 * a})`);
     text(c, 'Oberndorf, nước Áo, năm 1818', SX - PW / 2, PY0 + 294, 26, 0.6 * a, 'center', '58,40,34');
     text(c, MUC_HONG_5[0], SX - PW / 2, PY1 - 120, 24, 0.9 * smooth(1.4, 2.6, t), 'center', '200,90,130'); text(c, MUC_HONG_5[1], SX - PW / 2, PY1 - 86, 24, 0.9 * smooth(2, 3.2, t), 'center', '200,90,130');
+    if (!tranh20(c, 'trang6', t, now)) {
     // tranh phác: khung cửa, cây ghi-ta dựa tường, bóng người cầm đèn đi xa
     const k = smooth(0.8, 3.2, t), d = (pts, a0, a1, sz) => { const u = clamp((k - a0) / (a1 - a0), 0, 1); if (u > 0) inkLine(c, pts.slice(0, Math.max(2, Math.floor(pts.length * u))), sz, PAPER_INK, a0 * 9); };
     const bx = SX + 150, by = 640;
@@ -153,6 +154,7 @@ SC.trang6 = {
     if (k > 0.4) { c.globalAlpha = smooth(0.4, 0.8, k) * 0.9; drawGuitar(c, bx + 108, by - 8, 0.7, -0.18); c.globalAlpha = 1; }
     if (k > 0.6) { const g = smooth(0.6, 1, k), gx = SX + 400; c.globalAlpha = g; drawGac(c, gx, by, 0.4, { look: 1, litSide: 1, step: now * 0.004 }); drawLantern(c, gx + 16, by - 30, 0.4, '255,170,205', 1); halo(c, gx + 16, by - 30, 40, '255,170,205', 0.5 * g); c.globalAlpha = 1; drawTuft(c, gx - 4, by - 134 * 0.4 - 2, 0.4, smooth(4.4, 4.7, t) * (1 - smooth(5.5, 5.9, t))); }
     for (let q = 0; q < 26; q++) { const sx = SX + 40 + ((q * 97) % 440), sy = PY0 + 40 + ((q * 53 + now * 0.012) % (by - PY0 - 40)); c.globalAlpha = 0.5 * k; paint(c, curve(oval(sx, sy, 2, 2, 6), true, 2), PAPER_INK); } c.globalAlpha = 1;
+    }
     c.restore();
     darkness(c, 0.7 - this.zoom * 0.2, [{ x: 160, y: 520, r: 620, a: 0.85 }, { x: SX + 60, y: 430, r: 760, a: 0.9 }], '6,4,12');
     if (this.zoom > 0) { c.fillStyle = `rgba(0,0,0,${smooth(0.55, 1, this.zoom)})`; c.fillRect(-400, -400, W + 800, H + 800); }
@@ -213,7 +215,7 @@ SC.lang = {
   enter() {
     if (!BG6) bakeM6();
     if (!A6.wind) { A6.wind = loopNoise(0.0001, 'bandpass', 700, 1.2, 1); ramp(A6.wind.g.gain, 0.02, 4); } else ramp(A6.wind.g.gain, 0.02, 2);
-    if (!M6.vao) { M6.vao = 1; M6.wx = M6.tx = 640; (async () => { await waitMs(1000); await keP('M6-01'); M6.canWalk = true; hints(['chạm vào cửa nhà thờ để vào'], 3); })(); }
+    if (!M6.vao) { M6.vao = 1; M6.wx = M6.tx = 640; (async () => { await waitMs(1000); await keP('M6-01', { khi: { 1: () => { M6.canWalk = true; } } }); if (M6.canWalk) hints(['chạm vào cửa nhà thờ để vào'], 3); })(); }
     else { M6.wx = M6.tx = BG6.door + 40; M6.canWalk = true; hints(['mang bài thơ qua cầu, tới nhà thầy giáo ở cuối làng'], 4); }
   },
   draw(c, now, dt) {
@@ -236,8 +238,8 @@ SC.lang = {
     // bé tím (cầm tờ thơ khi đã lấy)
     const ex = M6.wx - M6.cam, ey = gY6(M6.wx) + 4, bob = walking ? -Math.abs(Math.sin(M6.step)) * 4 : 0;
     drawEm(c, ex, ey + bob, 1, { look: M6.tx < M6.wx ? -0.5 : 0.5, step: walking ? M6.step : 0, wind: 0.3, lit: 0.4 });
-    if (M6.tho) { c.save(); c.translate(ex + 34, ey - 50 + bob); c.rotate(0.2 + Math.sin(now * 0.006) * 0.06); boxInk(c, -12, 16, 24, 30, '#f0e6cc', 1.6); for (let q = 0; q < 4; q++) inkLine(c, [[-7, -6 + q * 5], [7, -6 + q * 5]], 1, '#8a7a60'); c.restore(); }
-    if (!M6.said.cua && M6.tho && M6.wx > GUITAR_X - 260 && keRanh()) { M6.said.cua = 1; M6.canWalk = false; hintsOff(); (async () => { await keP('M6-04'); M6.canGuitar = 1; hints(['chạm vào cây đàn'], 3); })(); }
+    if (M6.tho) { c.save(); c.translate(ex + 34, ey - 50 + bob); c.rotate(0.2 + Math.sin(now * 0.006) * 0.06); if (co20('d6')) lop9(c, 'e6tho1', 0, 16, 0.62); else { boxInk(c, -12, 16, 24, 30, '#f0e6cc', 1.6); for (let q = 0; q < 4; q++) inkLine(c, [[-7, -6 + q * 5], [7, -6 + q * 5]], 1, '#8a7a60'); } c.restore(); }
+    if (!M6.said.cua && M6.tho && M6.wx > GUITAR_X - 260) { M6.said.cua = 1; M6.canWalk = false; hintsOff(); (async () => { await keP('M6-04'); M6.canGuitar = 1; hints(['chạm vào cây đàn'], 3); })(); }
     // tuyết rơi
     for (let q = 0; q < 70; q++) { const sx = ((q * 137 + now * 0.02 * (1 + (q % 3) * 0.3)) % (W + 100)) - 50 - (M6.cam * 0.3) % 100, sy = ((q * 211 + now * 0.04 * (1 + (q % 4) * 0.2)) % (H + 40)) - 20; c.globalAlpha = 0.4 + (q % 3) * 0.2; paint(c, curve(oval(sx, sy, 2 + (q % 3), 2 + (q % 3), 6), true, 2), '#eef2ff'); } c.globalAlpha = 1;
     darkness(c, 0.42, [{ x: ex, y: ey - 50, r: 240, a: 0.7 }, ...BG6.lamp.map(([x, y]) => ({ x: x - M6.cam, y: y - 120, r: 260, a: 0.7 })), ...BG6.lights.map(([x, y]) => ({ x: x - M6.cam, y, r: 140, a: 0.6 })), { x: gsx, y: ggy - 100, r: 150, a: 0.5 }], '6,8,26');
@@ -292,14 +294,14 @@ SC.nhatho = {
   draw(c, now) {
     const { FL } = drawChurchIn(c, now, false);
     // giá đọc với tờ thơ
-    const lx = 640; boxInk(c, lx - 8, FL, 16, 150, P6.woodSh, 2); blob(c, [[lx - 46, FL - 150], [lx + 46, FL - 166], [lx + 50, FL - 146], [lx - 42, FL - 130]], P6.wood, 2, INK, 2, 1);
-    if (!NT.pick) { c.save(); c.translate(lx, FL - 160); c.rotate(-0.17); boxInk(c, -30, 6, 60, 40, '#f0e6cc', 1.6); for (let q = 0; q < 5; q++) inkLine(c, [[-22, -26 + q * 6], [16 - (q % 2) * 10, -26 + q * 6]], 1, '#8a7a60', q); c.restore(); if (NT.tho) halo(c, lx, FL - 180, 90, '255,230,180', 0.35 + 0.15 * Math.sin(now * 0.005)); }
+    const lx = 640, moi = co20('d6'); if (moi) lop9(c, 'e6gia', lx, FL); else { boxInk(c, lx - 8, FL, 16, 150, P6.woodSh, 2); blob(c, [[lx - 46, FL - 150], [lx + 46, FL - 166], [lx + 50, FL - 146], [lx - 42, FL - 130]], P6.wood, 2, INK, 2, 1); }
+    if (!NT.pick) { c.save(); c.translate(lx, FL - 160); c.rotate(-0.17); if (moi) lop9(c, 'e6tho1', 0, 8); else boxInk(c, -30, 6, 60, 40, '#f0e6cc', 1.6); if (!moi) for (let q = 0; q < 5; q++) inkLine(c, [[-22, -26 + q * 6], [16 - (q % 2) * 10, -26 + q * 6]], 1, '#8a7a60', q); c.restore(); if (NT.tho) halo(c, lx, FL - 180, 90, '255,230,180', 0.35 + 0.15 * Math.sin(now * 0.005)); }
     // bụi bay khi đàn thở khò khè
     NT.dust = NT.dust.filter((d) => { const u = (now - d.t0) / 1800; if (u > 1) return false; c.globalAlpha = (1 - u) * 0.6; paint(c, curve(oval(d.x + Math.sin(u * 5 + d.k) * 20, d.y - u * 120, 3 + u * 6, 3 + u * 6, 6), true, 2), '#d8d0c0'); c.globalAlpha = 1; return true; });
     // chuột nhắt ló ra từ ống móp
     if (NT.chuot > 0) { const u = smooth(0, 0.6, (now - NT.chuot) / 1000), [hx, hy] = ORG.hole; c.save(); c.beginPath(); c.rect(hx - 60, hy - 80, 120, 86); c.clip(); drawMouse(c, hx + 4, hy + 30 - u * 34, 0.9, { tail: false, sway: Math.sin(now * 0.004) * 0.1 }); c.restore(); }
     drawEm(c, NT.emX, FL, 1.2, { look: 0.5, lit: -0.3, step: NT.walk ? now * 0.012 : 0 });
-    if (NT.pick) { c.save(); c.translate(NT.emX + 40, FL - 60); c.rotate(0.2); boxInk(c, -14, 18, 28, 34, '#f0e6cc', 1.6); c.restore(); }
+    if (NT.pick) { c.save(); c.translate(NT.emX + 40, FL - 60); c.rotate(0.2); if (moi) lop9(c, 'e6tho1', 0, 18, 0.66); else boxInk(c, -14, 18, 28, 34, '#f0e6cc', 1.6); c.restore(); }
     darkness(c, 0.5, [{ x: 230, y: 320, r: 300, a: 0.7 }, { x: 530, y: 320, r: 300, a: 0.7 }, { x: NT.emX, y: FL - 60, r: 220, a: 0.6 }, { x: 640, y: FL - 170, r: 160 * (NT.tho ? 1 : 0.4), a: 0.6 }, { x: ORG.x, y: FL - 200, r: 260, a: 0.4 }], '10,10,24');
     vignette(c, 0.6); grain(c, 0.45);
   },
@@ -308,13 +310,13 @@ SC.nhatho = {
     const [kx, ky, kw, kh] = ORG.keys;
     if (!NT.tho && inR(p, { x: kx - 20, y: ky - 30, w: kw + 40, h: kh + 60 })) {
       hintsOff(); wheeze(); NT.phim++; for (let q = 0; q < 8; q++) NT.dust.push({ x: ORG.x - 100 + q * 26, y: 420, k: q, t0: performance.now() });
-      if (NT.phim === 2 && NT.chuot < 0) { setTimeout(() => { NT.chuot = performance.now(); squeak(); }, 900); NT.ready = false; (async () => { await waitMs(1600); await keP('M6-02'); NT.tho = 1; NT.ready = true; hints(['trên giá đọc có một tờ giấy'], 3); })(); }
+      if (NT.phim === 2 && NT.chuot < 0) { setTimeout(() => { NT.chuot = performance.now(); squeak(); }, 900); NT.ready = false; (async () => { await waitMs(1600); await keP('M6-02', { khi: { 2: () => { NT.tho = 1; NT.ready = true; } } }); if (NT.ready && !NT.pick) hints(['trên giá đọc có một tờ giấy'], 3); })(); }
       else if (NT.phim === 1) hints(['chạm thêm lần nữa xem'], 2);
       return;
     }
     if (NT.tho && !NT.pick && Math.abs(p[0] - 640) < 90 && p[1] > 460 && p[1] < 620) {
-      hintsOff(); NT.ready = false; NT.walk = 1; const x0 = NT.emX, t0 = performance.now();
-      const tk = () => { const u = Math.min(1, (performance.now() - t0) / 1000); NT.emX = lerp(x0, 580, ease(u)); if (u < 1) requestAnimationFrame(tk); else { NT.walk = 0; NT.pick = 1; M6.tho = 1; paperRustle(); (async () => { await keP('M6-03'); go('lang', 1400); })(); } }; tk();
+      hintsOff(); keQua('M6-02'); NT.ready = false; NT.walk = 1; const x0 = NT.emX, t0 = performance.now();
+      const tk = () => { const u = Math.min(1, (performance.now() - t0) / 1000); NT.emX = lerp(x0, 580, ease(u)); if (u < 1) requestAnimationFrame(tk); else { NT.walk = 0; NT.pick = 1; M6.tho = 1; paperRustle(); (async () => { await keP('M6-03', { ngay: 1 }); go('lang', 1400); })(); } }; tk();
     }
   },
 };
@@ -345,10 +347,10 @@ SC.gruber = {
   enter() {
     GR.t0 = performance.now(); GR.ready = false; GR.slot = 1; GR.done = [1, 0, 0, 0, 0, 0]; GR.cards = []; GR.fin = 0; GR.miss = 0;
     if (A6.wind) ramp(A6.wind.g.gain, 0.004, 2);
-    (async () => { await waitMs(1200); await keP('M6-05'); dealCards(); GR.ready = true; hints(['chạm vào mảnh giấy có nét nhạc nối vừa ô trống đang sáng', 'nhìn hai chấm mực trong ô trống: nét đúng bắt đầu và kết thúc đúng hai chấm ấy', 'chạm ô đã điền để nghe lại'], 10); })();
+    (async () => { await waitMs(1200); await keP('M6-05', { khi: { 1: () => { dealCards(); GR.ready = true; } } }); if (GR.slot === 1 && !GR.busy) hints(['chạm vào mảnh giấy có nét nhạc nối vừa ô trống đang sáng', 'nhìn hai chấm mực trong ô trống: nét đúng bắt đầu và kết thúc đúng hai chấm ấy', 'chạm ô đã điền để nghe lại'], 10); })();
   },
   draw(c, now) {
-    const FL = 700;
+    const FL = 700, moi = co20('d6'), P = PAPER6; if (moi) phongThay20(c, now); else {
     c.fillStyle = '#5a4434'; c.fillRect(-400, -400, W + 800, H + 800);
     paint(c, [[-400, -400], [W + 400, -400], [W + 400, FL], [-400, FL]], '#c8b49a'); // tường vữa ấm
     for (let q = 0; q < 5; q++) boxInk(c, -40 + q * 420, FL, 26, FL + 40, '#7a5236', 2); // cột gỗ
@@ -357,8 +359,9 @@ SC.gruber = {
     const wx = 110, wy = 150; const wn = [[wx - 70, wy + 180], [wx - 70, wy], [wx + 70, wy], [wx + 70, wy + 180]]; paint(c, wn, '#1c2650'); within(c, wn, () => { for (let q = 0; q < 10; q++) paint(c, curve(oval(wx - 60 + ((q * 41) % 120), wy + ((q * 53 + now * 0.03) % 180), 2, 2, 6), true, 2), '#e8ecff'); paint(c, [[wx - 70, wy + 150], [wx + 70, wy + 140], [wx + 70, wy + 180], [wx - 70, wy + 180]], '#aab4d8'); [[wx - 30, wy + 138], [wx + 30, wy + 132]].forEach(([x, y]) => { c.fillStyle = '#ffc878'; c.fillRect(x, y, 6, 6); }); }); edges6(c, wn, 3); inkLine(c, [[wx, wy], [wx, wy + 180]], 3, '#5a3a24'); inkLine(c, [[wx - 70, wy + 90], [wx + 70, wy + 90]], 3, '#5a3a24');
     // giá nhạc gỗ giữ tờ giấy lớn
     boxInk(c, W / 2 - 10, FL, 20, 220, '#5a3a24', 2);
-    const P = PAPER6; const pp = [[P.x, P.y + P.h], [P.x + 4, P.y], [P.x + P.w, P.y + 4], [P.x + P.w - 4, P.y + P.h]]; paint(c, pp, '#efe4c8'); within(c, pp, () => { c.globalAlpha = 0.25; for (let q = 0; q < 8; q++) paint(c, curve(oval(P.x + 80 + q * 130, P.y + 60 + (q % 3) * 120, 50, 30, 10, 0.2, q), true, 3), '#d8c8a0'); c.globalAlpha = 1; }); edges6(c, pp, 2.4);
+    const pp = [[P.x, P.y + P.h], [P.x + 4, P.y], [P.x + P.w, P.y + 4], [P.x + P.w - 4, P.y + P.h]]; paint(c, pp, '#efe4c8'); within(c, pp, () => { c.globalAlpha = 0.25; for (let q = 0; q < 8; q++) paint(c, curve(oval(P.x + 80 + q * 130, P.y + 60 + (q % 3) * 120, 50, 30, 10, 0.2, q), true, 3), '#d8c8a0'); c.globalAlpha = 1; }); edges6(c, pp, 2.4);
     boxInk(c, P.x - 20, P.y + P.h + 18, P.w + 40, 18, '#5a3a24', 2);
+    }
     // các ô câu nhạc
     for (let i = 0; i < 6; i++) {
       const r = slotR(i);
@@ -369,10 +372,10 @@ SC.gruber = {
         if (i === GR.slot) { halo(c, r.x + r.w / 2, r.y + r.h / 2, 160, '255,220,150', 0.25 + 0.1 * Math.sin(now * 0.005)); }
       }
     }
-    // bàn gỗ phía trước với các mảnh giấy
+    const lx = 150, ly = 500; if (!moi) { // bàn gỗ phía trước với các mảnh giấy
     paint(c, [[-400, 506], [W + 400, 506], [W + 400, H + 400], [-400, H + 400]], '#6a4630'); for (let q = 0; q < 6; q++) inkLine(c, [[-60, 520 + q * 40], [W + 60, 522 + q * 40]], 1.4, '#4a2f20', q); inkLine(c, [[-60, 506], [W + 60, 506]], 3, INK);
     // đèn dầu
-    const lx = 150, ly = 500; boxInk(c, lx - 26, ly, 52, 16, '#8a6a3a', 1.8); const gl = curve([[lx - 20, ly - 16], [lx - 26, ly - 50], [lx - 12, ly - 80], [lx + 12, ly - 80], [lx + 26, ly - 50], [lx + 20, ly - 16]], true, 6); paint(c, gl, 'rgba(255,230,180,.35)'); inkLine(c, gl, 2, INK, 1, false); paint(c, curve([[lx, ly - 66], [lx + 6, ly - 50], [lx, ly - 40], [lx - 6, ly - 50]], true, 4), '#ffd070'); halo(c, lx, ly - 50, 360, '255,190,110', 0.4 + 0.04 * Math.sin(now * 0.013));
+    boxInk(c, lx - 26, ly, 52, 16, '#8a6a3a', 1.8); const gl = curve([[lx - 20, ly - 16], [lx - 26, ly - 50], [lx - 12, ly - 80], [lx + 12, ly - 80], [lx + 26, ly - 50], [lx + 20, ly - 16]], true, 6); paint(c, gl, 'rgba(255,230,180,.35)'); inkLine(c, gl, 2, INK, 1, false); paint(c, curve([[lx, ly - 66], [lx + 6, ly - 50], [lx, ly - 40], [lx - 6, ly - 50]], true, 4), '#ffd070'); halo(c, lx, ly - 50, 360, '255,190,110', 0.4 + 0.04 * Math.sin(now * 0.013)); }
     // cây ghi-ta dựa mép bàn
     drawGuitar(c, 1460, 470, 1.25, 0.16, { vib: GR.vib && now - GR.vib < 1800 ? 1.4 * (1 - (now - GR.vib) / 1800) : 0 });
     // mảnh giấy
@@ -383,7 +386,7 @@ SC.gruber = {
       if (GR.fly && GR.fly.i === i) { const u = ease(Math.min(1, (now - GR.fly.t) / 700)), r = slotR(GR.fly.s); x = lerp(cd.x, r.x, u); y = lerp(cd.y, r.y, u); c.globalAlpha = 1 - smooth(0.7, 1, u); }
       const r = { x, y, w: cd.w, h: cd.h }; const pc = [[x, y + cd.h], [x + 3, y], [x + cd.w, y + 3], [x + cd.w - 2, y + cd.h]];
       c.save(); c.translate(x + cd.w / 2, y + cd.h / 2); c.rotate((i - 1) * 0.03); c.translate(-(x + cd.w / 2), -(y + cd.h / 2));
-      paint(c, pc, '#f4ead2'); edges6(c, pc, 2); drawContour(c, cd.ns, r, c.globalAlpha);
+      if (moi) lop9(c, 'e6manh', x, y); else { paint(c, pc, '#f4ead2'); edges6(c, pc, 2); } drawContour(c, cd.ns, r, c.globalAlpha);
       c.restore(); c.globalAlpha = 1;
     });
     drawEm(c, 96, 700, 1.1, { look: 0.6, lit: 0.6, closed: GR.fin && Math.sin(now * 0.002) > 0.3 }); // bé tím đứng cạnh bàn, nhìn lên tờ nhạc
@@ -397,7 +400,7 @@ SC.gruber = {
     const i = GR.cards.findIndex((cd) => inR(p, cd)); if (i < 0) return;
     const cd = GR.cards[i]; hintsOff();
     if (cd.kind !== 'dung') { GR.shake = { i, t: now }; paperRustle(); GR.miss++; const t = ac.currentTime; cd.ns.slice(0, 4).forEach(([m], k) => pluck(t + k * 0.18, m, 0.02)); if (GR.miss === 2) hints(['nét đúng phải bắt đầu đúng chấm mực bên trái của ô trống, và dừng đúng chấm bên phải'], 1); return; }
-    GR.busy = 1; GR.fly = { i, s: GR.slot, t: now }; paperRustle();
+    keQua('M6-05'); GR.busy = 1; GR.fly = { i, s: GR.slot, t: now }; paperRustle();
     setTimeout(() => {
       const s = GR.slot; GR.done[s] = performance.now(); GR.cards = []; GR.fly = null; GR.vib = performance.now();
       const dur = phrase6(s, ac.currentTime + 0.1);
@@ -411,9 +414,9 @@ SC.gruber = {
     }, 720);
   },
   finish() {
-    GR.fin = 1; hintsOff();
+    GR.fin = 1; hintsOff(); keQua('M6-06');
     (async () => {
-      await new Promise((ok) => { const f = () => (keRanh() ? ok() : setTimeout(f, 100)); f(); });
+      await keDoiRanh();
       ke('M6-07');
       const t = ac.currentTime + 1.2; // ba tiếng cũ lần lượt vọng lại, rồi chồng lên nhau đúng một câu
       playMelody(t, (tt, m, d) => glass(tt, m + 12, 0.03, d * 1.6 + 0.6, 0.85), { n: 4, e8: 0.4 }); // gió khe đá
@@ -423,7 +426,7 @@ SC.gruber = {
       GR.vib = performance.now(); phrase6(0, ac.currentTime + 0.1);
       playMelody(ac.currentTime + 0.1, (tt, m, d) => { glass(tt, m + 12, 0.02, d * 1.4 + 0.6, 0.85); glass(tt, m + 24, 0.012, d * 1.4 + 1, 0.95); }, { n: 8, e8: e8_6 });
       await waitMs(FAST ? 600 : 9000);
-      await new Promise((ok) => { const f = () => (keRanh() ? ok() : setTimeout(f, 100)); f(); });
+      await keDoiRanh();
       go('hat', 2400);
     })();
   },
@@ -449,12 +452,12 @@ SC.hat = {
     const { FL, ax, cands } = drawChurchIn(c, now, true);
     // cả làng đang hát: chỉ thấy những ngọn nến cầm tay, đung đưa khẽ theo nhịp 6/8 (không vẽ người)
     const vao = smooth(0, 4, t);
-    for (let r = 0; r < 3; r++) for (let q = 0; q < 11; q++) { const x = 40 + q * 64 + (r % 2) * 30 + r * 8, y = 560 + r * 34 + Math.sin(now * 0.00308 + q * 0.8 + r) * 4, sc = 0.8 + r * 0.15;
+    if (!co20('d6')) for (let r = 0; r < 3; r++) for (let q = 0; q < 11; q++) { const x = 40 + q * 64 + (r % 2) * 30 + r * 8, y = 560 + r * 34 + Math.sin(now * 0.00308 + q * 0.8 + r) * 4, sc = 0.8 + r * 0.15;
       if (x > 700) continue; const a2 = vao * (0.6 + 0.4 * Math.sin(now * 0.01 + q * 3 + r));
       c.globalAlpha = vao; boxInk(c, x - 3 * sc, y + 18 * sc, 6 * sc, 16 * sc, '#efe4c8', 1); c.globalAlpha = 1;
       halo(c, x, y, 46 * sc, '255,200,120', 0.35 * a2); c.globalAlpha = vao; paint(c, curve([[x, y - 9 * sc], [x + 4 * sc, y - 2 * sc], [x, y + 2 * sc], [x - 4 * sc, y - 2 * sc]], true, 3), '#ffd890'); c.globalAlpha = 1; }
     // cây ghi-ta trên ghế, dây rung
-    boxInk(c, 1000, FL, 14, 100, P6.woodSh, 2); boxInk(c, 1110, FL, 14, 100, P6.woodSh, 2); boxInk(c, 990, FL - 96, 150, 14, P6.wood, 2);
+    if (co20('d6')) { c.save(); c.translate(1066, FL - 70); c.scale(0.72, 0.9); lop9(c, 'e5ghe'); c.restore(); } else { boxInk(c, 1000, FL, 14, 100, P6.woodSh, 2); boxInk(c, 1110, FL, 14, 100, P6.woodSh, 2); boxInk(c, 990, FL - 96, 150, 14, P6.wood, 2); }
     drawGuitar(c, 1066, FL - 170, 1.1, 0.12, { vib: 1.2 });
     // chuột nhắt ngồi trên đầu ống đàn, lắc lư
     if (HT.chuot) { const u = smooth(0, 0.8, (now - HT.chuot) / 1000), mx = ORG.x + ORG.w / 2 - 10, my = FL - 246; c.globalAlpha = u; halo(c, mx - 10, my - 20, 70, '255,210,150', 0.35); drawMouse(c, mx, my, 1.4, { sway: Math.sin(now * 0.00308 * 2) * 0.22, tail: true }); c.globalAlpha = 1; } // chuột ngồi trên gờ thùng đàn, lắc lư theo nhịp
@@ -472,7 +475,7 @@ SC.het6 = {
   enter() { this.t0 = performance.now(); this.r = []; hushAll(A6, 4); (async () => { await waitMs(1600); await keP('M6-10'); await waitMs(800); ke('M6-11'); })(); LUU.set('m6', Date.now()); LUU.set('dem3', Date.now()); },
   draw(c, now) {
     const t = (now - this.t0) / 1000;
-    c.fillStyle = '#0d0a14'; c.fillRect(-400, -400, W + 800, H + 800);
+    banSach20(c);
     c.save(); c.translate(SX, 0); c.scale(-1, 1); endPaper(c, 0, PY0 - 14, PW + 16, PY1 - PY0 + 28); c.restore();
     drawPage(c, -1); drawPage(c, 1);
     const ln = (s, at, y, size, a = 0.85, font = HAND) => text(c, s, SX - PW / 2, y, size, a * smooth(at, at + 1.2, t), 'center', '58,40,34', font);
@@ -486,15 +489,17 @@ SC.het6 = {
     ln('bắt đầu từ một cây đàn hỏng.', 4.6, PY0 + 430, 26, 0.9);
     // trang phải: tờ nhạc màu nước, ghi-ta, chuột nhắt
     const k = smooth(1, 4.5, t), hx = SX + PW / 2;
+    if (!tranh20(c, 'het6', t, now)) {
     c.globalAlpha = k;
     const r = { x: hx - 200, y: PY0 + 90, w: 400, h: 150 }; { const pr = [[r.x, r.y + r.h], [r.x + 4, r.y], [r.x + r.w, r.y + 6], [r.x + r.w - 4, r.y + r.h]]; paint(c, pr, '#f4ecd6'); edges6(c, pr, 1.6); }
     drawContour(c, notesOf(0, 'dung'), r, k, 'rgba(58,40,34,1)');
     drawGuitar(c, hx - 40, PY1 - 190, 1.2, -0.2);
     drawMouse(c, hx + 110, PY1 - 96, 1, { sway: Math.sin(now * 0.003) * 0.15 });
     c.globalAlpha = 1;
+    }
     if (t > 12) {
       const a = smooth(12, 13.5, t);
-      text(c, 'Hết đêm thứ ba', SX + PW / 2, PY0 + 60, 28, 0.8 * a, 'center', '58,40,34', SERIF);
+      text(c, 'Hết đêm thứ ba', SX + PW / 2, Math.max(PY0 + 60, 34 - OY / S), 28, 0.8 * a, 'center', '58,40,34', SERIF);
       text(c, MUC_HONG_6[0], SX - PW / 2, PY1 - 110, 24, 0.9 * smooth(13.5, 15, t), 'center', '200,90,130');
       text(c, MUC_HONG_6[1], SX - PW / 2, PY1 - 76, 24, 0.9 * smooth(14.2, 15.7, t), 'center', '200,90,130');
     }

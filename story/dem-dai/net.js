@@ -95,6 +95,8 @@ function drawEm(c, x, y, s = 1, o = {}) {
   // mặt
   const fx = look * 13, fy = cy - 16;
   const blink = (now % 4.7) < 0.13;
+  if (o.bieu && typeof bieuMat === 'function') bieuMat(c, fx, fy, o, 'em', blink);
+  else {
   if (o.closed || blink) [-1, 1].forEach((d) => inkLine(c, curve([[fx + d * 11 - 5, fy - 1], [fx + d * 11, fy + 3], [fx + d * 11 + 5, fy - 1]], false, 5), 2.6));
   else [-1, 1].forEach((d) => {
     paint(c, curve(oval(fx + d * 11, fy, 4.2, 5.6, 10), true, 3), '#1d1530');
@@ -103,6 +105,7 @@ function drawEm(c, x, y, s = 1, o = {}) {
   });
   c.globalAlpha = 0.75; [-1, 1].forEach((d) => paint(c, curve(oval(fx + d * 18, fy + 9, 6.5, 3.6, 10), true, 3), '#ff8fa3')); c.globalAlpha = 1;
   inkLine(c, curve([[fx - 3.5, fy + 10], [fx, fy + 12.5], [fx + 3.5, fy + 10]], false, 4), 2);
+  }
   // nơ hồng hơi lệch
   const bx = -12 + look * 4, by = cy - ry + 6;
   blob(c, [[bx, by], [bx - 17, by - 12], [bx - 21, by + 1], [bx - 15, by + 10]], '#ff8fc0', 2.6, INK, 1, 5);
@@ -123,8 +126,11 @@ function drawAnh(c, x, y, s = 1, o = {}) {
   inkLine(c, body, 4.6, INK, 6, false);
   inkLine(c, curve([[2, cy - ry + 2], [6, cy - ry - 14], [18, cy - ry - 10]], false, 5), 4);
   const fx = look * 13, fy = cy - 18;
+  if (o.bieu && typeof bieuMat === 'function') bieuMat(c, fx, fy, o, 'anh', (now % 5.3) < 0.12);
+  else {
   [-1, 1].forEach((d) => { paint(c, curve(oval(fx + d * 12, fy, 4.2, 5.6, 10), true, 3), '#1d1530'); inkLine(c, [[fx + d * 12 - 6, fy - 11], [fx + d * 12 + 5, fy - 12]], 3); });
   inkLine(c, curve([[fx - 4, fy + 11], [fx, fy + 13.5], [fx + 4, fy + 11]], false, 4), 2);
+  }
   c.restore();
 }
 

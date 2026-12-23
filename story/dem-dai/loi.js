@@ -17,11 +17,17 @@ let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 21474836
 const R = (a, b) => a + Math.random() * (b - a);
 const setT = (c) => c.setTransform(S * dpr, 0, 0, S * dpr, OX * dpr, OY * dpr);
 const layer = (w = W, h = H) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
-const inR = (p, r) => r && p[0] >= r.x && p[0] <= r.x + r.w && p[1] >= r.y && p[1] <= r.y + r.h;
+const TAY = matchMedia('(pointer: coarse)').matches ? 1.4 : 1; // ngón tay to hơn con trỏ chuột: nới vùng chạm
+const inR = (p, r) => { const n = TAY > 1 ? 16 : 0; return r && p[0] >= r.x - n && p[0] <= r.x + r.w + n && p[1] >= r.y - n && p[1] <= r.y + r.h + n; };
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
 function text(c, s, x, y, size, a, align = 'center', col = '240,234,222', font = HAND) {
   c.font = `${size}px ${font}`; c.textAlign = align; c.fillStyle = `rgba(${col},${a})`; c.fillText(s, x, y); c.textAlign = 'left';
+}
+// chữ đặt trên nền sáng hoặc rối: thêm quầng tối mềm phía sau và viền tối quanh nét
+function chuRo(c, s, x, y, size, a, col = '255,244,222', font = HAND) {
+  if (a <= 0.01) return; c.save(); c.font = `${size}px ${font}`; const w = c.measureText(s).width; c.save(); c.translate(x, y - size * 0.32); c.scale(w * 0.62 + size * 0.7, size * 1.15); const g = c.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, `rgba(10,7,28,${0.58 * a})`); g.addColorStop(0.55, `rgba(10,7,28,${0.4 * a})`); g.addColorStop(1, 'rgba(10,7,28,0)'); c.fillStyle = g; c.fillRect(-1, -1, 2, 2); c.restore();
+  c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = size * 0.2; c.strokeStyle = `rgba(22,14,44,${0.85 * a})`; c.strokeText(s, x, y); c.fillStyle = `rgba(${col},${a})`; c.fillText(s, x, y); c.restore();
 }
 function glow(c, x, y, r, rgb, a) {
   if (a <= 0.001) return;
@@ -36,7 +42,7 @@ function vignette(c, k = 0.75) {
 }
 // Hạt phim: một tấm nhiễu vẽ sẵn, mỗi khung dịch một chút (rẻ hơn vẽ từng hạt).
 const [grainC, grainX] = layer(256, 256);
-(() => { const d = grainX.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = Math.random() < 0.5 ? 10 : 0; } grainX.putImageData(d, 0, 0); })();
+function hatPhim() { const d = grainX.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = Math.random() < 0.5 ? 10 : 0; } grainX.putImageData(d, 0, 0); } hatPhim();
 let grainPat = null;
 function grain(c, a = 0.6) {
   if (!grainPat) grainPat = c.createPattern(grainC, 'repeat');
@@ -54,6 +60,10 @@ function darkness(c, alpha, lights, tint = '4,8,20') {
   x.globalCompositeOperation = 'destination-out';
   for (const L of lights) {
     if (!L || L.a <= 0) continue;
+    if (L.m) { // m: mép tan mềm hẳn, không thấy vòng tròn; tấm mẫu tính từng điểm nên không lộ ô lưới
+      if (!DK.m) { const n = 128, [cv, y] = layer(n, n), I = y.createImageData(n, n); for (let j = 0, k = 3; j < n; j++) for (let i = 0; i < n; i++, k += 4) { const d = Math.min(1, ((i - 63.5) ** 2 + (j - 63.5) ** 2) / 4032); I.data[k] = Math.round(255 * (1 - d) * (1 - d)); } y.putImageData(I, 0, 0); DK.m = cv; }
+      x.globalAlpha = Math.min(1, L.a); x.drawImage(DK.m, (L.x - L.r) * s, (L.y - L.r * (L.e || 1)) * s, L.r * 2 * s, L.r * 2 * (L.e || 1) * s); x.globalAlpha = 1; continue;
+    }
     const gr = x.createRadialGradient(L.x * s, L.y * s, 0, L.x * s, L.y * s, L.r * s);
     gr.addColorStop(0, `rgba(0,0,0,${L.a})`); gr.addColorStop(0.5, `rgba(0,0,0,${L.a * 0.55})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
     x.fillStyle = gr; x.fillRect((L.x - L.r) * s, (L.y - L.r) * s, L.r * 2 * s, L.r * 2 * s);
@@ -152,26 +162,31 @@ function drawSub(c, now) {
   if (!cur) return;
   const a = clamp((now - cur.t0) / 600, 0, 1) * clamp((cur.t1 + 700 - now) / 700, 0, 1);
   c.save(); c.shadowColor = 'rgba(0,0,0,.85)'; c.shadowBlur = 14;
-  text(c, cur.s, W / 2, 750, 32, 0.92 * a); c.restore();
+  const bot = typeof keView === 'function' ? keView().bot : H, tren = typeof KE !== 'undefined' && KE.tren; // lời kể đang hiện ở chân trang thì câu này đứng ngay phía trên, không đè lên nhau
+  text(c, cur.s, W / 2, tren ? tren - 26 : Math.min(750, bot - 50), 32, 0.95 * a, 'center', tren ? '255,216,150' : undefined); c.restore();
 }
 const HINT = { list: [], at: 0, tier: 0, off: true };
-function hints(list, first = 14) { HINT.list = list; HINT.tier = 0; HINT.first = first; HINT.off = false; HINT.at = performance.now() / 1000; }
+function hints(list, first = 14) { HINT.list = list; HINT.y = null; HINT.fs = 0; HINT.vien = 0; HINT.tier = 0; HINT.first = first; HINT.off = false; HINT.at = performance.now() / 1000; }
 function nudge() { HINT.at = performance.now() / 1000; }
 function hintsOff() { HINT.off = true; }
 function drawHint(c, now) {
-  if (HINT.off || !HINT.list.length) return;
+  const dt = clamp(now - (HINT.luc || now), 0, 200); HINT.luc = now; if (HINT.off || !HINT.list.length) return;
+  const ban = typeof KE !== 'undefined' && (KE.dang && !KE.dang.cho || KE.mo > 0.05); HINT.mo = clamp((HINT.mo ?? 1) + (ban ? -dt : dt) / 350, 0, 1); if (ban) HINT.at += dt / 1000; // đang kể thì gợi ý nhường chỗ, kể xong mới đếm tiếp (lời kể đang ngưng để chờ người chơi thì gợi ý phải hiện)
+  if (HINT.mo <= 0) return;
   const idle = now / 1000 - HINT.at, steps = [HINT.first, HINT.first + 16, HINT.first + 34];
   let i = -1; for (let k = 0; k < steps.length; k++) if (idle > steps[k]) i = k;
   if (i < 0) return;
   i = Math.min(i, HINT.list.length - 1);
-  const a = 0.62 * clamp((idle - steps[i]) / 1.2, 0, 1);
-  c.save(); c.shadowColor = 'rgba(0,0,0,.9)'; c.shadowBlur = 12; text(c, HINT.list[i], W / 2, 196, 26, a, 'center', '255,232,196'); c.restore();
+  const a = 0.62 * clamp((idle - steps[i]) / 1.2, 0, 1) * HINT.mo;
+  if (HINT.vien) { c.save(); c.globalAlpha = Math.min(1, a * 1.6); c.font = `${HINT.fs}px ${HAND}`; c.textAlign = 'center'; c.lineJoin = 'round'; c.strokeStyle = 'rgba(28,12,48,.86)'; c.lineWidth = HINT.fs * 0.26; c.strokeText(HINT.list[i], W / 2, HINT.y ? HINT.y() : 196); c.fillStyle = '#fff0cf'; c.fillText(HINT.list[i], W / 2, HINT.y ? HINT.y() : 196); c.restore(); c.textAlign = 'left'; return; }
+  c.save(); c.shadowColor = 'rgba(0,0,0,.9)'; c.shadowBlur = 12; text(c, HINT.list[i], W / 2, HINT.y ? HINT.y() : 196, HINT.fs || 26, HINT.fs ? a * 1.45 : a, 'center', '255,232,196'); c.restore(); // y, fs: màn nào cần chỗ khác thì đặt sau khi gọi hints
 }
 
 // ================= Âm thanh =================
 let ac = null, master = null, verb = null, noiseBuf = null;
 function audioStart() {
   if (ac) return;
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* máy không hỗ trợ */ } // iPhone gạt nút im lặng vẫn nghe được giọng kể và nhạc
   const A = window.AudioContext || window.webkitAudioContext; ac = new A();
   master = ac.createGain(); master.gain.value = 0.9;
   const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3;
@@ -221,17 +236,28 @@ function playMelody(t0, voice, opts = {}) {
 
 // ================= Cảnh + chuyển cảnh =================
 const SC = {}; const V = { cur: null, prev: null, k: 1, ms: 900 };
-function go(name, ms = 900) { if (V.cur === name) return; V.prev = V.cur; V.cur = name; V.k = 0; V.ms = ms; const s = SC[name]; if (s && s.enter) s.enter(); }
+function go(name, ms = 900) { if (V.cur === name) return; V.prev = V.cur; V.cur = name; V.k = 0; V.ms = ms; const n = performance.now(); SUB.list = SUB.list.filter((x) => x.t0 <= n); for (const x of SUB.list) x.t1 = Math.min(x.t1, n); HINT.off = true; if (typeof keSang === 'function') keSang(name); /* lời và gợi ý của cảnh cũ không theo sang cảnh mới */ const s = SC[name]; if (s && s.enter) s.enter(); }
+const LECHY = { chuong: 0.86, ny: 0.34, gruber: 0.4 }; // màn điện thoại dẹt cắt mất trên dưới: cảnh nào người đứng sát đất thì cho nhìn thấp xuống
+let CANHVE = null; // cảnh đang được vẽ (lúc chuyển cảnh thì còn là cảnh cũ)
 const OVER = []; // vẽ đè (phụ đề, gợi ý…)
 let last = performance.now();
+// giờ của khung hình có lúc sớm hơn giờ của việc vừa xảy ra vài phần nghìn giây, bán kính tính ra âm là máy vẽ báo lỗi, mất cả khung: coi như 0
+{ const P = CanvasRenderingContext2D.prototype, a0 = P.arc, e0 = P.ellipse, r0 = P.createRadialGradient, k = (r) => (r > 0 ? r : 0);
+  P.arc = function (x, y, r, a, b, n) { return a0.call(this, x, y, k(r), a, b, !!n); };
+  P.ellipse = function (x, y, rx, ry, q, a, b, n) { return e0.call(this, x, y, k(rx), k(ry), q, a, b, !!n); };
+  P.createRadialGradient = function (x, y, r, X, Y, R1) { return r0.call(this, x, y, k(r), X, Y, k(R1)); }; }
+const DUNGHINH = { den: 0, xoa: 0 }; addEventListener('resize', () => { DUNGHINH.xoa = 1; }); // cú đánh trúng: giữ nguyên hình một thoáng
 function frame(now) {
+  requestAnimationFrame(frame); // hẹn khung sau trước đã: lỡ một khung lỗi thì cảnh vẫn chạy tiếp
+  if (now < DUNGHINH.den && DUNGHINH.w === cv.width && DUNGHINH.h === cv.height && !DUNGHINH.xoa) { last = now; return; } DUNGHINH.w = cv.width; DUNGHINH.h = cv.height; DUNGHINH.xoa = 0;
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height);
   if (V.k < 1) V.k = Math.min(1, V.k + dt / (V.ms / 1000));
+  if (tayCho) { if (tayCho !== V.cur || !downP) tayCho = null; else if (V.k > 0.55) { tayCho = null; SC[V.cur].down(tayP || downP); } }
   const k = ease(V.k);
   // chuyển cảnh qua màu đen: nửa đầu tắt cảnh cũ, nửa sau mở cảnh mới
-  if (V.prev && k < 0.5 && SC[V.prev]) { setT(g); g.globalAlpha = 1 - k * 2; SC[V.prev].draw(g, now, dt); }
-  else if (V.cur && SC[V.cur]) { setT(g); g.globalAlpha = V.prev ? clamp(k * 2 - 1, 0, 1) : 1; SC[V.cur].draw(g, now, dt); }
+  // cảnh luôn vẽ đặc rồi mới phủ đen lên trên: vẽ từng lớp trong suốt thì lớp dưới (bìa đỏ, nền) hiện xuyên qua lớp trên
+  const cu = V.prev && k < 0.5 && SC[V.prev]; CANHVE = cu ? V.prev : V.cur; OY = (innerHeight - H * S) * (LECHY[CANHVE] ?? 0.5); if (CANHVE && SC[CANHVE]) { setT(g); g.globalAlpha = 1; SC[CANHVE].draw(g, now, dt); const toi = V.prev ? (cu ? k * 2 : 1 - clamp(k * 2 - 1, 0, 1)) : 0; if (toi > 0) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = toi; g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height); } } CANHVE = V.cur;
   g.globalAlpha = 1; setT(g);
   for (const f of OVER) f(g, now, dt);
   drawHint(g, now); drawSub(g, now);
@@ -240,31 +266,30 @@ function frame(now) {
     g.textAlign = 'center'; g.fillStyle = 'rgba(240,234,222,.88)'; g.font = `26px ${HAND}`; g.fillText('Xoay ngang điện thoại nhé', innerWidth / 2, innerHeight / 2 - 6);
     g.fillStyle = 'rgba(240,234,222,.45)'; g.font = `18px ${HAND}`; g.fillText('đêm nay được vẽ cho màn hình nằm ngang', innerWidth / 2, innerHeight / 2 + 26); g.textAlign = 'left';
   }
-  requestAnimationFrame(frame);
 }
 
 // ================= Chạm =================
 const toD = (e) => [(e.clientX - OX) / S, (e.clientY - OY) / S];
-let downP = null, moved = false, START = null;
+let downP = null, moved = false, START = null, tayCho = null, tayP = null; // tayCho: ngón tay đặt xuống lúc cảnh còn đang mờ dần vào; giữ nguyên tay thì cảnh hiện rõ là nhận luôn
 cv.addEventListener('pointerdown', (e) => {
   if (TOUCH && isPortrait()) return;
-  const p = toD(e); downP = p; moved = false; nudge();
+  const p = toD(e); downP = tayP = p; moved = false; tayCho = null; nudge();
   if (!ac) { audioStart(); if (START) START(); return; }
-  const s = SC[V.cur]; if (s && s.down && V.k > 0.6) s.down(p);
+  const s = SC[V.cur]; if (s && s.down) { if (V.k > 0.55) s.down(p); else tayCho = V.cur; }
 });
-cv.addEventListener('pointermove', (e) => { const p = toD(e); if (downP && dist(p, downP) > 14) moved = true; const s = SC[V.cur]; if (s && s.move) s.move(p, e.buttons || (downP ? 1 : 0)); });
+cv.addEventListener('pointermove', (e) => { const p = toD(e); tayP = p; if (downP && dist(p, downP) > Math.max(14, 20 / S)) moved = true; const s = SC[V.cur]; if (s && s.move) s.move(p, e.buttons || (downP ? 1 : 0)); });
 addEventListener('pointerup', (e) => {
-  const p = toD(e), was = downP; downP = null; if (TOUCH && isPortrait()) return;
+  const p = toD(e), was = downP; downP = null; tayCho = null; if (TOUCH && isPortrait()) return;
   const s = SC[V.cur]; if (s && s.up && s.up(p, moved)) return;
-  if (!was || moved || V.k < 0.7) return;
+  if (!was || moved || V.k < 0.55) return;
   if (s && s.tap) s.tap(p);
 });
-addEventListener('pointercancel', () => { downP = null; const s = SC[V.cur]; if (s && s.up) s.up(null, true); });
+addEventListener('pointercancel', () => { downP = null; tayCho = null; const s = SC[V.cur]; if (s && s.up) s.up(null, true); });
 function fit() {
   dpr = Math.min(1.75, devicePixelRatio || 1);
   cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr);
   S = Math.max(innerWidth / W, innerHeight / H); OX = (innerWidth - W * S) / 2; OY = (innerHeight - H * S) / 2;
-  for (const k in SC) if (SC[k].bake) SC[k].bake();
+  for (const k in SC) if (SC[k].bake && (k === V.cur || !V.cur)) SC[k].bake();
 }
 let relayT = [], lastWH = '';
 function refit() { const k = innerWidth + 'x' + innerHeight + 'x' + (devicePixelRatio || 1); if (k === lastWH) return; lastWH = k; fit(); }
@@ -273,6 +298,14 @@ addEventListener('resize', relayout); addEventListener('orientationchange', rela
 if (window.visualViewport) visualViewport.addEventListener('resize', relayout);
 const TOUCH = matchMedia('(pointer: coarse)').matches;
 function isPortrait() { const so = window.screen.orientation, o = so && so.type; if (o && o.startsWith('landscape')) return false; if (matchMedia('(orientation: landscape)').matches) return false; return innerHeight > innerWidth; }
+// Giữ màn hình sáng khi đang xem: có đoạn phim dài hơn một phút không cần chạm, điện thoại hay tự tắt màn. Để yên quá sáu phút thì thôi giữ, đỡ hao pin.
+const MAN = { khoa: null, xin: 0, cham: 0 };
+function giuMan() {
+  MAN.cham = Date.now(); if (MAN.khoa || MAN.xin || !navigator.wakeLock || document.hidden) return; MAN.xin = 1;
+  navigator.wakeLock.request('screen').then((k) => { MAN.khoa = k; MAN.xin = 0; k.addEventListener('release', () => { MAN.khoa = null; }); }).catch(() => { MAN.xin = 0; });
+}
+addEventListener('pointerup', giuMan); document.addEventListener('visibilitychange', () => { if (!document.hidden && MAN.cham) giuMan(); });
+setInterval(() => { if (MAN.khoa && Date.now() - MAN.cham > 360000) MAN.khoa.release().catch(() => {}); }, 30000);
 for (const ev of ['gesturestart', 'gesturechange', 'gestureend', 'dblclick']) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
 addEventListener('load', () => { refit(); requestAnimationFrame(frame); });
 
@@ -281,3 +314,13 @@ const LUU = {
   get() { try { return JSON.parse(localStorage.getItem('lpn:demdai') || '{}'); } catch (e) { return {}; } },
   set(k, v) { const d = this.get(); d[k] = v; try { localStorage.setItem('lpn:demdai', JSON.stringify(d)); } catch (e) { /* bỏ qua */ } },
 };
+
+// ================= Tải hình =================
+// Điện thoại hụt bộ nhớ có lúc báo "tải xong" mà tấm hình rỗng: soi thử một lần, rỗng hay đứt mạng thì tải lại, tấm cũ vẫn dùng tạm.
+let SOI_HINH = null;
+function hinhCo(im) { if (!im || !im.naturalWidth) return false; if (!SOI_HINH) { const k = document.createElement('canvas'); k.width = k.height = 40; SOI_HINH = k.getContext('2d', { willReadFrequently: true }); } const x = SOI_HINH; try { x.clearRect(0, 0, 40, 40); x.drawImage(im, 0, 0, 40, 40); const d = x.getImageData(0, 0, 40, 40).data; for (let i = 3; i < d.length; i += 4) if (d[i]) return true; } catch (e) { return true; } return false; }
+function taiHinh(src, xong, con, lan = 0) { // con(): còn cần tấm này không
+  const im = new Image(), lai = () => { im.onload = im.onerror = null; if (con()) setTimeout(() => { if (con()) taiHinh(src, xong, con, lan + 1); }, Math.min(4000, 300 * (lan + 1))); };
+  const soi = () => { if (!con()) return; if (hinhCo(im) || (im.naturalWidth && lan >= 5)) xong(im); else lai(); };
+  im.decoding = 'async'; im.onload = () => { im.onload = null; im.decode ? im.decode().then(soi, soi) : soi(); }; im.onerror = lai; im.src = src + (lan ? '&l=' + lan : ''); return im;
+}
