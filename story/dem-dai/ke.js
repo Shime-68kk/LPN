@@ -116,7 +116,7 @@ const nhuongKe = (tieng, s) => nhuong(tieng ? KE_NHAC[V.cur] || KE_MO : 0.85, s)
 function keLoad(ids) {
   if (!ac) return;
   ids.forEach((id) => {
-    if (KE.buf[id] !== undefined) return; KE.buf[id] = 'dang';
+    if (KE.buf[id] !== undefined) return; if (KE.nhip['M0-01'] && !KE.nhip[id]) { KE.buf[id] = null; return; } KE.buf[id] = 'dang'; // câu chỉ có chữ, không có tiếng
     fetch('am/ke2/' + id + '.mp3?v=1').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((b) => ac.decodeAudioData(b)).then((x) => { KE.buf[id] = x; }).catch(() => { KE.buf[id] = null; });
   });
 }
