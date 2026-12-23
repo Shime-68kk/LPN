@@ -45,8 +45,8 @@ veKhung8 = function (c, T, now) {
   if (k < 1) { const m = LOP9.l8khung.m; c.drawImage(khungToi18(), ...m); } if (k > 0) { const a0 = c.globalAlpha; c.globalAlpha = a0 * k; lop9(c, 'l8khung'); c.globalAlpha = a0; }
   c.restore();
 };
-veKhung9 = function (c, x, y, s, now, o = {}) {
-  if (!lopCo('l8khung9', 'l8khan')) return cu18.khung9(c, x, y, s, now, o); const w = 600, h = 370, a = o.hien ?? 1; if (a <= 0) return; c.save(); c.globalAlpha *= a; c.translate(x, y); c.scale(s, s); c.fillStyle = 'rgba(14,5,30,.22)'; for (const d of [22, 15, 9]) c.fillRect(-w / 2 + d - 4, -h / 2 + d, w - 4, h - 2);
+veKhung9 = function (c, x, y, s, now, o = {}) { // tấm vải phủ chỉ cần lúc còn che khung (đại sảnh); ở bữa tiệc mà đợi nó thì khung rơi về nét cũ một thoáng
+  if (!lopCo('l8khung9', ...(o.mo < 1 ? ['l8khan'] : []))) return cu18.khung9(c, x, y, s, now, o); const w = 600, h = 370, a = o.hien ?? 1; if (a <= 0) return; c.save(); c.globalAlpha *= a; c.translate(x, y); c.scale(s, s); c.fillStyle = 'rgba(14,5,30,.22)'; for (const d of [22, 15, 9]) c.fillRect(-w / 2 + d - 4, -h / 2 + d, w - 4, h - 2);
   const iw = w - 64, ih = h - 64; c.save(); c.beginPath(); c.rect(-iw / 2, -ih / 2, iw, ih); c.clip(); const g = c.createRadialGradient(-60, -50, 20, 0, 0, 330); g.addColorStop(0, '#fff7e4'); g.addColorStop(1, '#ddcaa8'); c.fillStyle = g; c.fillRect(-iw / 2, -ih / 2, iw, ih); if (o.trong) o.trong(c, iw, ih); { const q = c.createLinearGradient(0, -ih / 2, 0, -ih / 2 + 26); q.addColorStop(0, 'rgba(12,4,26,.42)'); q.addColorStop(1, 'rgba(12,4,26,0)'); c.fillStyle = q; c.fillRect(-iw / 2, -ih / 2, iw, 26); } c.restore(); lop9(c, 'l8khung9');
   if (o.mo !== undefined && o.mo < 1) { const m = ease(o.mo), a0 = c.globalAlpha; c.globalAlpha = a0 * (1 - smooth(0.82, 1, o.mo)); c.save(); c.translate(26 * Math.sin(m * 3.1), 6 + m * 330); c.rotate(0.05 * Math.sin(m * 3.14)); c.scale(1 + 0.05 * m, 1 - 0.72 * m); lop9(c, 'l8khan'); c.restore(); c.globalAlpha = a0; }
   c.restore();

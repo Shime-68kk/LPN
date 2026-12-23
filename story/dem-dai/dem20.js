@@ -6,15 +6,24 @@ const CAN20 = {}; // cảnh cần những lớp nào: { nhom: [[lớp...], hàm 
 const co20 = (n) => !!D20.xong[n];
 function xin20(n) { if (D20.nap[n] || !CAN20[n]) return; D20.nap[n] = 1; CAN20[n][0].forEach(lopNap); }
 const NHOM20 = { trang2: ['sach'], het2: ['sach'], sach2: ['sach'], het3: ['sach'], trang4: ['sach'], het4: ['sach'], trang5: ['sach'], het5: ['sach'], trang6: ['sach'], het6: ['sach'], trang7: ['sach'], het7: ['sach'], trang8: ['sach'], het8: ['sach'], ket: ['sach'], sapmo: ['sach'], mo: ['d1', 'sach'], sach: ['d1', 'sach'], gac: ['d1'], yule: ['d1', 'sach'], het1: ['d1', 'sach'] }; // vào cảnh nào thì xin nhóm hình nào (kèm nhóm của cảnh kế)
-OVER.push(() => { (NHOM20[V.cur] || []).forEach(xin20); for (const n in CAN20) if (D20.nap[n] && !D20.xong[n] && lopCo(...CAN20[n][0])) { D20.xong[n] = 1; if (CAN20[n][1]) CAN20[n][1](); } });
+// hình của chính cảnh đang (hoặc sắp) vào thì xin trước, đủ rồi mới xin tới hình của cảnh kế: mạng yếu cũng không phải đợi thứ chưa dùng tới
+OVER.push(() => { const ten = V.sap ? V.sap.name : V.cur === 'mo' ? dich20() : V.cur, N = NHOM20[ten] || []; N.filter((g) => rieng20(ten, g)).forEach(xin20); if (NAP9[ten] && V.cur === 'mo' && DON20 === 'mo') NAP9[ten]().forEach(lopNap); if (!thieu20(ten)) N.forEach(xin20); for (const n in CAN20) if (D20.nap[n] && !D20.xong[n] && lopCo(...CAN20[n][0])) { D20.xong[n] = 1; if (CAN20[n][1]) CAN20[n][1](); } });
 // Dọn hình của những đêm đã qua: chỉ giữ nhóm cảnh này cần (và cảnh kế). Trước đây chơi tới đêm bốn là điện thoại phải ôm hình của cả bốn đêm.
 let DON20 = null; const NEN20 = { d1: () => { BG = null; }, d2: () => { BG2 = null; }, d3: () => { BG3 = null; }, d4: () => { BG4 = null; }, d5: () => { BG5 = null; }, d6: () => { BG6 = null; }, d7: () => { BG7 = null; }, d8: () => { BG8 = null; } };
 OVER.push(() => {
-  if (DON20 === V.cur || V.k < 1 || !NHOM20[V.cur]) return; DON20 = V.cur; const giu = new Set(NHOM20[V.cur]), lop = new Set(); giu.forEach((n) => (CAN20[n] || [[]])[0].forEach((l) => lop.add(l)));
+  if (DON20 === V.cur || V.k < 1 || !NHOM20[V.cur]) return; DON20 = V.cur; const giu = new Set(V.cur === 'mo' ? [...NHOM20.mo, ...(NHOM20[dich20()] || [])] : NHOM20[V.cur]), lop = new Set(); giu.forEach((n) => (CAN20[n] || [[]])[0].forEach((l) => lop.add(l)));
   for (const n in CAN20) if (!giu.has(n) && (D20.nap[n] || D20.xong[n])) { D20.nap[n] = D20.xong[n] = 0; if (NEN20[n]) NEN20[n](); }
   for (const t in LOP9) if (!lop.has(t)) lopBo(t);
 });
 OVER.push(() => { if (V.cur === 'cho2338' && V.k >= 1 && performance.now() - (M9.t20 || (M9.t20 = performance.now())) > 5000) ['sach', 'tr-het7'].forEach(xin20); else if (V.cur !== 'cho2338') M9.t20 = 0; }); // cảnh kế là trang cuối của cuốn sách: xin sách từ trước
+// cảnh này còn thiếu hình của chính nó không? (trang sách: cuốn sách + tranh của trang; cảnh khác: các nhóm của nó, không tính sách và tranh dành cho trang kế)
+const laTrang20 = (n) => /^(sach2?|trang\d|het[2-8]|ket|sapmo)$/.test(n);
+const RIENG20 = { gac: ['d1'], yule: ['d1'], het1: ['d1'], gac2: ['d2', 'd1'], sa: ['d2'], bl: ['d3', 'd2'], chuong: ['d3', 'd2'], myra: ['d4', 'd1'], rung: ['d5', 'd1'], nha: ['d5', 'd1'], lang: ['d6', 'd1'], nhatho: ['d6'], gruber: ['d6'], hat: ['d6'], london: ['d7', 'd1'], bay: ['d7'], ny: ['d7', 'd1'], hao: ['d8', 'd1'] };
+const rieng20 = (n, g) => (RIENG20[n] ? RIENG20[n].includes(g) : laTrang20(n) && (g === 'sach' || g === 'tr-' + n || (n === 'ket' && g === 'tr-het7'))), thieu20 = (n) => !!NHOM20[n] && NHOM20[n].some((g) => rieng20(n, g) && !D20.xong[g]);
+// màn mở đầu: chạm một cái là vào cảnh nào (link có ?vao=, hoặc cảnh đang đọc dở)? biết trước để tải hình trong lúc người ta còn chưa chạm
+let DICH20 = null; const dich20 = () => { if (DICH20) return DICH20; const q = new URLSearchParams(location.search), L = LUU.get(), v = q.get('vao'); return (DICH20 = v && SC[v] ? v : q.get('dem') === '1' || !L.o || !SC[L.o] ? 'sach' : L.o); };
+const NAP9 = { cho2338: () => C9, chuong9: () => C9, pho9: () => P11, khep9: () => L12, kho9: () => L14, trang9: () => L15, dua9: () => L16A, giai9: () => L17, lau9: () => L18, vutru9: () => LV19, traidat9: () => LB19, tiec9: () => LT19 };
+
 const veLop20 = (g9, ...t) => t.forEach((x) => lop9(g9, x, 0, 0));
 const mem20 = (c, x, y, r, rgb, a, ry = 1) => { if (a <= 0 || r <= 0) return; c.save(); c.globalCompositeOperation = 'lighter'; c.translate(x, y); c.scale(1, ry); const q = c.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, `rgba(${rgb},${a})`); q.addColorStop(0.35, `rgba(${rgb},${a * 0.42})`); q.addColorStop(0.7, `rgba(${rgb},${a * 0.1})`); q.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = q; c.fillRect(-r, -r, r * 2, r * 2); c.restore(); }; // quầng sáng tan mềm
 
@@ -228,7 +237,7 @@ const TR20 = ['trang2', 'het2', 'het3', 'trang4', 'het4', 'trang5', 'het5', 'tra
 TR20.forEach((n, i) => { const l = 'tr-' + n; NEN9[l] = { m: [868, 150, 394, 500], v: 5 }; CAN20[l] = [[l], () => {}]; for (const m of [n, TR20[i - 1]]) if (m && NHOM20[m] && !NHOM20[m].includes(l)) NHOM20[m].push(l); });
 const SANG20 = { trang2: [[1131, 566, 26]], trang4: [[1034, 512, 90]], het4: [[1067, 440, 90]], trang5: [[980, 600, 34]], trang6: [[1070, 535, 60]], het6: [[1004, 445, 90]], trang7: [[1135, 390, 60], [1015, 360, 60], [960, 360, 50]], het7: [[1140, 330, 120]], het8: [[930, 482, 44], [1090, 482, 44], [1238, 482, 44]], het5: [[1158, 300, 26], [1068, 350, 26], [1172, 420, 26]] };
 function tranh20(c, n, t, now) { // tranh hiện dần như màu ngấm vào giấy; đèn trong tranh vẫn thở
-  const l = 'tr-' + n; if (!co20(l) || !co20('sach')) return false; const k = smooth(0.6, 3.4, t); if (k <= 0) return true; const thap = n === 'het4' || n === 'het6' ? 0.92 : 1, dx = 1065 * (1 - thap), dy = 650 * (1 - thap); c.save(); c.translate(dx, dy); c.scale(thap, thap);
+  const l = 'tr-' + n; if (!co20(l) || !co20('sach')) { if (t < 7) { CHO20[n] = now; return true; } return false; } const k = smooth(0.6, 3.4, Math.min(t, (now - (CHO20[n] || -1e9)) / 1000 + 0.6)); if (k <= 0) return true; const thap = n === 'het4' || n === 'het6' ? 0.92 : 1, dx = 1065 * (1 - thap), dy = 650 * (1 - thap); c.save(); c.translate(dx, dy); c.scale(thap, thap);
   c.save(); c.globalAlpha *= 0.3 * k; paint(c, [[872, 156], [1268, 156], [1268, 657], [872, 657]], '#3a1c14'); c.restore(); c.save(); c.globalAlpha *= k; lop9(c, l); c.restore(); c.save(); c.beginPath(); c.rect(882, 164, 366, 472); c.clip();
   (SANG20[n] || []).forEach(([x, y, r], i) => mem20(c, x, y, r * (1 + 0.06 * Math.sin(now * 0.004 + i * 2)), '255,190,110', (0.26 + 0.07 * Math.sin(now * 0.007 + i * 3)) * k));
   if (n === 'trang5' || n === 'trang6' || n === 'trang7') { const g = smooth(2.4, 3.6, t), x = [1190, 990, 1206][+n[5] - 5], y = [588, 590, 578][+n[5] - 5], s = 0.42; if (g > 0) { c.globalAlpha *= g; drawGac(c, x, y, s, { look: -1, litSide: -1 }); mem20(c, x - 8, y - 30, 70, '255,150,200', 0.4); drawTuft(c, x - 4, y - 134 * s - 2, s, smooth(4.6, 4.9, t) * (1 - smooth(5.7, 6.1, t))); } }
@@ -237,7 +246,7 @@ function tranh20(c, n, t, now) { // tranh hiện dần như màu ngấm vào gi�
   if (n === 'het3') { c.save(); c.globalAlpha *= k; drawLantern(c, 1144, 282, 0.62, '255,170,205', 1); c.restore(); } // đèn của bé hồng để lại
   if (n === 'trang8') mem20(c, 1104, 309, 54, '255,130,190', 0.7 * smooth(3, 4.4, t) * (0.9 + 0.1 * Math.sin(now * 0.003))); c.restore(); c.restore(); return true;
 }
-NHOM20.ket.push('tr-het7');
+const CHO20 = {}; NHOM20.ket.push('tr-het7'); NHOM20.het1.push('tr-trang2'); for (const n of ['nhatho', 'gruber', 'bay']) NHOM20[n].push('d1'); // giữa hai cảnh có người gác đèn: giữ hình của người ấy, khỏi tải lại
 function trangCuoi20(c, now) { // trang cuối: ô cửa sáng đèn, hai bé đứng cạnh nhau trên bậu, chung một ngọn đèn hồng
   if (!co20('tr-het7') || !co20('sach')) return false; c.save(); paint(c, [[872, 156], [1268, 156], [1268, 657], [872, 657]], 'rgba(58,28,20,.3)'); lop9(c, 'tr-het7'); c.beginPath(); c.rect(884, 166, 362, 468); c.clip();
   mem20(c, 1000, 400, 210, '255,200,120', 0.24 + 0.04 * Math.sin(now * 0.003)); drawEm(c, 976, 522, 0.86, { look: 0.8, lit: 0.6, bieu: 'cuoi' }); anhDen(c, 1092, 522, 0.86, -1, { look: -0.8, bieu: 'cuoi' }); mem20(c, 1040, 505, 120, '255,110,170', 0.22);

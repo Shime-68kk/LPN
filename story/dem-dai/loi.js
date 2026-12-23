@@ -236,7 +236,16 @@ function playMelody(t0, voice, opts = {}) {
 
 // ================= Cảnh + chuyển cảnh =================
 const SC = {}; const V = { cur: null, prev: null, k: 1, ms: 900 };
-function go(name, ms = 900) { if (V.cur === name) return; V.prev = V.cur; V.cur = name; V.k = 0; V.ms = ms; const n = performance.now(); SUB.list = SUB.list.filter((x) => x.t0 <= n); for (const x of SUB.list) x.t1 = Math.min(x.t1, n); HINT.off = true; if (typeof keSang === 'function') keSang(name); /* lời và gợi ý của cảnh cũ không theo sang cảnh mới */ const s = SC[name]; if (s && s.enter) s.enter(); }
+// Các cảnh của trang thứ chín dùng chung máy quay, diễn viên và kho hình; vào cảnh mới là những thứ ấy bị đặt lại ngay. Nếu đổi liền tay thì cảnh cũ (còn đang mờ dần)
+// giật về bản vẽ cũ, hoặc bật ngược về lúc chưa phóng to, chừng nửa giây. Nên với các cảnh này: cảnh cũ diễn tiếp cho tới khi tối hẳn rồi mới đổi (V.sap: cảnh sắp vào).
+const TOI_HAN = /^(cho2338|chuong9|pho9|khep9|kho9|trang9|dua9|giai9|lau9|vutru9|traidat9|tiec9)$/;
+function thoiLoi() { const n = performance.now(); SUB.list = SUB.list.filter((x) => x.t0 <= n); for (const x of SUB.list) x.t1 = Math.min(x.t1, n); HINT.off = true; } // lời và gợi ý của cảnh cũ không theo sang cảnh mới
+function go(name, ms = 900) {
+  if (V.cur === name || (V.sap && V.sap.name === name)) return; V.sap = null;
+  if ((TOI_HAN.test(name) || V.cur === 'mo') && V.cur && SC[V.cur] && V.k > 0.55) { thoiLoi(); V.sap = { name, ms, t0: performance.now(), dai: Math.min(800, ms * 0.5) }; return; }
+  doiCanh(name, ms, 0);
+}
+function doiCanh(name, ms, k0) { V.prev = V.cur; V.cur = name; V.k = k0; V.ms = ms; V.choH = 0; thoiLoi(); if (typeof keSang === 'function') keSang(name); const s = SC[name]; if (s && s.enter) s.enter(); }
 const LECHY = { chuong: 0.86, ny: 0.34, gruber: 0.4 }; // màn điện thoại dẹt cắt mất trên dưới: cảnh nào người đứng sát đất thì cho nhìn thấp xuống
 let CANHVE = null; // cảnh đang được vẽ (lúc chuyển cảnh thì còn là cảnh cũ)
 const OVER = []; // vẽ đè (phụ đề, gợi ý…)
@@ -252,13 +261,16 @@ function frame(now) {
   if (now < DUNGHINH.den && DUNGHINH.w === cv.width && DUNGHINH.h === cv.height && !DUNGHINH.xoa) { last = now; return; } DUNGHINH.w = cv.width; DUNGHINH.h = cv.height; DUNGHINH.xoa = 0;
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height);
-  if (V.k < 1) V.k = Math.min(1, V.k + dt / (V.ms / 1000));
-  if (tayCho) { if (tayCho !== V.cur || !downP) tayCho = null; else if (V.k > 0.55) { tayCho = null; SC[V.cur].down(tayP || downP); } }
+  if (V.sap && now - V.sap.t0 >= V.sap.dai && !(V.cur === 'mo' && now - V.sap.t0 < 12000 && typeof thieu20 === 'function' && thieu20(V.sap.name))) { const q = V.sap; V.sap = null; doiCanh(q.name, q.ms, 0.5); } // tối hẳn rồi (và vừa mở sách thì đợi hình về đủ): đổi cảnh, mở sáng dần
+  if (V.k < 1) { const k1 = Math.min(1, V.k + dt / (V.ms / 1000)), doi = V.k <= 0.5 && k1 > 0.5 && typeof thieu20 === 'function' && thieu20(V.cur); // hình cảnh mới chưa về đủ: giữ màn tối (tối đa 6 giây), đừng để nét vẽ cũ ló ra
+    if (doi && !V.choH) V.choH = now; V.k = doi && now - V.choH < 6000 ? 0.5 : k1; }
+  if (tayCho) { if (tayCho !== (V.sap ? V.sap.name : V.cur) || !downP) tayCho = null; else if (!V.sap && V.k > 0.55) { tayCho = null; SC[V.cur].down(tayP || downP); } }
   const k = ease(V.k);
   // chuyển cảnh qua màu đen: nửa đầu tắt cảnh cũ, nửa sau mở cảnh mới
   // cảnh luôn vẽ đặc rồi mới phủ đen lên trên: vẽ từng lớp trong suốt thì lớp dưới (bìa đỏ, nền) hiện xuyên qua lớp trên
-  const cu = V.prev && k < 0.5 && SC[V.prev]; CANHVE = cu ? V.prev : V.cur; OY = (innerHeight - H * S) * (LECHY[CANHVE] ?? 0.5); if (CANHVE && SC[CANHVE]) { setT(g); g.globalAlpha = 1; SC[CANHVE].draw(g, now, dt); const toi = V.prev ? (cu ? k * 2 : 1 - clamp(k * 2 - 1, 0, 1)) : 0; if (toi > 0) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = toi; g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height); } } CANHVE = V.cur;
+  const cu = V.prev && k < 0.5 && SC[V.prev]; CANHVE = cu ? V.prev : V.cur; OY = (innerHeight - H * S) * (LECHY[CANHVE] ?? 0.5); if (CANHVE && SC[CANHVE]) { setT(g); g.globalAlpha = 1; SC[CANHVE].draw(g, now, dt); const toi = Math.max(V.sap ? 2 * ease(clamp((now - V.sap.t0) / V.sap.dai, 0, 1) / 2) : 0, V.prev ? (cu ? k * 2 : 1 - clamp(k * 2 - 1, 0, 1)) : 0); if (toi > 0) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = toi; g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height); } } CANHVE = V.cur;
   g.globalAlpha = 1; setT(g);
+  { const cho = V.sap ? now - V.sap.t0 - V.sap.dai : V.k <= 0.5 && V.choH ? now - V.choH : 0; if (cho > 500) { const a = Math.min(1, (cho - 500) / 900) * (0.62 + 0.38 * Math.sin(now * 0.0026)), q = g.createRadialGradient(800, 450, 0, 800, 450, 150); for (let i = 0; i <= 12; i++) { const u = i / 12; q.addColorStop(u, `rgba(255,${Math.round(lerp(196, 120, Math.min(1, u * 3)))},${Math.round(lerp(222, 178, Math.min(1, u * 3)))},${(0.8 * a * Math.pow(1 - u, 4.2)).toFixed(4)})`); } g.fillStyle = q; g.fillRect(640, 290, 320, 320); } } // đang đợi hình: một đốm đèn hồng thở nhẹ
   for (const f of OVER) f(g, now, dt);
   drawHint(g, now); drawSub(g, now);
   if (TOUCH && isPortrait()) {
@@ -275,11 +287,11 @@ cv.addEventListener('pointerdown', (e) => {
   if (TOUCH && isPortrait()) return;
   const p = toD(e); downP = tayP = p; moved = false; tayCho = null; nudge();
   if (!ac) { audioStart(); if (START) START(); return; }
-  const s = SC[V.cur]; if (s && s.down) { if (V.k > 0.55) s.down(p); else tayCho = V.cur; }
+  if (V.sap) { tayCho = V.sap.name; return; } const s = SC[V.cur]; if (s && s.down) { if (V.k > 0.55) s.down(p); else tayCho = V.cur; }
 });
-cv.addEventListener('pointermove', (e) => { const p = toD(e); tayP = p; if (downP && dist(p, downP) > Math.max(14, 20 / S)) moved = true; const s = SC[V.cur]; if (s && s.move) s.move(p, e.buttons || (downP ? 1 : 0)); });
+cv.addEventListener('pointermove', (e) => { const p = toD(e); tayP = p; if (downP && dist(p, downP) > Math.max(14, 20 / S)) moved = true; if (V.sap) return; const s = SC[V.cur]; if (s && s.move) s.move(p, e.buttons || (downP ? 1 : 0)); });
 addEventListener('pointerup', (e) => {
-  const p = toD(e), was = downP; downP = null; tayCho = null; if (TOUCH && isPortrait()) return;
+  const p = toD(e), was = downP; downP = null; tayCho = null; if ((TOUCH && isPortrait()) || V.sap) return;
   const s = SC[V.cur]; if (s && s.up && s.up(p, moved)) return;
   if (!was || moved || V.k < 0.55) return;
   if (s && s.tap) s.tap(p);

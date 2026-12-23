@@ -4,6 +4,7 @@ const C9 = ['c9nen', 'c9phong0', 'c9phong1', 'c9khung0', 'c9khung1', 'c9dat', 'c
 const cu10 = { frost9, drawWin9, drawManh, chuongNho, drawOngKet, ve2338: SC.cho2338.draw, ve9: SC.chuong9.draw, vao2338: SC.cho2338.enter, vao9: SC.chuong9.enter };
 function c9San(now = performance.now()) { const ok = lopCo(...C9) && n9Co('do9') && n9Co('be'); if (ok) { if (C9T.ve !== M9.fc) { C9T.ve = M9.fc; M9.fc.forEach((c, i) => { c.globalCompositeOperation = 'copy'; c.drawImage(LOP9['c9suong' + i].im, 0, 0, WIN9[i].w, WIN9[i].h); c.globalCompositeOperation = 'source-over'; }); } return true; } if (!C9T.t) C9T.t = now; return false; }
 const c9Doi = (c, now) => { if (now - C9T.t > 9000) return false; c.fillStyle = '#05050c'; c.fillRect(-400, -400, 2400, 1700); return true; }; // còn đang tải tranh: giữ màn tối vài giây, quá lâu thì dùng nét cũ
+OVER.push(() => { if (V.cur === 'ket' && SC.ket.het) { if (!C9T.nap) { C9T.nap = 1; C9.forEach(lopNap); n9Nap('do9'); n9Nap('be'); } } else C9T.nap = 0; }); // chữ "Hết" đang nằm im: tải sẵn hai ô cửa, chuông reo xong là vào ngay
 // ---------- ô cửa ----------
 drawWin9 = function (c, i, now) {
   if (!c9San(now)) return cu10.drawWin9(c, i, now); const r = WIN9[i], lit = M9.lit[i] ? smooth(M9.lit[i], M9.lit[i] + 2500, now) : 0, ghe = M9.ghe[i] ? smooth(M9.ghe[i], M9.ghe[i] + 1800, now) * (1 - lit) : 0, a = Math.max(lit, ghe * 0.35), troi = now - (MQ.luc || 0) < 60 ? clamp((MQ.X - (r.x + r.w / 2)) * 0.035, -14, 14) : 0;
