@@ -61,3 +61,6 @@ h1 { font: 600 30px/1.1 'Fraunces', Georgia, serif; margin: 8px 0 2px; color: #f
 .muc .moi i { color: #b8405f; }
 .muc .du { opacity: .6; }
 .nhac-truoc { margin: 0 6px 16px; text-align: center; font: 18px/1.45 'Patrick Hand', sans-serif; color: var(--hong-nhat); }
+.nho-may { padding: 16px 18px 18px; margin: 8px 0 16px; text-align: center; }
+.nho-may p { margin: 0 0 12px; }
+.nho-may .nhat { background: none; color: #b8405f; box-shadow: inset 0 0 0 1.5px #b8405f; }

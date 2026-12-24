@@ -11,7 +11,9 @@
   const MIN_BYTES = 512; // bản thu thật ≥0.8s luôn lớn hơn nhiều; tránh lưu/đè bản rỗng hay cụt 5 byte
   const LA_SAFARI = /iP(ad|hone|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || (/Safari/.test(navigator.userAgent) && !/Chrome|CriOS|FxiOS|Edg|Android/i.test(navigator.userAgent));
   const PREVIEW = (() => { try { return localStorage.getItem('lpn:preview') === '1'; } catch (e) { return false; } })();
-  const AI = (() => { try { return localStorage.getItem('lpn:who') || ''; } catch (e) { return ''; } })();
+  // Thủy thu nhờ máy (nick) của anh Quang: bấm "Thủy đang thu trên máy này" thì máy ấy cũng gửi giọng đi (dấu lpn:giong:la-thuy)
+  const NHO = (() => { try { return localStorage.getItem('lpn:who') !== 'thuy' && localStorage.getItem('lpn:giong:la-thuy') === '1'; } catch (e) { return false; } })();
+  const AI = (() => { try { return NHO ? 'thuy' : localStorage.getItem('lpn:who') || ''; } catch (e) { return ''; } })();
   const CHI_XEM = AI !== 'thuy' && !PREVIEW; // chỉ máy Thủy mới gửi. Máy anh Quang (hay máy chưa chọn tên): xem và nghe giọng Thủy đã thu, thu thử chỉ nằm trên máy anh, không gửi, không xoá của Thủy
   const KHONG_GUI = PREVIEW || CHI_XEM;
   const $ = (s) => document.querySelector(s);
@@ -225,7 +227,13 @@
   }
 
   // gửi lại những bản đã lưu trên máy mà chưa gửi được (mất mạng lúc thu)
-  async function guiBu() { if (KHONG_GUI) return; for (const [id, v] of Object.entries(MAY)) if (!v.up && layBlob(v) && (await guiLen(id, v))) { v.up = 1; XA[id] = 1; await luuMay(id, v); veThe(id); } veTienDo(); }
+  let dangBu = null;
+  const guiBu = () => dangBu || (dangBu = guiBu1().finally(() => { dangBu = null; }));
+  async function guiBu1() {
+    if (KHONG_GUI) return; const ds = Object.entries(MAY).filter(([, v]) => !v.up && layBlob(v)); let n = 0;
+    for (const [id, v] of ds) { if (ds.length > 1) bao(`Đang gửi ${n + 1}/${ds.length} câu…`, 20000); if (MAY[id] === v && (await guiLen(id, v))) { n++; v.up = 1; XA[id] = 1; await luuMay(id, v); veThe(id); } }
+    if (ds.length) bao(n === ds.length ? `Đã gửi cho anh ${n} câu` : `Gửi được ${n}/${ds.length} câu, có mạng sẽ gửi tiếp`, 4500); veTienDo();
+  }
   addEventListener('online', guiBu);
 
   $('#toi-cau').onclick = () => { const c = CAU.find((x) => !daThu(x.id)); if (c) toi(c.id); };
@@ -244,16 +252,30 @@
   (async () => {
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     if (CHI_XEM) { const h = $('#huong-dan'); h.insertAdjacentHTML('afterbegin', '<p class="anh-xem"><b>Anh đang xem trang của Thủy.</b> Câu nào Thủy thu rồi sẽ có nút “Nghe giọng Thủy”. Anh bấm Thu thử cũng được: bản đó chỉ nằm trên máy anh, không gửi lên, không đè giọng Thủy.</p>'); document.querySelector('.cuoi').style.display = 'none'; }
+    if (CHI_XEM || NHO) $('#huong-dan').insertAdjacentHTML('beforebegin', '<div class="nho-may giay"><p></p><button class="nut-gui"></button></div>');
     try { CAU = await (await fetch('am/ke/kich-ban.json?v=2')).json(); } catch (e) { $('#ds').textContent = 'Chưa tải được kịch bản, em tải lại trang nhé.'; return; }
     // phần mới kể hết đoạn cuối: máy chưa chơi xong trang thứ chín (dấu j10, tính cả lần chơi trước khi làm lại từ đầu 24/12) thì nhắc một dòng
     { const doc = (k) => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } }; let cu = {}; try { cu = JSON.parse(doc('lpn:noel26-truoc')['lpn:demdai'] || '{}') || {}; } catch (e) { cu = {}; }
       if (!doc('lpn:demdai').j10 && !cu.j10) $('#muc').insertAdjacentHTML('beforebegin', '<p class="nhac-truoc">Lời kể ở “Phần mới” có đoạn cuối của câu chuyện. Em chưa chơi tới đó thì thu các chương trước đã nhé.</p>'); }
     try { MAY = await khoHet(); } catch (e) { MAY = {}; }
     veHet();
+    const veNho = () => {
+      if (!CHI_XEM && !NHO) return; const n = CAU.filter((c) => layBlob(MAY[c.id]) && !XA[c.id]).length, o = $('.nho-may'), nut = o.querySelector('button');
+      o.querySelector('p').textContent = NHO ? 'Thủy đang thu trên máy này. Thu xong câu nào là gửi cho anh câu ấy.' : n ? `Máy này đang giữ ${n} câu đã thu, chưa gửi đi. Nếu là giọng Thủy thì bấm nút dưới, ${n} câu ấy sẽ được gửi luôn, không phải thu lại.` : 'Thủy thu nhờ máy này thì bấm nút dưới trước nhé, không thì giọng chỉ nằm lại trong máy.';
+      nut.textContent = NHO ? 'Thủy thu xong rồi' : 'Thủy đang thu trên máy này'; nut.classList.toggle('nhat', NHO);
+      nut.onclick = async () => {
+        if (dangThu) { bao('Em bấm Dừng câu đang thu trước nhé'); return; } nut.disabled = true;
+        if (NHO) { await guiBu(); if (Object.values(MAY).some((v) => !v.up && layBlob(v))) { nut.disabled = false; bao('Còn câu chưa gửi được, em xem lại mạng rồi bấm lại nhé', 4000); return; } }
+        else for (const [id, v] of Object.entries(MAY)) if (layBlob(v)) { v.up = 0; await luuMay(id, v); } // bản thu lúc trước bị coi là thu thử: đánh dấu lại là chưa gửi
+        try { if (NHO) localStorage.removeItem('lpn:giong:la-thuy'); else localStorage.setItem('lpn:giong:la-thuy', '1'); localStorage.setItem('lpn:giong:cuon', '0'); } catch (e) { /* bỏ qua */ }
+        location.reload();
+      };
+    };
+    veNho();
     const y = +(localStorage.getItem('lpn:giong:cuon') || 0); if (y > 0) scrollTo(0, y);
     if (!PREVIEW) { try { const x = await (await fetch(DB.slice(0, -1) + '.json?shallow=true')).json(); if (x) for (const k of Object.keys(x)) if (k[0] !== '_') XA[k] = 1;
       for (const [id, v] of Object.entries(MAY)) if (v.up && !XA[id]) v.up = 0; /* máy ghi là đã gửi mà kho của anh không có: gửi lại */ } catch (e) { /* không có mạng: chỉ hiện bản trên máy */ } }
-    CAU.forEach((c) => veThe(c.id)); veTienDo(); guiBu();
+    CAU.forEach((c) => veThe(c.id)); veTienDo(); veNho(); guiBu();
     if (!window.MediaRecorder || !navigator.mediaDevices) bao('Máy này chưa thu được, em mở bằng Safari/Chrome bản mới nhé', 5000);
   })();
 })();
