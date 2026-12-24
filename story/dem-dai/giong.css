@@ -17,7 +17,7 @@ h1 { font: 600 30px/1.1 'Fraunces', Georgia, serif; margin: 8px 0 2px; color: #f
 .tien-do { display: flex; align-items: center; gap: 10px; justify-content: center; font: 18px 'Patrick Hand', sans-serif; color: #d8c8b4; }
 .vach { width: 58%; height: 8px; border-radius: 6px; background: rgba(255, 255, 255, .1); overflow: hidden; }
 .vach i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #c9506f, #f0a0b8); border-radius: 6px; transition: width .4s; }
-.nut-mo { margin-top: 10px; background: none; border: 1px solid rgba(240, 184, 200, .45); color: var(--hong-nhat); border-radius: 18px; padding: 6px 16px; font: 17px 'Patrick Hand', sans-serif; }
+.nut-mo { margin-top: 10px; background: #1a1420; border: 1px solid rgba(240, 184, 200, .45); color: var(--hong-nhat); border-radius: 18px; padding: 6px 16px; font: 17px 'Patrick Hand', sans-serif; }
 
 .giay { background: var(--giay); color: var(--muc); border-radius: 6px 10px 7px 9px; box-shadow: 0 6px 22px rgba(0, 0, 0, .45), inset 0 0 40px rgba(150, 110, 70, .22); }
 .huong-dan { padding: 16px 18px 8px; margin: 8px 0 22px; }
@@ -52,3 +52,12 @@ h1 { font: 600 30px/1.1 'Fraunces', Georgia, serif; margin: 8px 0 2px; color: #f
 .bao { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px); opacity: 0; transition: .3s; background: #2a2030; color: #f2e4d8; padding: 10px 18px; border-radius: 18px; font: 17px 'Patrick Hand', sans-serif; box-shadow: 0 6px 20px rgba(0, 0, 0, .5); pointer-events: none; max-width: 90vw; text-align: center; z-index: 9; }
 .bao.hien { opacity: 1; transform: translateX(-50%); }
 .anh-xem { background: rgba(217, 96, 127, .14); border-radius: 8px; padding: 8px 10px; margin: 0 0 10px !important; color: #5a3040 !important; }
+
+/* mục lục các phần */
+.muc { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 0 0 8px; }
+.muc button { font: 18px 'Patrick Hand', sans-serif; min-height: 42px; padding: 6px 14px; border-radius: 7px 11px 8px 12px; border: 0; background: rgba(233, 220, 192, .13); color: #e6d6bc; }
+.muc i { font-style: normal; color: #a8988a; }
+.muc .moi { background: var(--giay); color: var(--muc); }
+.muc .moi i { color: #b8405f; }
+.muc .du { opacity: .6; }
+.nhac-truoc { margin: 0 6px 16px; text-align: center; font: 18px/1.45 'Patrick Hand', sans-serif; color: var(--hong-nhat); }

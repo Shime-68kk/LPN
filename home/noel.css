@@ -7,7 +7,7 @@ body.noel {
 }
 body.noel-nha .scene { height: calc(min(120vw, 74vh, 660px) + 46px); background: #0D1130; }
 body.noel-nha .scene > svg { display: none; }
-body.nb-yen .news, body.nb-yen .tram, body.nb-yen .ask, body.nb-yen .sn19, body.nb-yen .tg { display: none !important; }
+body.nb-yen .news, body.nb-yen .tram, body.nb-yen .ask, body.nb-yen .sn19 { display: none !important; }
 body.nb-dung { overflow: hidden; }
 .nb { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: pointer; }
 

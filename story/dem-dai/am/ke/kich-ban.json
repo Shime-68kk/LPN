@@ -513,7 +513,7 @@
 "id": "M8-01",
 "nhom": "Chương 8 · Đêm không ai bắn",
 "canh": "trang tám, cánh đồng sương giá Bỉ 1914",
-"chu": "Mùa đông năm một nghìn chín trăm mười bốn, giữa cuộc chiến tranh lớn đầu tiên của thế giới… trên một cánh đồng phủ sương giá ở nước Bỉ, Giữa hai bên chiến hào là một khoảng đất trống im phăng phắc."
+"chu": "Mùa đông năm một nghìn chín trăm mười bốn, giữa cuộc chiến tranh lớn đầu tiên của thế giới… trên một cánh đồng phủ sương giá ở nước Bỉ. Giữa hai bên chiến hào là một khoảng đất trống im phăng phắc."
 },
 {
 "id": "M8-02",
@@ -610,5 +610,167 @@
 "nhom": "Lộ diện 23:38",
 "canh": "Still Dream, danh đề",
 "chu": "Và không chỉ đi trước… hai bước chân ấy, từ đầu đến cuối, vẫn luôn đi cùng nhau."
+},
+{
+"id": "MJ-01",
+"nhom": "Phần mới · Món quà thứ chín",
+"canh": "chiếc chuông nhỏ rung trên bậu cửa",
+"chu": "Câu chuyện bốn đêm lẽ ra đã khép lại êm đềm rồi… Nhưng khoan đã. Trên bậu cửa vừa lăn ra món thứ chín: một chiếc chuông nhỏ, cứ rung khe khẽ như có ai đứng ngoài kia nóng ruột lắm rồi."
+},
+{
+"id": "MJ-02",
+"nhom": "Phần mới · Món quà thứ chín",
+"canh": "sách tự lật từng trang, xe trượt trống trơn",
+"chu": "Cuốn sách cổ tích vốn im ắng, giờ lật tung từng trang. Chiếc xe trượt thì trống trơn, chẳng ai kéo… Đêm nay, tới lượt hai bé đi gom một đội kéo xe có một không hai."
+},
+{
+"id": "MJ-03",
+"nhom": "Phần mới · Món quà thứ chín",
+"canh": "gáy sách bung ra thành cánh cửa sang phố tuyết",
+"chu": "Ông già Noel vung tay một cái, gáy sách bung hẳn ra… Trang giấy cuộn lên như một cánh cửa, và bên kia là một con phố phép thuật phủ đầy tuyết."
+},
+{
+"id": "MJ-04",
+"nhom": "Phần mới · Món quà thứ chín",
+"canh": "cả đội lên xe trượt",
+"chu": "Ngôi sao làm đèn pha, cây thông đứng sau lưng xe, khúc gỗ lửa năm xưa nằm gọn dưới đuôi. Còn chiếc túi thư căng phồng thì làm ghế êm cho ông già Noel."
+},
+{
+"id": "MJ-05",
+"nhom": "Phần mới · Món quà thứ chín",
+"canh": "tàu hơi nước qua cầu đá, xe vào vạch xuất phát",
+"chu": "Đêm ấy, đoàn tàu hơi nước chạy qua cây cầu đá. Và chiếc xe trượt của cả đội đã vào vạch xuất phát."
+},
+{
+"id": "MJ-06",
+"nhom": "Phần mới · Món quà thứ chín",
+"canh": "xe trượt lao vút lên trời",
+"chu": "Khúc gỗ lửa năm xưa bùng lên ấm rực… Cả tám bóng nhỏ kéo xe lao vút lên trời, về phía toà lâu đài trên núi."
+},
+{
+"id": "MT-00",
+"nhom": "Phần mới · Dưới đáy gáy sách",
+"canh": "cả con phố nhỏ lại thành một trang giấy",
+"chu": "Tiếng cười ấy vang khắp con phố… rồi cả con phố bỗng nhỏ lại, phẳng lại, thành một trang giấy nằm trong cuốn sách cũ."
+},
+{
+"id": "MT-03",
+"nhom": "Phần mới · Dưới đáy gáy sách",
+"canh": "xe trượt trống, chỉ còn vệt mực lục",
+"chu": "Khi trang sách mở lại, chiếc xe trượt trống trơn. Lạc đà, cừu con, chú chó, chú chuột… đều biến mất. Chỉ còn những vệt mực lục nhỏ xíu, dẫn sâu xuống gáy sách."
+},
+{
+"id": "MT-04",
+"nhom": "Phần mới · Dưới đáy gáy sách",
+"canh": "kho lọ thuỷ tinh mờ sương",
+"chu": "Ở đáy gáy sách có một cái kho cũ. Những gì bị nuốt mất đều nằm im ở đây, trong những chiếc lọ thuỷ tinh mờ sương."
+},
+{
+"id": "MT-05",
+"nhom": "Phần mới · Dưới đáy gáy sách",
+"canh": "cánh cửa đồng xoay mở",
+"chu": "Cánh cửa đồng xoay mở. Phía bên kia, ánh trăng đang chờ."
+},
+{
+"id": "MT-06",
+"nhom": "Phần mới · Vệt trăng giữa hai vách giấy",
+"canh": "khe hẹp giữa hai vách giấy",
+"chu": "Sau cánh cửa đồng là một khe hẹp giữa hai vách giấy cao vút. Trên cao, bìa sách hé ra đúng một vệt trăng."
+},
+{
+"id": "MT-07",
+"nhom": "Phần mới · Vệt trăng giữa hai vách giấy",
+"canh": "ánh trăng rửa trôi lớp mực, bức tranh cũ hiện ra",
+"chu": "Ánh trăng rửa trôi lớp mực. Bức tranh cũ cựa mình thức dậy: một đêm đông chí rất xa, người ta đốt lửa giữa làng."
+},
+{
+"id": "MT-08",
+"nhom": "Phần mới · Vệt trăng giữa hai vách giấy",
+"canh": "cái bóng nhỏ đứng ngoài rìa tuyết",
+"chu": "Ngoài rìa tuyết có một cái bóng nhỏ đứng nhìn vào. Ánh lửa không với tới nó. Cũng chẳng ai quay ra mời nó vào."
+},
+{
+"id": "MT-09",
+"nhom": "Phần mới · Vệt trăng giữa hai vách giấy",
+"canh": "trời sáng, cái bóng lùi vào khe tối",
+"chu": "Rồi trời sáng. Lửa tàn, cửa đóng. Cái bóng nhỏ lùi dần vào khe tối giữa hai trang giấy… và ở lại đó, rất lâu."
+},
+{
+"id": "MT-10",
+"nhom": "Phần mới · Vệt trăng giữa hai vách giấy",
+"canh": "vỏ mực vỡ, còn lại một giọt mực run",
+"chu": "Lớp vỏ mực vỡ tan thành bụi tuyết đen. Thứ còn lại chỉ là một giọt mực nhỏ xíu, run lẩy bẩy giữa nền trắng."
+},
+{
+"id": "MT-11",
+"nhom": "Phần mới · Vệt trăng giữa hai vách giấy",
+"canh": "bầu trời đầy sao",
+"chu": "Đêm ấy, bầu trời sâu hơn mọi năm. Và vì thế, những vì sao cũng sáng hơn mọi năm."
+},
+{
+"id": "MT-12",
+"nhom": "Phần mới · Khung tranh thứ chín",
+"canh": "xe đáp xuống lâu đài, tám khung tranh",
+"chu": "Chiếc xe trượt đáp xuống đại sảnh một toà lâu đài cổ. Nến bay lơ lửng trên cao, còn dọc hai bức tường là tám khung tranh vàng đang ngủ yên."
+},
+{
+"id": "MT-14",
+"nhom": "Phần mới · Khung tranh thứ chín",
+"canh": "cái bóng nhỏ ở mép từng bức tranh",
+"chu": "Đêm nào cũng vậy. Ở mép tranh, luôn có một cái bóng nhỏ đứng ngoài nhìn vào."
+},
+{
+"id": "MT-13",
+"nhom": "Phần mới · Khung tranh thứ chín",
+"canh": "chú cú thả lá thư",
+"chu": "Đúng lúc ấy, một chú cú bay ngang ô cửa, thả xuống một lá thư."
+},
+{
+"id": "MT-15",
+"nhom": "Phần mới · Khung tranh thứ chín",
+"canh": "bay ra ngoài bầu trời, không còn tiếng gì",
+"chu": "Bay qua hết bầu không khí thì không còn tiếng nào nữa."
+},
+{
+"id": "MT-16",
+"nhom": "Phần mới · Khung tranh thứ chín",
+"canh": "chuyện có thật về hai phi hành gia",
+"chu": "Ngày 16 tháng 12 năm 1965, phi hành gia trên tàu Gemini 6 báo về mặt đất rằng có một vật thể lạ đang bay từ bắc xuống nam. Rồi họ lấy kèn và chuông ra chơi Jingle Bells. Chuyện này có thật."
+},
+{
+"id": "MT-17",
+"nhom": "Phần mới · Khung tranh thứ chín",
+"canh": "nhìn xuống miền Bắc ban đêm",
+"chu": "Phía dưới kia là miền Bắc, đang ngủ."
+},
+{
+"id": "MT-18",
+"nhom": "Phần mới · Khung tranh thứ chín",
+"canh": "hai đốm sáng ở xa nhau",
+"chu": "Đi dưới mặt đất, từ đốm sáng này sang đốm sáng kia là bao nhiêu ngày chờ."
+},
+{
+"id": "MT-19",
+"nhom": "Phần mới · Khung tranh thứ chín",
+"canh": "một ngón tay che vừa cả hai đốm sáng",
+"chu": "Từ trên này, một ngón tay che vừa cả hai."
+},
+{
+"id": "MT-20",
+"nhom": "Phần mới · Khung tranh thứ chín",
+"canh": "quay về đại sảnh, treo khung thứ chín",
+"chu": "Lá thư dẫn cả đội quay về đại sảnh. Nến đã thắp đủ, và khung thứ chín được treo lên chính giữa."
+},
+{
+"id": "MT-21",
+"nhom": "Phần mới · Khung tranh thứ chín",
+"canh": "mọi người đứng đủ trong khung tranh",
+"chu": "Khung thứ chín không còn ai đứng ngoài."
+},
+{
+"id": "MT-22",
+"nhom": "Phần mới · Khung tranh thứ chín",
+"canh": "phần giấy trắng còn lại",
+"chu": "Phần giấy trắng còn lại, để dành cho những đêm sau của hai người."
 }
 ]

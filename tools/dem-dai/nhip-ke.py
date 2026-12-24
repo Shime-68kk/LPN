@@ -10,6 +10,7 @@ chu = {}
 for i, l in enumerate(src):
     m = re.match(r'^(M[0-9A-Z]-\d\d) ', l)
     if m: chu[m.group(1)] = src[i + 1].strip()
+chu.update({x['id']: x['chu'] for x in json.load(open(os.path.join(ROOT, 'story/dem-dai/am/ke/kich-ban.json'), encoding='utf8'))}) # bản trong game (tools/dem-dai/kich-ban.py ghi ra)
 
 def chunks(s):
     parts = re.split(r'(?<=…)\s+|(?<=[.?!])\s+', s)

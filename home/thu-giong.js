@@ -1,5 +1,5 @@
 'use strict';
-// Lá thư rủ Thủy thu giọng kể cho "Đêm dài nhất năm" (Giáng sinh 2026) + ô "Giọng kể của em" dưới thẻ Noel.
+// Lá thư rủ Thủy thu giọng kể cho "Đêm dài nhất năm" (Giáng sinh 2026) + ô "Giọng kể của em" dưới thẻ cốt truyện.
 // - Máy Thủy: thư tự hiện mỗi lần mở web (sau màn khoá) cho tới khi Thủy bấm "Gửi cho anh" ở trang thu
 //   (Firebase diary/_giong/_xong). Đã thu được vài câu thì thư ghi số câu và nút thành "Thu tiếp".
 // - Máy anh Quang: thấy đúng lá thư ấy một lần để xem Thủy thấy gì (xem lại: home/?bao=giong),
@@ -7,9 +7,9 @@
 // - Ô dưới thẻ Noel luôn có trên cả hai máy, lỡ bỏ qua thư vẫn vào được trang thu.
 // Lời thư: nháp Claude viết theo ý anh Quang.
 (() => {
-  const DEN = Date.parse('2026-12-23T00:00:00+07:00'); // 23/12: sách đã có giọng kể, thôi rủ thu giọng (thư và ô "Giọng kể của em" không hiện nữa)
+  const DEN = Date.parse('2027-01-16T00:00:00+07:00'); // 25/12 anh Quang mở lại: sách có thêm trang thứ chín, mời Thủy thu lời kể
   const DS = 'https://yeult-diary-default-rtdb.asia-southeast1.firebasedatabase.app/diary/_giong.json?shallow=true';
-  const TONG = 102;
+  const TONG = 129; // số câu trong am/ke/kich-ban.json
   const qs = (() => { try { return new URLSearchParams(location.search); } catch (e) { return new URLSearchParams(); } })();
   const XEM_THU = qs.get('bao') === 'giong';
   const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
@@ -57,7 +57,7 @@
   // ô "Giọng kể của em" ngay dưới thẻ Noel
   function veO() {
     if (Date.now() > DEN || !ai()) return;
-    const noel = document.querySelector('.noel-card'); if (!noel) return;
+    const noel = document.getElementById('story-card'); if (!noel) return;
     css();
     let o = document.getElementById('tg-o');
     if (!o) { o = document.createElement('a'); o.id = 'tg-o'; o.className = 'tg-o'; o.href = LINK; noel.insertAdjacentElement('afterend', o); }
@@ -85,7 +85,7 @@
       if (this.open || document.documentElement.classList.contains('need-lock')) return false;
       const who = ai(), { n = 0, xong } = tt();
       if (!XEM_THU) {
-        if (Date.now() > DEN || !who || hoan()) return false;
+        if (Date.now() > DEN || !who || hoan() || (document.body.classList.contains('nb-yen') && !ls('lpn:noel26'))) return false; // đang chơi dở quả châu với bốn ngọn đèn thì đừng chen vào
         if (who === 'thuy' && xong) return false; // Thủy đã gửi xong: thôi nhắc
         if (who === 'quang' && ls('lpn:giong:anh-xem')) return false; // máy anh: hiện một lần cho anh xem
         if (who !== 'thuy' && who !== 'quang') return false;
