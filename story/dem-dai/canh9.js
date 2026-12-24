@@ -9,10 +9,10 @@ function lop9(c, ten, dx = 0, dy = 0, k = 1) { const q = LOP9[ten]; if (!q || !q
 function lopBo(t) { const q = LOP9[t]; delete LOP9[t]; for (const n in CAN20) if (D20.nap[n] && CAN20[n][0].includes(t)) D20.nap[n] = D20.xong[n] = 0; /* nhóm mất một tấm là phải xin lại, không được tưởng vẫn còn đủ */ if (q && q.im) { q.im.onload = q.im.onerror = null; q.im.src = 'data:,'; } }
 function lopXa(giu) { for (const t in LOP9) if (!giu.some((g) => t.startsWith(g))) lopBo(t); } // trả bộ nhớ các cảnh đã qua
 function vat9(c, ten, x, y, s = 1, q = 0, sx = 1) { c.save(); c.translate(x, y); if (q) c.rotate(q); c.scale(s * sx, s); const m = c.getTransform(); Z9 = Math.hypot(m.a, m.b) || 1; p9(c, ten); c.restore(); } // dán một đạo cụ
-const daiX = () => { const h = innerWidth / S / 2; return [800 - h, 800 + h]; };
+const daiX = () => { const h = KR / S / 2; return [800 - h, 800 + h]; };
 // máy quay được ngả lên xuống trong cả bức tranh 1600×900 (không chỉ phần đang thấy)
 mayQuay = function (c, lop, ve, now = performance.now(), rong = 1600) { // MQ.W: bề rộng thế giới · rong: bề rộng riêng của lớp phông xa
-  const Wt = MQ.W || 1600, z = 1 + (MQ.z - 1) * (lop > 1 ? 1 + (lop - 1) * 0.8 : lop), nx = innerWidth / S / 2, ny = innerHeight / S / 2, hw = Math.min(800, nx / z), hh = Math.min(450, ny / z), h1 = Math.min(800, nx / MQ.z), v1 = Math.min(450, ny / MQ.z); let x = 800 + (clamp(MQ.x, h1, Wt - h1) - 800) * lop, y = 450 + (clamp(MQ.y, v1, 900 - v1) - 450) * lop; if (lop < 1) { x = clamp(x, hw, rong - hw); y = clamp(y, hh, 900 - hh); }
+  const Wt = MQ.W || 1600, z = 1 + (MQ.z - 1) * (lop > 1 ? 1 + (lop - 1) * 0.8 : lop), nx = KR / S / 2, ny = KC / S / 2, hw = Math.min(800, nx / z), hh = Math.min(450, ny / z), h1 = Math.min(800, nx / MQ.z), v1 = Math.min(450, ny / MQ.z); let x = 800 + (clamp(MQ.x, h1, Wt - h1) - 800) * lop, y = 450 + (clamp(MQ.y, v1, 900 - v1) - 450) * lop; if (lop < 1) { x = clamp(x, hw, rong - hw); y = clamp(y, hh, 900 - hh); }
   const r = MQ.rung * z; if (r) { x += Math.sin(now * 0.061) * r; y += Math.sin(now * 0.083 + 1) * r * 0.8; }
   c.save(); c.translate(800, 450); if (MQ.ng) c.rotate(MQ.ng); c.scale(z, z); c.translate(-x, -y); const cu9 = { ...CAM9 }; Object.assign(CAM9, { x, y, z, on: 1 }); try { ve(c); } finally { Object.assign(CAM9, cu9); c.restore(); }
   if (lop === 1) { MQ.X = x; MQ.Y = y; MQ.Z = z; MQ.luc = now; }

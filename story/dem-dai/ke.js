@@ -260,7 +260,7 @@ const keP = (id, o) => new Promise((r) => ke(id, r, o));
 const waitMs = (ms) => new Promise((r) => setTimeout(r, FAST ? Math.min(ms, 200) : ms));
 // chữ của giọng kể: hiện từng cụm như phụ đề phim, cụm mới lên đúng lúc giọng đọc tới, cụm cũ tắt trong chỗ ngắt hơi
 // mép dưới và cỡ chữ theo phần màn hình thật sự nhìn thấy (điện thoại ngang bị cắt trên/dưới)
-function keView() { const bot = Math.min(H, (innerHeight - OY) / S); const fs = clamp(17 / S, 32, 46); return { bot, fs }; }
+function keView() { const bot = Math.min(H, (KC - OY) / S); const fs = clamp(17 / S, 32, 46); return { bot, fs }; }
 function keChia(c, s, max) { const rows = []; let row = ''; for (const w of s.split(' ')) { const tr = row ? row + ' ' + w : w; if (c.measureText(tr).width > max && row) { rows.push(row); row = w; } else row = tr; } if (row) rows.push(row); return rows; }
 function keWrap(c, s, max) { const R0 = keChia(c, s, max), n = R0.length; if (n < 2) return R0; for (let w = c.measureText(s).width / n; w < max; w += 24) { const r = keChia(c, s, w); if (r.length === n) return r; } return R0; } // hai dòng thì chia cho đều, không để dòng dưới còn trơ vài chữ
 function keMo(L, now) { // độ rõ của từng cụm lúc này; trả về độ rõ lớn nhất

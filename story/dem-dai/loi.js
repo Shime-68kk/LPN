@@ -7,6 +7,9 @@ const cv = document.getElementById('cv'), g = cv.getContext('2d');
 const W = 1600, H = 900, Q = new URLSearchParams(location.search);
 const FAST = Q.get('nhanh') === '1';
 let S = 1, OX = 0, OY = 0, dpr = 1;
+// KR × KC: khung vẽ thật (điểm màn hình), LE: lề trên. Điện thoại: đúng bằng màn hình. Máy tính mà cửa sổ hẹp quá (đặt nửa màn hình) thì khung thấp lại, để hai bên không bị cắt mất chỗ bấm.
+// NETVE: độ nét, máy tính nào vẽ không kịp thì maytinh.js hạ dần xuống.
+let KR = innerWidth, KC = innerHeight, LE = 0, NETVE = 1;
 const HAND = "'Patrick Hand', 'Be Vietnam Pro', sans-serif";
 const SERIF = "'Fraunces', Georgia, serif";
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -268,7 +271,7 @@ function frame(now) {
   const k = ease(V.k);
   // chuyển cảnh qua màu đen: nửa đầu tắt cảnh cũ, nửa sau mở cảnh mới
   // cảnh luôn vẽ đặc rồi mới phủ đen lên trên: vẽ từng lớp trong suốt thì lớp dưới (bìa đỏ, nền) hiện xuyên qua lớp trên
-  const cu = V.prev && k < 0.5 && SC[V.prev]; CANHVE = cu ? V.prev : V.cur; OY = (innerHeight - H * S) * (LECHY[CANHVE] ?? 0.5); if (CANHVE && SC[CANHVE]) { setT(g); g.globalAlpha = 1; SC[CANHVE].draw(g, now, dt); const toi = Math.max(V.sap ? 2 * ease(clamp((now - V.sap.t0) / V.sap.dai, 0, 1) / 2) : 0, V.prev ? (cu ? k * 2 : 1 - clamp(k * 2 - 1, 0, 1)) : 0); if (toi > 0) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = toi; g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height); } } CANHVE = V.cur;
+  const cu = V.prev && k < 0.5 && SC[V.prev]; CANHVE = cu ? V.prev : V.cur; OY = (KC - H * S) * (LECHY[CANHVE] ?? 0.5); if (CANHVE && SC[CANHVE]) { setT(g); g.globalAlpha = 1; SC[CANHVE].draw(g, now, dt); const toi = Math.max(V.sap ? 2 * ease(clamp((now - V.sap.t0) / V.sap.dai, 0, 1) / 2) : 0, V.prev ? (cu ? k * 2 : 1 - clamp(k * 2 - 1, 0, 1)) : 0); if (toi > 0) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = toi; g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height); } } CANHVE = V.cur;
   g.globalAlpha = 1; setT(g);
   { const cho = V.sap ? now - V.sap.t0 - V.sap.dai : V.k <= 0.5 && V.choH ? now - V.choH : 0; if (cho > 500) { const a = Math.min(1, (cho - 500) / 900) * (0.62 + 0.38 * Math.sin(now * 0.0026)), q = g.createRadialGradient(800, 450, 0, 800, 450, 150); for (let i = 0; i <= 12; i++) { const u = i / 12; q.addColorStop(u, `rgba(255,${Math.round(lerp(196, 120, Math.min(1, u * 3)))},${Math.round(lerp(222, 178, Math.min(1, u * 3)))},${(0.8 * a * Math.pow(1 - u, 4.2)).toFixed(4)})`); } g.fillStyle = q; g.fillRect(640, 290, 320, 320); } } // đang đợi hình: một đốm đèn hồng thở nhẹ
   for (const f of OVER) f(g, now, dt);
@@ -281,26 +284,41 @@ function frame(now) {
 }
 
 // ================= Chạm =================
-const toD = (e) => [(e.clientX - OX) / S, (e.clientY - OY) / S];
-let downP = null, moved = false, START = null, tayCho = null, tayP = null; // tayCho: ngón tay đặt xuống lúc cảnh còn đang mờ dần vào; giữ nguyên tay thì cảnh hiện rõ là nhận luôn
-cv.addEventListener('pointerdown', (e) => {
-  if (TOUCH && isPortrait()) return;
-  const p = toD(e); downP = tayP = p; moved = false; tayCho = null; nudge();
+const toD = (e) => [(e.clientX - OX) / S, (e.clientY - LE - OY) / S];
+let downP = null, moved = false, START = null, tayCho = null, tayP = null, GIUPHIM = null; // GIUPHIM: đang giữ một phím (maytinh.js), hàm này đổi chỗ con chuột thành chỗ tay
+// tayCho: ngón tay đặt xuống lúc cảnh còn đang mờ dần vào; giữ nguyên tay thì cảnh hiện rõ là nhận luôn
+// ba việc: đặt xuống, di, nhấc lên (toạ độ khung vẽ). Ngón tay, chuột và bàn phím (maytinh.js) đều đi qua đây.
+function chamXuong(p) {
+  downP = tayP = p; moved = false; tayCho = null; nudge();
   if (!ac) { audioStart(); if (START) START(); return; }
   if (V.sap) { tayCho = V.sap.name; return; } const s = SC[V.cur]; if (s && s.down) { if (V.k > 0.55) s.down(p); else tayCho = V.cur; }
-});
-cv.addEventListener('pointermove', (e) => { const p = toD(e); tayP = p; if (downP && dist(p, downP) > Math.max(14, 20 / S)) moved = true; if (V.sap) return; const s = SC[V.cur]; if (s && s.move) s.move(p, e.buttons || (downP ? 1 : 0)); });
-addEventListener('pointerup', (e) => {
-  const p = toD(e), was = downP; downP = null; tayCho = null; if ((TOUCH && isPortrait()) || V.sap) return;
+}
+function chamDi(p, nut) { tayP = p; if (downP && dist(p, downP) > Math.max(14, 20 / S)) moved = true; if (V.sap) return; const s = SC[V.cur]; if (s && s.move) s.move(p, nut); }
+function chamLen(p) {
+  const was = downP; downP = null; tayCho = null; if (V.sap) return;
   const s = SC[V.cur]; if (s && s.up && s.up(p, moved)) return;
   if (!was || moved || V.k < 0.55) return;
   if (s && s.tap) s.tap(p);
+}
+function chamHuy() { downP = null; tayCho = null; const s = SC[V.cur]; if (s && s.up) s.up(null, true); }
+const laChuot = (e) => e.pointerType === 'mouse';
+cv.addEventListener('pointerdown', (e) => {
+  if (TOUCH && isPortrait()) return; if (laChuot(e)) { if (e.button) return; try { cv.setPointerCapture(e.pointerId); } catch (er) { /* bỏ qua */ } } // chuột: chỉ nút trái; kéo ra ngoài cửa sổ vẫn theo
+  chamXuong(toD(e));
 });
-addEventListener('pointercancel', () => { downP = null; tayCho = null; const s = SC[V.cur]; if (s && s.up) s.up(null, true); });
+// chuột rê không bấm thì không tính là đang kéo (ngón tay không có kiểu này); nhả chuột ở ngoài cửa sổ mà máy không báo thì coi như đã nhấc tay
+cv.addEventListener('pointermove', (e) => { const p = toD(e); if (laChuot(e) && !(e.buttons & 1)) { tayP = p; if (downP) { if (GIUPHIM) chamDi(GIUPHIM(p), 1); else chamLen(p); } return; } chamDi(p, e.buttons || (downP ? 1 : 0)); });
+addEventListener('pointerup', (e) => {
+  if (laChuot(e) && e.button) return; if (TOUCH && isPortrait()) { downP = null; tayCho = null; return; }
+  chamLen(toD(e));
+});
+addEventListener('pointercancel', chamHuy);
 function fit() {
-  dpr = Math.min(1.75, devicePixelRatio || 1);
-  cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr);
-  S = Math.max(innerWidth / W, innerHeight / H); OX = (innerWidth - W * S) / 2; OY = (innerHeight - H * S) / 2;
+  KR = innerWidth; KC = TOUCH ? innerHeight : Math.min(innerHeight, Math.round(innerWidth / 1.34)); LE = Math.floor((innerHeight - KC) / 2);
+  cv.style.top = LE ? LE + 'px' : ''; cv.style.bottom = LE ? 'auto' : ''; cv.style.height = LE ? KC + 'px' : '';
+  dpr = Math.min(1.75, devicePixelRatio || 1); if (!TOUCH) dpr = Math.min(dpr, Math.sqrt(2.9e6 / (KR * KC))) * NETVE; // màn hình máy tính rất lớn: nét hơn nữa mắt cũng không thấy, chỉ nặng máy
+  cv.width = Math.round(KR * dpr); cv.height = Math.round(KC * dpr);
+  S = Math.max(KR / W, KC / H); OX = (KR - W * S) / 2; OY = (KC - H * S) / 2;
   for (const k in SC) if (SC[k].bake && (k === V.cur || !V.cur)) SC[k].bake();
 }
 let relayT = [], lastWH = '';

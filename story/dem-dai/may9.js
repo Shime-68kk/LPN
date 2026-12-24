@@ -7,7 +7,7 @@ starAt = function (c, x, y, r, a, col = '255,246,214') { if (a <= 0.01) return; 
 
 // ---------- máy quay ----------
 const MQ = { x: 800, y: 450, z: 1, vx: 0, vy: 0, vz: 0, tx: 800, ty: 450, tz: 1, cung: 1, rung: 0, ng: 0, tng: 0, t: 0 };
-const nhinY = () => { const h = innerHeight / S; return [450 - h / 2, 450 + h / 2]; }; // dải y thật sự thấy được
+const nhinY = () => { const h = KC / S; return [450 - h / 2, 450 + h / 2]; }; // dải y thật sự thấy được
 function mayNhay(x = 800, y = 450, z = 1) { Object.assign(MQ, { x, y, z, tx: x, ty: y, tz: z, vx: 0, vy: 0, vz: 0, rung: 0, ng: 0, tng: 0, cung: 1, W: 1600 }); }
 function mayToi(x, y, z = 1, cung = 1) { MQ.tx = x; MQ.ty = y; MQ.tz = z; MQ.cung = cung; }
 function mayRung(k) { MQ.rung = Math.max(MQ.rung, k); }
