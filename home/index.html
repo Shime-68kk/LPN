@@ -12,6 +12,14 @@
   <link rel="icon" type="image/png" href="../assets/img/icon-192.png" />
   <title>Yêu Lệ Thủy</title>
   <script>
+    // Chơi lại Giáng sinh từ đầu (24/12/2026, anh Quang): mỗi máy xoá tiến độ Giáng sinh đúng MỘT lần, bản cũ cất ở lpn:noel26-truoc. Đoạn này có ở cả home/ và story/dem-dai/.
+    try {
+      if (!localStorage.getItem('lpn:noel26-lai1')) {
+        const cu = {}; for (const k of ['lpn:demdai', 'lpn:demdai-cu', 'lpn:noel26', 'lpn:noel26-mau', 'lpn:noel26-b']) { const v = localStorage.getItem(k); if (v !== null) cu[k] = v; }
+        localStorage.setItem('lpn:noel26-truoc', JSON.stringify(cu)); localStorage.setItem('lpn:noel26-lai1', String(Date.now()));
+        for (const k in cu) localStorage.removeItem(k);
+      }
+    } catch (e) { /* bỏ qua */ }
     // Chưa mở khoá trên máy này thì hiện màn khoá ngay, tránh lộ nội dung.
     // Đợt 1 (11/11/2026): máy nào đang ở tài khoản Quang thì khoá lại một lần (lpn:relock1).
     // Đợt 2 (13/11/2026): bản cập nhật đưa mọi máy (mọi tài khoản, trừ chế độ xem trước lpn:preview='1')

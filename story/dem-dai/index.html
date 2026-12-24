@@ -12,6 +12,14 @@
 <!-- Trang luôn tối: tô nền ngay từ đầu để chuyển trang không chớp sáng. Chưa mở khoá web thì về trang nhà (máy trong nhà thì cho thử). -->
 <script>
   document.documentElement.style.background = '#000';
+    // Chơi lại Giáng sinh từ đầu (24/12/2026, anh Quang): mỗi máy xoá tiến độ Giáng sinh đúng MỘT lần, bản cũ cất ở lpn:noel26-truoc. Đoạn này có ở cả home/ và story/dem-dai/.
+    try {
+      if (!localStorage.getItem('lpn:noel26-lai1')) {
+        const cu = {}; for (const k of ['lpn:demdai', 'lpn:demdai-cu', 'lpn:noel26', 'lpn:noel26-mau', 'lpn:noel26-b']) { const v = localStorage.getItem(k); if (v !== null) cu[k] = v; }
+        localStorage.setItem('lpn:noel26-truoc', JSON.stringify(cu)); localStorage.setItem('lpn:noel26-lai1', String(Date.now()));
+        for (const k in cu) localStorage.removeItem(k);
+      }
+    } catch (e) { /* bỏ qua */ }
   try { if ((localStorage.getItem('lpn:unlock') !== 'a9ed65df') && !/^(localhost|127\.0\.0\.1|192\.168\.)/.test(location.hostname)) location.replace('../../home/'); } catch (e) { /* bỏ qua */ }
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
