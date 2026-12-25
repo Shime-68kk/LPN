@@ -9,14 +9,14 @@
 //   warm  ảnh, tiếng của Băng số 1 / Mặt B (xếp lên đầu), nhạc Mặt A mà ngôi nhà Hồi ức luôn nạp: tải dần từng file một sau đó
 //   fonts các link Google Fonts mà trang dùng: service worker lưu cả css lẫn tệp phông
 //   songs nhạc trong assets/sound: tải khi nghe / chơi lần đầu, hoặc khi bấm "Tải nhạc về máy" ở trang chủ
-// Không đưa vào: legacy/ (web cũ) và assets/bang1/ (phim Mặt A, hơn 100MB, phát qua HLS).
+// Không đưa vào: story/dem-dai/am/ke2/ (giọng kể cũ, chỉ trang thu giọng dùng làm mẫu), legacy/ (web cũ) và assets/bang1/ (phim Mặt A, hơn 100MB, phát qua HLS).
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
 const DIR = path.resolve(process.argv[2] || 'dist');
 const TOP = ['index.html', 'manifest.json', 'assets', 'home', 'game', 'shop', 'story'];
-const SKIP = /^(assets\/bang1\/|legacy\/)|(^|\/)\.|\.(md|mjs|py|sh|bak)$/;
+const SKIP = /^(assets\/bang1\/|legacy\/|story\/dem-dai\/am\/ke2\/)|(^|\/)\.|\.(md|mjs|py|sh|bak)$/;
 const WEB = /\.(html|js|css|json|txt|svg|png|jpe?g|webp|gif|ico|mp3|m4a|woff2?|ttf)$/i;
 const MEDIA = /\.(png|jpe?g|webp|gif|mp3|m4a)$/i;
 

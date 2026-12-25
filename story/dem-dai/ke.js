@@ -1,5 +1,5 @@
 'use strict';
-// GIỌNG KỂ của cuốn sách: phát am/ke2/<mã>.mp3 (giọng đọc ghi từ Gemini; am/ke là bộ giọng cũ, trang giong.html còn dùng làm mẫu), chữ hiện ở chân trang,
+// GIỌNG KỂ của cuốn sách: phát am/ke3/<mã>.mp3 (giọng Lệ Thủy, tools/dem-dai/ghep-giong.py làm sạch và khớp nhịp; am/ke2 là giọng cũ ghi từ Gemini, trang giong.html dùng làm mẫu), chữ hiện ở chân trang,
 // nhạc nền tự hạ nhỏ khi giọng kể vang lên. Chữ: Gemini viết, Claude lọc, chờ anh Quang duyệt.
 const KE_CHU = {
  "M0-01": "Mỗi năm, cứ đêm hai mươi tư tháng mười hai, khắp thế giới lại thắp đèn, dựng cây thông, treo tất… đón Giáng sinh. Nhưng tất cả những thứ ấy, từ đâu mà có? Đây là một cuốn sách cũ… kể lại từng đêm đông đã làm nên mùa Giáng sinh.",
@@ -106,7 +106,7 @@ const KE_CHU = {
  "MK-03": "Và không chỉ đi trước… hai bước chân ấy, từ đầu đến cuối, vẫn luôn đi cùng nhau.",
 };
 const KE = { buf: {}, on: 0, bus: null, line: null, nhip: {} };
-fetch('am/ke2/nhip.json?v=1').then((r) => r.json()).then((j) => { KE.nhip = j; }).catch(() => {});
+fetch('am/ke3/nhip.json?v=1').then((r) => r.json()).then((j) => { KE.nhip = j; }).catch(() => {});
 // mọi nhạc nền đi qua một nút chung để hạ nhỏ khi có giọng kể
 function musBus() { if (!KE.bus) { KE.bus = ac.createGain(); const e = KE.eq = ac.createBiquadFilter(); e.type = 'peaking'; e.frequency.value = 1900; e.Q.value = 0.55; e.gain.value = 0; KE.bus.connect(e).connect(master); } return KE.bus; }
 // có người nói: nhạc lùi vừa phải và khoét đúng dải của giọng, nên nhạc vẫn ôm quanh lời mà không át; hết lời thì dâng lại
@@ -117,7 +117,7 @@ function keLoad(ids) {
   if (!ac) return;
   ids.forEach((id) => {
     if (KE.buf[id] !== undefined) return; if (KE.nhip['M0-01'] && !KE.nhip[id]) { KE.buf[id] = null; return; } KE.buf[id] = 'dang'; // câu chỉ có chữ, không có tiếng
-    fetch('am/ke2/' + id + '.mp3?v=1').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((b) => ac.decodeAudioData(b)).then((x) => { KE.buf[id] = x; }).catch(() => { KE.buf[id] = null; });
+    fetch('am/ke3/' + id + '.mp3?v=1').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((b) => ac.decodeAudioData(b)).then((x) => { KE.buf[id] = x; }).catch(() => { KE.buf[id] = null; });
   });
 }
 // chia câu kể thành từng cụm theo chỗ ngắt hơi; có nhịp đo sẵn thì dùng, không thì chia theo độ dài chữ
