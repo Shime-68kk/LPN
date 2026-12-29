@@ -20,7 +20,7 @@ N.khi('k', (e) => { if (e.L > L) { L = e.L; st = {}; luu(); moiVan(); } else if 
 N.khi('co', (c) => { G.co = c; if (c) het(); noi(); }); N.khi('chao', () => het()); setInterval(() => N.co && het(), 9000);
 const moiVan = () => { (nghe.van || []).forEach((f) => f()); }; G.lamLai = () => { L++; st = {}; luu(); het(); moiVan(); };
 G.RN = (s) => { s = (s * 2654435761 + L * 7919) >>> 0 || 7; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
-let mat = 0; const noi = () => { clearTimeout(mat); if (N.co) $('mat').classList.remove('co'); else mat = setTimeout(() => { if (!N.co && G.buoc > 0) $('mat').classList.add('co'); }, 2500); };
+let mat = 0; const noi = () => { clearTimeout(mat); if (N.co) $('mat').classList.remove('co'); else mat = setTimeout(() => { if (!N.co && G.buoc > 0 && !(G.buoc >= 19 && G.lay('vegia'))) $('mat').classList.add('co'); }, 2500); };
 
 // ---------- màn hình: khung 1000 đơn vị ngang, tràn trên dưới; máy cầm dọc thì tự xoay ngang ----------
 const san = $('san'), cv = $('cv'), g = cv.getContext('2d'); let s = 1, ox = 0, oy = 0, d = 1, doc = false; G.g = g;
