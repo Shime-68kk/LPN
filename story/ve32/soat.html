@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Be+Vietnam+Pro:wght@500&family=Fraunces:opsz,wght@9..144,600&display=swap">
 <style>html,body{margin:0;height:100%;background:#f3e7cd;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}canvas{position:fixed;left:0;top:0}</style></head>
-<body><canvas id="cv"></canvas><script src="ve.js?v=21"></script><script src="but.js?v=21"></script><script src="mat-ve.js?v=21"></script><script src="soat.js?v=21"></script><script>
+<body><canvas id="cv"></canvas><script src="ve.js?v=22"></script><script src="but.js?v=22"></script><script src="mat-ve.js?v=22"></script><script src="soat.js?v=22"></script><script>
 // màn soát vé đứng riêng: em mở link này, kéo tấm vé cho khít vào khung là đọc được. Qua 11 giờ 59 đêm 31/12 thì ra câu thứ hai.
 (() => { const c = document.getElementById('cv'), g = c.getContext('2d'); let t0 = 0, keo = null; const gio = () => performance.now() / 1000, S = SOAT();
 const co = () => { const w = innerWidth, h = innerHeight, d = Math.min(3, devicePixelRatio || 1); c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.width = w + 'px'; c.style.height = h + 'px'; };
