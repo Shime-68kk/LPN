@@ -984,11 +984,9 @@
       "title": "Vặn nhỏ lửa",
       "cost": 0,
       "anyOrder": true,
-      "openAt": "2026-12-31T12:00:00+07:00",
-      "early": { "quang": "2026-12-30T00:00:00+07:00" },
       "scene": "dem",
       "cast": ["quang"],
-      "announce": {"key": "c27", "kicker": "Trưa 31, 12 giờ", "title": "Có chương mới cho em", "text": "Chương 25 · Vặn nhỏ lửa. Một chương ngắn thôi, đọc hết sẽ thấy một chuyến tàu.", "ok": "Mở ra xem", "later": "Để sau"},
+      "announce": {"key": "c27-mo", "kicker": "Chương 25 · Đã mở", "title": "Có chương mới cho em", "text": "Vặn nhỏ lửa. Một chương ngắn thôi, đọc hết sẽ thấy một chuyến tàu.", "ok": "Mở ra xem", "later": "Để sau"},
       "lines": [
         { "who": "none", "text": "29/12 · Ngày thứ 145" },
         { "cast": ["quang"] },
@@ -1010,8 +1008,8 @@
         { "who": "ke", "text": "Chẳng có gì to tát để kể. Một bữa lẩu, một trận cáu, và một người nằm ngay bên cạnh." },
         { "who": "ke", "text": "Xa nhau rồi mới biết, thứ mình thèm nhất lại là một ngày bình thường như thế." },
         { "who": "quang", "text": "Hôm ấy anh cáu. Anh xin lỗi em nhé. Lần sau anh vặn nhỏ lửa sớm hơn." },
-        { "who": "ke", "text": "Năm nay chỉ còn đúng một đêm nữa thôi." },
-        { "who": "ke", "text": "Và đêm ấy, có một chuyến tàu." }
+        { "who": "ke", "text": "Năm nay sắp hết rồi." },
+        { "who": "ke", "text": "Và đêm cuối cùng, có một chuyến tàu." }
       ]
     },
     {
@@ -1019,11 +1017,9 @@
       "title": "Toa bên kia không có ai",
       "cost": 0,
       "anyOrder": true,
-      "openAt": "2026-12-31T20:00:00+07:00",
-      "early": { "quang": "2026-12-30T00:00:00+07:00" },
       "scene": "dem",
       "cast": ["quang"],
-      "announce": {"key": "c28", "kicker": "Tối 31, 8 giờ", "title": "Còn một chuyến tàu nữa", "text": "Chương 26 · Toa bên kia không có ai. Chương này phải hai người cùng mở: mỗi người một điện thoại, vừa gọi cho nhau vừa chơi, khoảng một tiếng.", "ok": "Mở ra xem", "later": "Để sau"},
+      "announce": {"key": "c28-mo", "kicker": "Chương 26 · Đã mở", "title": "Còn một chuyến tàu nữa", "text": "Toa bên kia không có ai. Chương này phải hai người cùng mở: mỗi người một điện thoại, vừa gọi cho nhau vừa chơi, khoảng một tiếng.", "ok": "Mở ra xem", "later": "Để sau"},
       "game": {"page": "ve32/", "title": "Toa bên kia không có ai", "text": "Gọi cho nhau, bật loa ngoài. Rồi hai người cùng bấm, xoay ngang điện thoại nha.", "btn": "Lên tàu"},
       "lines": [
         { "who": "none", "text": "Ngày 32 tháng 12" },
