@@ -978,6 +978,62 @@
         { "who": "ke", "text": "Mít ướt mười chín tuổi, đọc đến đây mà khóc cũng được. Cậu tập lau rồi." },
         { "who": "quang", "text": "Mười chín tuổi, mình đi cùng nhau từ đầu nhé." }
       ]
+    },
+    {
+      "id": "c27",
+      "title": "Vặn nhỏ lửa",
+      "cost": 0,
+      "anyOrder": true,
+      "openAt": "2026-12-31T12:00:00+07:00",
+      "early": { "quang": "2026-12-30T00:00:00+07:00" },
+      "scene": "dem",
+      "cast": ["quang"],
+      "announce": {"key": "c27", "kicker": "Trưa 31, 12 giờ", "title": "Có chương mới cho em", "text": "Chương 25 · Vặn nhỏ lửa. Một chương ngắn thôi, đọc hết sẽ thấy một chuyến tàu.", "ok": "Mở ra xem", "later": "Để sau"},
+      "lines": [
+        { "who": "none", "text": "29/12 · Ngày thứ 145" },
+        { "cast": ["quang"] },
+        { "who": "ke", "text": "Xa nhau một thời gian, rồi cũng đến hôm được gặp lại." },
+        { "who": "ke", "text": "Vậy mà hôm ấy, người đến không hẳn là cậu của mọi khi." },
+        { "who": "ke", "text": "Dạy xong là cậu chạy ra xe. Xuống xe thì lại dính ngay giờ dạy online." },
+        { "who": "ke", "text": "Cái gì cũng cập rập. Cậu cáu." },
+        { "who": "ke", "text": "Thật ra là cáu với cái đồng hồ. Mà người ở ngay trước mặt lại là em." },
+        { "who": "ke", "text": "Đi cả một quãng đường để được gặp nhau, gặp rồi lại đi cáu. Nghĩ lại, cậu thấy mình dở thật." },
+        { "cast": ["quang", "thuy"] },
+        { "near": 0.35 },
+        { "who": "ke", "text": "Hôm ấy, hai đứa đi ăn lẩu." },
+        { "who": "ke", "text": "Nồi lẩu nào cũng có lúc sôi quá, nước chực trào cả ra ngoài." },
+        { "who": "ke", "text": "Chẳng ai vì thế mà bê cả nồi đi đổ." },
+        { "who": "ke", "text": "Chỉ cần một người với tay, vặn nhỏ lửa. Một lúc sau, nó lại sôi lăn tăn như cũ." },
+        { "near": 1, "heart": true },
+        { "who": "ke", "text": "Hai đứa cũng thế. Làm hòa, rồi lại ngồi cạnh nhau như mọi hôm." },
+        { "who": "ke", "text": "Đêm, hai đứa nằm nói chuyện. Hết chuyện này sang chuyện khác." },
+        { "who": "ke", "text": "Chẳng có gì to tát để kể. Một bữa lẩu, một trận cáu, và một người nằm ngay bên cạnh." },
+        { "who": "ke", "text": "Xa nhau rồi mới biết, thứ mình thèm nhất lại là một ngày bình thường như thế." },
+        { "who": "quang", "text": "Hôm ấy anh cáu. Anh xin lỗi em nhé. Lần sau anh vặn nhỏ lửa sớm hơn." },
+        { "who": "ke", "text": "Năm nay chỉ còn đúng một đêm nữa thôi." },
+        { "who": "ke", "text": "Và đêm ấy, có một chuyến tàu." }
+      ]
+    },
+    {
+      "id": "c28",
+      "title": "Toa bên kia không có ai",
+      "cost": 0,
+      "anyOrder": true,
+      "openAt": "2026-12-31T20:00:00+07:00",
+      "early": { "quang": "2026-12-30T00:00:00+07:00" },
+      "scene": "dem",
+      "cast": ["quang"],
+      "announce": {"key": "c28", "kicker": "Tối 31, 8 giờ", "title": "Còn một chuyến tàu nữa", "text": "Chương 26 · Toa bên kia không có ai. Chương này phải hai người cùng mở: mỗi người một điện thoại, vừa gọi cho nhau vừa chơi, khoảng một tiếng.", "ok": "Mở ra xem", "later": "Để sau"},
+      "game": {"page": "ve32/", "title": "Toa bên kia không có ai", "text": "Gọi cho nhau, bật loa ngoài. Rồi hai người cùng bấm, xoay ngang điện thoại nha.", "btn": "Lên tàu"},
+      "lines": [
+        { "who": "none", "text": "Ngày 32 tháng 12" },
+        { "cast": ["quang"] },
+        { "who": "ke", "text": "Lịch không có ngày này. Vé thì có." },
+        { "who": "ke", "text": "Hai tấm vé, cùng một chuyến tàu đêm. Toa 6 và toa 7. Cánh cửa nối ở giữa bị kẹt." },
+        { "who": "ke", "text": "Mỗi người một điện thoại, mỗi máy hiện một toa." },
+        { "who": "ke", "text": "Thấy gì thì kể cho người kia nghe. Đừng cho nhau xem máy nhé." },
+        { "who": "quang", "text": "Gọi cho anh trước đã. Rồi hai đứa mình cùng lên tàu." }
+      ]
     }
   ]
 }
