@@ -1,0 +1,1 @@
+giot-2027.mp3: cắt từ story/dem-dai/am/nen/lang.mp3, chỉnh độ to và thêm đoạn nhỏ dần. CC BY 4.0, ghi công tác giả ở story/dem-dai/am/nen/GHI-CONG.txt (Scott Buckley, Kevin MacLeod).
