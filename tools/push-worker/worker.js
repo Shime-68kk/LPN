@@ -130,14 +130,15 @@ async function notify(req, env) {
 // ===== Shop vỏ tai nghe (story/vo-tai-nghe/) =====
 // Đơn lưu ở lpn/players/quang/shop/{mã}; cùng một mã gửi lại thì trả số cũ, không báo lần hai.
 // Sổ trống thì đếm từ số 1. thu: chỉ kiểm, không lưu, không báo.
-const MAU = { 1: 'Nắp và thân', 2: 'Đóng thì ngủ, mở thì thức', 3: 'Lưng tựa lưng', 4: 'Chung chăn', 5: 'Đội vỏ dừa', 6: 'Giọt nước ánh sáng', 7: 'Cầm lái', 8: 'Thương muốn ăn luôn', 9: 'Đè bẹp', 10: 'Véo má', 12: 'Móc lắc cá voi', 13: 'Móc lắc nghiêng ô' }, TMOC = ['', 'cá voi', 'nghiêng ô'], GOI = (k) => (k > 11 ? MAU[k] : k + '. ' + MAU[k]);
+const MAU = { 1: 'Nắp và thân', 2: 'Đóng thì ngủ, mở thì thức', 3: 'Lưng tựa lưng', 4: 'Chung chăn', 5: 'Đội vỏ dừa', 6: 'Giọt nước ánh sáng', 7: 'Cầm lái', 8: 'Thương muốn ăn luôn', 9: 'Đè bẹp', 10: 'Véo má' }, TMOC = ['', 'cá voi', 'nghiêng ô', 'rái cá nắm tay', 'cánh cụt tặng sỏi', 'đuôi chụm đuôi', 'nấm che cho ốc', 'khủng long ôm trứng', 'ong thơm má hoa', 'một cốc hai ống hút', 'T xoa đầu Q', 'hai bé tai nghe', 'bóng bay chở em'], GOI = (k) => (k > 11 ? MAU[k] : k + '. ' + MAU[k]);
+TMOC.forEach((t, m) => { if (m) MAU[11 + m] = 'Móc khóa ' + t; }); // món 12 trở đi là móc khóa: số món = số móc + 11
 // Mở bằng link ngoài app thì không có tên người dùng: đoán theo cỡ màn hình điện thoại của hai người.
 const MAY = { '393x852': 'thuy', '428x926': 'quang' };
 export async function order(req, env) {
   const ma = typeof req.ma === 'string' && /^[a-z0-9]{4,12}$/.test(req.ma) ? req.ma : null;
   const mau = Array.isArray(req.mau) ? [...new Set(req.mau.map(Number))].filter((k) => MAU[k]) : [];
   if (!ma || !mau.length) return null;
-  const treo = {}; for (const k of mau) { const m = Number((req.treo || {})['m' + k]); if (k < 10 && k !== 6 && TMOC[m]) treo['m' + k] = m; } // móc mua thêm treo vào mẫu
+  const treo = {}; for (const k of mau) { const m = Number((req.treo || {})['m' + k]); if (k < 10 && TMOC[m] && (k !== 6 || m > 2)) treo['m' + k] = m; } // móc mua thêm treo vào mẫu
   const them = (k) => (treo['m' + k] ? ' thêm móc ' + TMOC[treo['m' + k]] : ''), dem = mau.length + Object.keys(treo).length;
   const nhan = String(req.nhan || '').trim().slice(0, 500);
   const truoc = mau.includes(Number(req.truoc)) ? Number(req.truoc) : mau.length === 1 ? mau[0] : 0;
@@ -153,7 +154,7 @@ export async function order(req, env) {
   const body = [
     truoc ? 'Làm trước: ' + GOI(truoc) + (them(truoc) && ',' + them(truoc)) : '',
     nhan ? 'Ghi chú: “' + snippet(nhan, 300) + '”' : 'Không có ghi chú.',
-    'Đơn số ' + so + (mau.length > 1 ? ', ' + (mau.length === Object.keys(MAU).length ? 'lấy hết cả shop' : dem + ' món: ' + mau.map((k) => (k > 11 ? MAU[k].toLowerCase() : k + them(k))).join(', ')) : ''),
+    'Đơn số ' + so + (mau.length > 1 ? ', ' + (mau.length === Object.keys(MAU).length ? 'lấy hết cả shop' : dem + ' món: ' + [['vỏ số ', mau.filter((k) => k < 12).map((k) => k + them(k))], ['móc khóa ', mau.filter((k) => k > 11).map((k) => TMOC[k - 11])]].filter((x) => x[1].length).map((x) => x[0] + x[1].join(', ')).join('; ')) : ''),
     'Bấm vào để xem việc cần làm.',
   ].filter(Boolean).join('\n');
   const sent = await push(env, 'quang', JSON.stringify({ title: ai + ' vừa đặt hàng', body, url: 'story/vo-tai-nghe/?don=' + ma, tag: 'shop-' + ma }));
