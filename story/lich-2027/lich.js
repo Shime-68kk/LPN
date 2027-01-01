@@ -2,7 +2,7 @@
 // Tiếng lật giấy: Kenney (CC0).
 (() => {
   const $ = (s) => document.querySelector(s), W = 21, H = 15, N = 26, SO = 13, RAD = Math.PI / 180;
-  const NGHIENG = 20 * RAD, R0 = .3, RV = .76, DAY = .034, BIA = .16, VB = 1;
+  const NGHIENG = 20 * RAD, R0 = .3, RV = .76, DAY = .034, BIA = .16, VB = 2;
   const tenTo = (k) => (k ? 'Tháng ' + k : 'Bìa'), anh = (k) => `anh/${k || 13}.webp?v=${VB}`;
   const ren = new THREE.WebGLRenderer({ canvas: $('#san'), antialias: true, alpha: true, powerPreference: 'high-performance' });
   ren.setPixelRatio(Math.min(devicePixelRatio || 1, 3)); ren.outputColorSpace = THREE.SRGBColorSpace; ren.toneMapping = THREE.NoToneMapping;
