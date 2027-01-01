@@ -71,7 +71,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://api.open-meteo.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Dancing+Script:wght@500;700&family=Patrick+Hand&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" />
-  <link rel="stylesheet" href="home.css?v=51" />
+  <link rel="stylesheet" href="home.css?v=52" />
   <link rel="stylesheet" href="noel.css?v=8" />
 </head>
 <body data-weather="nang">
@@ -218,6 +218,18 @@
       </span>
       <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
     </a>
+
+    <!-- Shop vỏ tai nghe (1/1/2027): lối vào cố định, chạm thẻ để mua, chạm "xem đơn" để mở sổ đơn -->
+    <div class="game-card vo-card">
+      <a class="vo-mua" href="../story/vo-tai-nghe/?tu=nha">
+        <img class="game-thumb" src="../story/vo-tai-nghe/mau/5.jpg?v=7" alt="" width="48" height="48" loading="lazy" />
+        <span class="game-meta">
+          <span class="eyebrow">Shop vỏ tai nghe</span>
+          <span class="game-title">Vỏ tai nghe hai bé</span>
+        </span>
+      </a>
+      <a class="vo-don" id="vo-don" href="../story/vo-tai-nghe/?don&amp;tu=nha">xem đơn</a>
+    </div>
 
     <div class="song-row">
       <img class="song-cover" id="sugg-cover" src="../assets/thumbs/cover-3.webp" alt="" width="48" height="48" />
@@ -434,6 +446,10 @@
   <script src="home.js?v=52"></script>
   <script src="noel.js?v=8"></script>
   <script src="quay-hang.js?v=2"></script>
+  <script>
+    // thẻ shop vỏ tai nghe: máy anh Quang hiện chấm khi có đơn chưa xem (chỉ đọc sổ đơn)
+    (() => { try { if (localStorage.getItem('lpn:who') !== 'quang') return; const xem = () => fetch('https://yeult-diary-default-rtdb.asia-southeast1.firebasedatabase.app/lpn/players/quang/shop.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null).then((d) => { const moi = Math.max(0, ...Object.values(d || {}).map((x) => +x.at || 0)) > (+localStorage.getItem('vo-don-xem') || 0), e = document.getElementById('vo-don'); e.classList.toggle('moi', moi); e.textContent = moi ? 'đơn mới' : 'xem đơn'; }).catch(() => 0); xem(); document.addEventListener('visibilitychange', () => { if (!document.hidden) xem(); }); addEventListener('pageshow', (e) => { if (e.persisted) xem(); }); } catch (e) { /* bỏ qua */ } })();
+  </script>
   <script src="../shop/skins.js?v=35"></script>
   <script>
     // Tiệm Sâu đang có sự kiện thì gắn nhãn lên ô; máy này chưa xem thì nhãn nhấp nháy.
