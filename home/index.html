@@ -445,7 +445,7 @@
   <script src="thu-giong.js?v=4"></script>
   <script src="home.js?v=52"></script>
   <script src="noel.js?v=8"></script>
-  <script src="quay-hang.js?v=3"></script>
+  <script src="quay-hang.js?v=4"></script>
   <script>
     // thẻ shop vỏ tai nghe: máy anh Quang hiện chấm khi có đơn chưa xem (chỉ đọc sổ đơn)
     (() => { try { if (localStorage.getItem('lpn:who') !== 'quang') return; const xem = () => fetch('https://yeult-diary-default-rtdb.asia-southeast1.firebasedatabase.app/lpn/players/quang/shop.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null).then((d) => { const moi = Math.max(0, ...Object.values(d || {}).map((x) => +x.at || 0)) > (+localStorage.getItem('vo-don-xem') || 0), e = document.getElementById('vo-don'); e.classList.toggle('moi', moi); e.textContent = moi ? 'đơn mới' : 'xem đơn'; }).catch(() => 0); xem(); document.addEventListener('visibilitychange', () => { if (!document.hidden) xem(); }); addEventListener('pageshow', (e) => { if (e.persisted) xem(); }); } catch (e) { /* bỏ qua */ } })();
