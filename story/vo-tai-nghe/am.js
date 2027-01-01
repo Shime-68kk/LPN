@@ -8,7 +8,7 @@
   let ac = null, nen = null, nhac = null, tong = null, tat = false, can = null, muc = .3; const KHO = {}; try { tat = localStorage.getItem('vo-nhac') === '0'; } catch (e) { /* bỏ qua */ }
   const giai = (b) => new Promise((ok, no) => { const p = new OC(1, 1, 44100).decodeAudioData(b, ok, no); if (p && p.catch) p.catch(no); });
   const tai = (k) => KHO[k] || (KHO[k] = fetch(`am/${k}.mp3?v=${V}`).then((r) => r.ok ? r.arrayBuffer() : Promise.reject()).then(giai).then((b) => { KHO[k].b = b; return b; }).catch(() => { delete KHO[k]; return null; }));
-  const TEN = ['tach', 'roi', 'cop', 'cop2', 'nuoc', 'nuoc2', 'vuta', 'vutb', 'vutc', 'mo', 'dong', 'cam', 'gio', 'chuong', 'ky'];
+  const TEN = ['tach', 'roi', 'cop', 'cop2', 'nuoc', 'nuoc2', 'vuta', 'vutb', 'vutc', 'mo', 'dong', 'cam', 'moc', 'gio', 'chuong', 'ky'];
   const AM = window.AM = { bai: B, chay: () => !!ac && ac.state === 'running', tai: () => Promise.all([tai('nhac' + so), ...TEN.map(tai)]),
     mo() { if (!AC) return false; try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* máy cũ */ } if (!ac) { ac = new AC(); tong = ac.createDynamicsCompressor(); tong.threshold.value = -8; tong.ratio.value = 4; tong.connect(ac.destination); nen = ac.createGain(); nen.gain.value = 0; nen.connect(tong); } if (ac.state !== 'running') ac.resume().catch(() => 0); return true; },
     // chờ máy phát tiếng chạy thật (iPhone mất vài chục phần nghìn giây), tối đa 1/4 giây

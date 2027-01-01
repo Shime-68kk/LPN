@@ -130,7 +130,7 @@ async function notify(req, env) {
 // ===== Shop vỏ tai nghe (story/vo-tai-nghe/) =====
 // Đơn lưu ở lpn/players/quang/shop/{mã}; cùng một mã gửi lại thì trả số cũ, không báo lần hai.
 // Sổ trống thì đếm từ số 1. thu: chỉ kiểm, không lưu, không báo.
-const MAU = { 1: 'Nắp và thân', 2: 'Đóng thì ngủ, mở thì thức', 3: 'Lưng tựa lưng', 4: 'Chung chăn', 5: 'Đội vỏ dừa', 6: 'Giọt nước ánh sáng', 7: 'Cầm lái', 8: 'Thương muốn ăn luôn', 9: 'Đè bẹp', 10: 'Véo má' };
+const MAU = { 1: 'Nắp và thân', 2: 'Đóng thì ngủ, mở thì thức', 3: 'Lưng tựa lưng', 4: 'Chung chăn', 5: 'Đội vỏ dừa', 6: 'Giọt nước ánh sáng', 7: 'Cầm lái', 8: 'Thương muốn ăn luôn', 9: 'Đè bẹp', 10: 'Véo má', 12: 'Móc lắc cá voi', 13: 'Móc lắc nghiêng ô' }, GOI = (k) => (k > 11 ? MAU[k] : k + '. ' + MAU[k]);
 // Mở bằng link ngoài app thì không có tên người dùng: đoán theo cỡ màn hình điện thoại của hai người.
 const MAY = { '393x852': 'thuy', '428x926': 'quang' };
 export async function order(req, env) {
@@ -149,9 +149,9 @@ export async function order(req, env) {
   if (req.thu) return { so, thu: true };
   await db('lpn/players/quang/shop/' + ma, 'PUT', { so, at: Date.now(), ai: who, mau, truoc, nhan });
   const body = [
-    truoc ? 'Làm trước: ' + truoc + '. ' + MAU[truoc] : '',
+    truoc ? 'Làm trước: ' + GOI(truoc) : '',
     nhan ? 'Ghi chú: “' + snippet(nhan, 300) + '”' : 'Không có ghi chú.',
-    'Đơn số ' + so + (mau.length > 1 ? ', ' + (mau.length === 10 ? 'cả 10 mẫu' : mau.length + ' mẫu: ' + mau.join(', ')) : ''),
+    'Đơn số ' + so + (mau.length > 1 ? ', ' + (mau.length === Object.keys(MAU).length ? 'lấy hết cả shop' : mau.length + ' món: ' + mau.map((k) => (k > 11 ? MAU[k].toLowerCase() : k)).join(', ')) : ''),
   ].filter(Boolean).join('\n');
   const sent = await push(env, 'quang', JSON.stringify({ title: ai + ' vừa đặt hàng', body, url: 'story/vo-tai-nghe/?don=' + ma, tag: 'shop-' + ma }));
   return { so, sent };
