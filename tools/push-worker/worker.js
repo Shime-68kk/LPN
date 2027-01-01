@@ -129,7 +129,7 @@ async function notify(req, env) {
 
 // ===== Shop vỏ tai nghe (story/vo-tai-nghe/) =====
 // Đơn lưu ở lpn/players/quang/shop/{mã}; cùng một mã gửi lại thì trả số cũ, không báo lần hai.
-// Đơn số 1 đã nhận ngày 1/1/2027 trước khi có chỗ lưu này nên số mới đếm từ 2. thu: chỉ kiểm, không lưu, không báo.
+// Sổ trống thì đếm từ số 1. thu: chỉ kiểm, không lưu, không báo.
 const MAU = { 1: 'Nắp và thân', 2: 'Đóng thì ngủ, mở thì thức', 3: 'Lưng tựa lưng', 4: 'Chung chăn', 5: 'Đội vỏ dừa', 6: 'Giọt nước ánh sáng', 7: 'Cầm lái', 8: 'Thương muốn ăn luôn', 9: 'Đè bẹp', 10: 'Véo má' };
 // Mở bằng link ngoài app thì không có tên người dùng: đoán theo cỡ màn hình điện thoại của hai người.
 const MAY = { '393x852': 'thuy', '428x926': 'quang' };
@@ -145,7 +145,7 @@ export async function order(req, env) {
   if (cu[ma]) return { so: cu[ma].so };
   const ds = Object.values(cu);
   if (ds.filter((d) => Date.now() - d.at < 3600000).length >= 12) return { ban: true };
-  const so = Math.max(1, ...ds.map((d) => d.so || 0)) + 1;
+  const so = Math.max(0, ...ds.map((d) => d.so || 0)) + 1;
   if (req.thu) return { so, thu: true };
   await db('lpn/players/quang/shop/' + ma, 'PUT', { so, at: Date.now(), ai: who, mau, truoc, nhan });
   const body = [
