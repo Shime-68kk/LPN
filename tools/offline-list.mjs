@@ -16,7 +16,7 @@ import path from 'node:path';
 
 const DIR = path.resolve(process.argv[2] || 'dist');
 const TOP = ['index.html', 'manifest.json', 'assets', 'home', 'game', 'shop', 'story'];
-const SKIP = /^(assets\/bang1\/|legacy\/|story\/dem-dai\/am\/ke2\/|story\/vo-tai-nghe\/)|(^|\/)\.|\.(md|mjs|py|sh|bak)$/;
+const SKIP = /^(assets\/bang1\/|legacy\/|story\/dem-dai\/am\/ke2\/|story\/vo-tai-nghe\/|story\/lich-2027\/)|(^|\/)\.|\.(md|mjs|py|sh|bak)$/;
 const WEB = /\.(html|js|css|json|txt|svg|png|jpe?g|webp|gif|ico|mp3|m4a|woff2?|ttf)$/i;
 const MEDIA = /\.(png|jpe?g|webp|gif|mp3|m4a)$/i;
 
