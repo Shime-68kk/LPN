@@ -130,13 +130,15 @@ async function notify(req, env) {
 // ===== Shop vỏ tai nghe (story/vo-tai-nghe/) =====
 // Đơn lưu ở lpn/players/quang/shop/{mã}; cùng một mã gửi lại thì trả số cũ, không báo lần hai.
 // Sổ trống thì đếm từ số 1. thu: chỉ kiểm, không lưu, không báo.
-const MAU = { 1: 'Nắp và thân', 2: 'Đóng thì ngủ, mở thì thức', 3: 'Lưng tựa lưng', 4: 'Chung chăn', 5: 'Đội vỏ dừa', 6: 'Giọt nước ánh sáng', 7: 'Cầm lái', 8: 'Thương muốn ăn luôn', 9: 'Đè bẹp', 10: 'Véo má', 12: 'Móc lắc cá voi', 13: 'Móc lắc nghiêng ô' }, GOI = (k) => (k > 11 ? MAU[k] : k + '. ' + MAU[k]);
+const MAU = { 1: 'Nắp và thân', 2: 'Đóng thì ngủ, mở thì thức', 3: 'Lưng tựa lưng', 4: 'Chung chăn', 5: 'Đội vỏ dừa', 6: 'Giọt nước ánh sáng', 7: 'Cầm lái', 8: 'Thương muốn ăn luôn', 9: 'Đè bẹp', 10: 'Véo má', 12: 'Móc lắc cá voi', 13: 'Móc lắc nghiêng ô' }, TMOC = ['', 'cá voi', 'nghiêng ô'], GOI = (k) => (k > 11 ? MAU[k] : k + '. ' + MAU[k]);
 // Mở bằng link ngoài app thì không có tên người dùng: đoán theo cỡ màn hình điện thoại của hai người.
 const MAY = { '393x852': 'thuy', '428x926': 'quang' };
 export async function order(req, env) {
   const ma = typeof req.ma === 'string' && /^[a-z0-9]{4,12}$/.test(req.ma) ? req.ma : null;
   const mau = Array.isArray(req.mau) ? [...new Set(req.mau.map(Number))].filter((k) => MAU[k]) : [];
   if (!ma || !mau.length) return null;
+  const treo = {}; for (const k of mau) { const m = Number((req.treo || {})['m' + k]); if (k < 10 && k !== 6 && TMOC[m]) treo['m' + k] = m; } // móc mua thêm treo vào mẫu
+  const them = (k) => (treo['m' + k] ? ' thêm móc ' + TMOC[treo['m' + k]] : ''), dem = mau.length + Object.keys(treo).length;
   const nhan = String(req.nhan || '').trim().slice(0, 500);
   const truoc = mau.includes(Number(req.truoc)) ? Number(req.truoc) : mau.length === 1 ? mau[0] : 0;
   const who = Object.hasOwn(WHO, req.ai) ? req.ai : Object.hasOwn(MAY, req.man) ? MAY[req.man] : '';
@@ -147,11 +149,12 @@ export async function order(req, env) {
   if (ds.filter((d) => Date.now() - d.at < 3600000).length >= 12) return { ban: true };
   const so = Math.max(0, ...ds.map((d) => d.so || 0)) + 1;
   if (req.thu) return { so, thu: true };
-  await db('lpn/players/quang/shop/' + ma, 'PUT', { so, at: Date.now(), ai: who, mau, truoc, nhan });
+  await db('lpn/players/quang/shop/' + ma, 'PUT', { so, at: Date.now(), ai: who, mau, treo, truoc, nhan });
   const body = [
-    truoc ? 'Làm trước: ' + GOI(truoc) : '',
+    truoc ? 'Làm trước: ' + GOI(truoc) + (them(truoc) && ',' + them(truoc)) : '',
     nhan ? 'Ghi chú: “' + snippet(nhan, 300) + '”' : 'Không có ghi chú.',
-    'Đơn số ' + so + (mau.length > 1 ? ', ' + (mau.length === Object.keys(MAU).length ? 'lấy hết cả shop' : mau.length + ' món: ' + mau.map((k) => (k > 11 ? MAU[k].toLowerCase() : k)).join(', ')) : ''),
+    'Đơn số ' + so + (mau.length > 1 ? ', ' + (mau.length === Object.keys(MAU).length ? 'lấy hết cả shop' : dem + ' món: ' + mau.map((k) => (k > 11 ? MAU[k].toLowerCase() : k + them(k))).join(', ')) : ''),
+    'Bấm vào để xem việc cần làm.',
   ].filter(Boolean).join('\n');
   const sent = await push(env, 'quang', JSON.stringify({ title: ai + ' vừa đặt hàng', body, url: 'story/vo-tai-nghe/?don=' + ma, tag: 'shop-' + ma }));
   return { so, sent };
