@@ -14,3 +14,5 @@ node -e "process.stdout.write(JSON.stringify(require(require('os').homedir()+'/.
 ```
 
 Khoá bí mật chỉ nằm trong secret `VAPID_JWK` trên Cloudflare và trong `~/.config/lpn-push/vapid.json`. Không đưa nó lên GitHub.
+
+Trang vỏ tai nghe (`story/vo-tai-nghe/`) gọi `POST /don` khi đặt hàng. Đơn lưu ở `lpn/players/quang/shop/{mã}` rồi báo về máy anh Quang: mẫu làm trước, ghi chú, số đơn. Chạm thông báo thì mở `story/vo-tai-nghe/?don={mã}`. Gửi kèm `thu: true` thì chỉ kiểm, không lưu, không báo.

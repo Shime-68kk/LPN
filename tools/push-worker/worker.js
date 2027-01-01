@@ -1,7 +1,7 @@
 // Gửi thông báo đẩy khi nhật ký có bài mới hay bình luận mới (home/diary.js gọi sau khi lưu lên Firebase).
 // Chạy riêng trên Cloudflare (worker "lpn-push"), tách khỏi trang chính vì cần giữ khoá bí mật VAPID.
 //   POST /diary  { from: "quang" | "thuy", id: "<mã trang nhật ký>", cid?: "<mã bình luận>" }
-//   POST /don    { ma, mau: [số mẫu], nhan, ai, thu }   đơn chơi của trang story/vo-tai-nghe/ (0đ), xem phần "Shop" bên dưới
+//   POST /don    { ma, mau: [số mẫu], truoc, nhan, ai, man, thu }   đơn chơi của trang story/vo-tai-nghe/ (0đ), xem phần "Shop" bên dưới
 // Worker tự đọc lại trang đó trên Firebase để soạn nội dung, nên không ai gửi được chữ tuỳ ý:
 // chỉ báo khi bài / bình luận đúng là của người gửi, vừa viết trong 15 phút, và mỗi cái một lần
 // (đánh dấu ở diary/{mã}/notified/{post | mã bình luận}; Firebase chỉ cho ghi vào diary/ và lpn/players/).
@@ -131,12 +131,15 @@ async function notify(req, env) {
 // Đơn lưu ở lpn/players/quang/shop/{mã}; cùng một mã gửi lại thì trả số cũ, không báo lần hai.
 // Đơn số 1 đã nhận ngày 1/1/2027 trước khi có chỗ lưu này nên số mới đếm từ 2. thu: chỉ kiểm, không lưu, không báo.
 const MAU = { 1: 'Nắp và thân', 2: 'Đóng thì ngủ, mở thì thức', 3: 'Lưng tựa lưng', 4: 'Chung chăn', 5: 'Đội vỏ dừa', 6: 'Giọt nước ánh sáng', 7: 'Cầm lái', 8: 'Thương muốn ăn luôn', 9: 'Đè bẹp', 10: 'Véo má' };
-async function order(req, env) {
+// Mở bằng link ngoài app thì không có tên người dùng: đoán theo cỡ màn hình điện thoại của hai người.
+const MAY = { '393x852': 'thuy', '428x926': 'quang' };
+export async function order(req, env) {
   const ma = typeof req.ma === 'string' && /^[a-z0-9]{4,12}$/.test(req.ma) ? req.ma : null;
   const mau = Array.isArray(req.mau) ? [...new Set(req.mau.map(Number))].filter((k) => MAU[k]) : [];
   if (!ma || !mau.length) return null;
   const nhan = String(req.nhan || '').trim().slice(0, 500);
-  const who = Object.hasOwn(WHO, req.ai) ? req.ai : '';
+  const truoc = mau.includes(Number(req.truoc)) ? Number(req.truoc) : mau.length === 1 ? mau[0] : 0;
+  const who = Object.hasOwn(WHO, req.ai) ? req.ai : Object.hasOwn(MAY, req.man) ? MAY[req.man] : '';
   const ai = WHO[who] || 'Máy lạ';
   const cu = (await db('lpn/players/quang/shop')) || {};
   if (cu[ma]) return { so: cu[ma].so };
@@ -144,9 +147,13 @@ async function order(req, env) {
   if (ds.filter((d) => Date.now() - d.at < 3600000).length >= 12) return { ban: true };
   const so = Math.max(1, ...ds.map((d) => d.so || 0)) + 1;
   if (req.thu) return { so, thu: true };
-  await db('lpn/players/quang/shop/' + ma, 'PUT', { so, at: Date.now(), ai: who, mau, nhan });
-  const body = ai + ' đặt ' + (mau.length === 10 ? 'cả 10 mẫu' : mau.length + ' mẫu: ' + mau.map((k) => k + '. ' + MAU[k]).join(', ')) + (nhan ? '. Lời nhắn: ' + nhan : '');
-  const sent = await push(env, 'quang', JSON.stringify({ title: 'Shop có đơn số ' + so, body: snippet(body, 700), url: 'story/vo-tai-nghe/', tag: 'shop-' + ma }));
+  await db('lpn/players/quang/shop/' + ma, 'PUT', { so, at: Date.now(), ai: who, mau, truoc, nhan });
+  const body = [
+    truoc ? 'Làm trước: ' + truoc + '. ' + MAU[truoc] : '',
+    nhan ? 'Ghi chú: “' + snippet(nhan, 300) + '”' : 'Không có ghi chú.',
+    'Đơn số ' + so + (mau.length > 1 ? ', ' + (mau.length === 10 ? 'cả 10 mẫu' : mau.length + ' mẫu: ' + mau.join(', ')) : ''),
+  ].filter(Boolean).join('\n');
+  const sent = await push(env, 'quang', JSON.stringify({ title: ai + ' vừa đặt hàng', body, url: 'story/vo-tai-nghe/?don=' + ma, tag: 'shop-' + ma }));
   return { so, sent };
 }
 
