@@ -7,13 +7,13 @@
 //    - Mỗi lần mở trang (tối đa 2 phút một lần) đọc lại offline.json: file nào đổi mã băm thì tải lại, file nào bị bỏ thì xoá.
 //      Cài lần đầu: tải nhóm core (code, trang, dữ liệu) ngay, rồi nhóm warm (ảnh, tiếng Mặt B) từng file một.
 //      Nhạc (songs) tải khi nghe/chơi lần đầu, hoặc khi bấm "Tải nhạc về máy" ở trang chủ.
-//    - Không đụng tới: legacy/, assets/bang1/ (phim Mặt A, HLS), Firebase, thời tiết.
+//    - Không đụng tới: legacy/, assets/bang1/ (phim Mặt A, HLS), story/vo-tai-nghe/ (trang 3D, để mạng lo), Firebase, thời tiết.
 // 2) Thông báo đẩy (chương mới, sự kiện mới), chạm vào thì mở đúng trang.
 'use strict';
 const CACHE = 'lpn-off-1', FONTS = 'lpn-fonts-1', KEEP = [CACHE, FONTS];
 const ROOT = self.registration.scope; // .../ (gốc web)
 const META = ROOT + '__lpn/meta';
-const SKIP = /\/(assets\/bang1|legacy|_phim)\/|\/offline\.json$|\/service-worker\.js$/;
+const SKIP = /\/(assets\/bang1|legacy|_phim|story\/vo-tai-nghe)\/|\/offline\.json$|\/service-worker\.js$/;
 const WAIT = 2500;
 // Vừa có một lần mạng không kịp trả trong WAIT: 30s tới coi như mạng đang yếu, chỉ chờ 400ms rồi dùng bản đã lưu (vẫn tải bản mới ngầm).
 let slowUntil = 0;

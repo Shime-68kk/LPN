@@ -1,6 +1,7 @@
 // Gửi thông báo đẩy khi nhật ký có bài mới hay bình luận mới (home/diary.js gọi sau khi lưu lên Firebase).
 // Chạy riêng trên Cloudflare (worker "lpn-push"), tách khỏi trang chính vì cần giữ khoá bí mật VAPID.
 //   POST /diary  { from: "quang" | "thuy", id: "<mã trang nhật ký>", cid?: "<mã bình luận>" }
+//   POST /don    { ma, mau: [số mẫu], nhan, ai, thu }   đơn chơi của trang story/vo-tai-nghe/ (0đ), xem phần "Shop" bên dưới
 // Worker tự đọc lại trang đó trên Firebase để soạn nội dung, nên không ai gửi được chữ tuỳ ý:
 // chỉ báo khi bài / bình luận đúng là của người gửi, vừa viết trong 15 phút, và mỗi cái một lần
 // (đánh dấu ở diary/{mã}/notified/{post | mã bình luận}; Firebase chỉ cho ghi vào diary/ và lpn/players/).
@@ -88,17 +89,10 @@ async function compose({ from, id, cid }) {
   };
 }
 
-async function notify(req, env) {
-  const msg = await compose(req);
-  if (!msg) return { sent: 0, skip: 'nothing' };
-  // Mỗi bài / bình luận chỉ báo một lần.
-  const mark = 'diary/' + req.id + '/notified/' + msg.key;
-  if (await db(mark)) return { sent: 0, skip: 'done' };
-  await db(mark, 'PUT', Date.now());
-  const to = req.from === 'quang' ? 'thuy' : 'quang';
+// Gửi một thông báo tới mọi máy của một người, trả số máy đã nhận.
+async function push(env, to, payload) {
   const subs = (await db('lpn/players/' + to + '/push')) || {};
   const jwk = JSON.parse(env.VAPID_JWK);
-  const payload = JSON.stringify({ title: msg.title, body: msg.body, url: 'home/?mo=nhat-ky', tag: 'nhat-ky-' + req.id + '-' + msg.key });
   let sent = 0;
   for (const [sid, sub] of Object.entries(subs)) {
     try {
@@ -118,7 +112,42 @@ async function notify(req, env) {
       if (res.status === 404 || res.status === 410) await db('lpn/players/' + to + '/push/' + sid, 'DELETE');
     } catch (e) { /* máy này lỗi thì thử máy khác */ }
   }
-  return { sent };
+  return sent;
+}
+
+async function notify(req, env) {
+  const msg = await compose(req);
+  if (!msg) return { sent: 0, skip: 'nothing' };
+  // Mỗi bài / bình luận chỉ báo một lần.
+  const mark = 'diary/' + req.id + '/notified/' + msg.key;
+  if (await db(mark)) return { sent: 0, skip: 'done' };
+  await db(mark, 'PUT', Date.now());
+  const to = req.from === 'quang' ? 'thuy' : 'quang';
+  const payload = JSON.stringify({ title: msg.title, body: msg.body, url: 'home/?mo=nhat-ky', tag: 'nhat-ky-' + req.id + '-' + msg.key });
+  return { sent: await push(env, to, payload) };
+}
+
+// ===== Shop vỏ tai nghe (story/vo-tai-nghe/) =====
+// Đơn lưu ở lpn/players/quang/shop/{mã}; cùng một mã gửi lại thì trả số cũ, không báo lần hai.
+// Đơn số 1 đã nhận ngày 1/1/2027 trước khi có chỗ lưu này nên số mới đếm từ 2. thu: chỉ kiểm, không lưu, không báo.
+const MAU = { 1: 'Nắp và thân', 2: 'Đóng thì ngủ, mở thì thức', 3: 'Lưng tựa lưng', 4: 'Chung chăn', 5: 'Đội vỏ dừa', 6: 'Giọt nước ánh sáng', 7: 'Cầm lái', 8: 'Thương muốn ăn luôn', 9: 'Đè bẹp', 10: 'Véo má' };
+async function order(req, env) {
+  const ma = typeof req.ma === 'string' && /^[a-z0-9]{4,12}$/.test(req.ma) ? req.ma : null;
+  const mau = Array.isArray(req.mau) ? [...new Set(req.mau.map(Number))].filter((k) => MAU[k]) : [];
+  if (!ma || !mau.length) return null;
+  const nhan = String(req.nhan || '').trim().slice(0, 500);
+  const who = Object.hasOwn(WHO, req.ai) ? req.ai : '';
+  const ai = WHO[who] || 'Máy lạ';
+  const cu = (await db('lpn/players/quang/shop')) || {};
+  if (cu[ma]) return { so: cu[ma].so };
+  const ds = Object.values(cu);
+  if (ds.filter((d) => Date.now() - d.at < 3600000).length >= 12) return { ban: true };
+  const so = Math.max(1, ...ds.map((d) => d.so || 0)) + 1;
+  if (req.thu) return { so, thu: true };
+  await db('lpn/players/quang/shop/' + ma, 'PUT', { so, at: Date.now(), ai: who, mau, nhan });
+  const body = ai + ' đặt ' + (mau.length === 10 ? 'cả 10 mẫu' : mau.length + ' mẫu: ' + mau.map((k) => k + '. ' + MAU[k]).join(', ')) + (nhan ? '. Lời nhắn: ' + nhan : '');
+  const sent = await push(env, 'quang', JSON.stringify({ title: 'Shop có đơn số ' + so, body: snippet(body, 700), url: 'story/vo-tai-nghe/', tag: 'shop-' + ma }));
+  return { so, sent };
 }
 
 export default {
@@ -128,10 +157,14 @@ export default {
     const cors = allowed ? { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Content-Type', Vary: 'Origin' } : {};
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const path = new URL(request.url).pathname;
-    if (request.method !== 'POST' || path !== '/diary' || !allowed) return new Response('Không có gì ở đây.', { status: 404 });
+    if (request.method !== 'POST' || (path !== '/diary' && path !== '/don') || !allowed) return new Response('Không có gì ở đây.', { status: 404 });
     let req;
     try { req = await request.json(); } catch (e) { return new Response('Sai định dạng.', { status: 400, headers: cors }); }
     try {
+      if (path === '/don') {
+        const d = await order(req || {}, env);
+        return Response.json(d || { loi: 'đơn trống' }, { status: !d ? 400 : d.ban ? 429 : 200, headers: cors });
+      }
       return Response.json(await notify(req, env), { headers: cors });
     } catch (e) {
       return Response.json({ sent: 0, error: e.message }, { status: 502, headers: cors });
