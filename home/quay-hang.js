@@ -3,7 +3,7 @@
 // Chỉ hiện trên máy Lệ Thủy từ lúc MO tới hết DEN, và tắt khi em đã đặt hàng. Xem thử trên máy nào cũng được: home/?bao=vo (nhớ trong thẻ đang mở).
 // Hình xoay xuất từ mô hình thật: ~/Documents/vo-tai-nghe/xem/khung-quay.mjs.
 (() => {
-  const MO = null, DEN = Date.parse('2027-01-16T00:00:00+07:00'), V = '1'; // MO = null: chưa mở, chờ anh Quang duyệt
+  const MO = Date.parse('2027-01-01T21:45:00+07:00'), DEN = Date.parse('2027-01-16T00:00:00+07:00'), V = '1'; // anh Quang cho mở cho Lệ Thủy tối 1/1/2027
   const ls = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   let thu = false; try { if (new URLSearchParams(location.search).get('bao') === 'vo') sessionStorage.setItem('thu-vo', '1'); thu = sessionStorage.getItem('thu-vo') === '1'; } catch (e) { /* bỏ qua */ }
   const daDat = () => { try { return (JSON.parse(ls('vo-gio')) || {}).dat.length > 0; } catch (e) { return false; } };
